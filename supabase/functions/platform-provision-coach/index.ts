@@ -67,7 +67,7 @@ Deno.serve(async (request) => {
   if (action === 'set_status' && typeof body.coach_id !== 'string') {
     return jsonResponse(request, 400, { error: 'invalid_request' });
   }
-  if (action === 'set_status' && body.status !== 'ACTIVE' && body.status !== 'SUSPENDED') {
+  if (action === 'set_status' && body.status !== 'ACTIVE' && body.status !== 'INACTIVE') {
     return jsonResponse(request, 400, { error: 'invalid_request' });
   }
   if (action === 'provision' && (!email || !fullName)) {
@@ -216,7 +216,7 @@ Deno.serve(async (request) => {
       if (authUser?.user && !authUser.user.confirmed_at) {
         await adminClient.auth.admin.deleteUser(invitation.auth_user_id);
       } else {
-        await adminClient.from('profiles').update({ status: 'SUSPENDED' }).eq('id', invitation.auth_user_id);
+        await adminClient.from('profiles').update({ status: 'INACTIVE' }).eq('id', invitation.auth_user_id);
       }
     }
 

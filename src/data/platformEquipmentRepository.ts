@@ -12,7 +12,7 @@ export interface CoachProfile {
   id: string;
   tenantId: string;
   role: 'coach_admin';
-  status: 'ACTIVE' | 'SUSPENDED';
+  status: 'ACTIVE' | 'INACTIVE';
   fullName: string;
 }
 
@@ -111,7 +111,7 @@ export const platformEquipmentRepository = {
     });
     if (error) throw new Error('No se pudo cargar el estado de los coaches.');
     const payload = data as {
-      coaches?: Array<{ id: string; tenant_id: string; role: 'coach_admin'; status: 'ACTIVE' | 'SUSPENDED'; full_name: string }>;
+      coaches?: Array<{ id: string; tenant_id: string; role: 'coach_admin'; status: 'ACTIVE' | 'INACTIVE'; full_name: string }>;
       invitations?: Array<{ id: string; email: string; status: CoachInvitation['status']; created_at: string; expires_at: string; accepted_at: string | null; auth_user_id: string | null; last_sent_at: string | null; resend_count: number }>;
     };
     return {
@@ -122,7 +122,7 @@ export const platformEquipmentRepository = {
 
   async setCoachStatus(coachId: string, active: boolean): Promise<void> {
     const { error } = await requireClient().functions.invoke('platform-provision-coach', {
-      body: { action: 'set_status', tenant_id: '', coach_id: coachId, status: active ? 'ACTIVE' : 'SUSPENDED' },
+      body: { action: 'set_status', tenant_id: '', coach_id: coachId, status: active ? 'ACTIVE' : 'INACTIVE' },
     });
     if (error) throw new Error('No se pudo actualizar el acceso del coach.');
   },
