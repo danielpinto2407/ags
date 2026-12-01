@@ -3,18 +3,19 @@ import { Users } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
 import ConfirmModal from '@/components/ConfirmModal';
 import FeedbackMessage from '@/components/FeedbackMessage';
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Dumbbell, LoaderCircle, Plus, Save, Send, Trash2 } from 'lucide-react';
+import { Dumbbell, LoaderCircle, Plus, Save, Send } from 'lucide-react';
 import Header from '@/components/Header';
 import LoadingState from '@/components/LoadingState';
 import SelectModalField from '@/components/SelectModalField';
 import { useCoachMembers } from '@/app/useCoachMembers';
 import { useCoachRoutineAssignments } from '@/app/useCoachRoutineAssignments';
 import { useExerciseLibrary } from '@/app/useExerciseLibrary';
-import { formatMuscleName } from '@/domain/exerciseDefinition';
 import type { ExerciseDefinition } from '@/domain/exerciseDefinition';
 import type { Profile } from '@/domain/profile';
 import { formatLocalDate, localDateInputValue } from '@/domain/localDate';
 import RoutineProgramConfig from '@/screens/coach/routine/RoutineProgramConfig';
+import RoutineCycleRail from '@/screens/coach/routine/RoutineCycleRail';
+import RoutineExerciseItemCard from '@/screens/coach/routine/RoutineExerciseItemCard';
 import type {
   RoutineAssignmentDayInput,
   RoutineAssignment,
@@ -373,75 +374,20 @@ export default function CoachProgramRoutine({ profile }: CoachProgramRoutineProp
           )}
 
           {programMode === 'CYCLE' && (
-            <div className="space-y-2">
-              <label className="block text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
-                Nombre del ciclo
-                <input className={`${fieldClass} mt-1.5`} maxLength={120} value={title} onChange={(event) => setTitle(event.target.value)} disabled={!editable} />
-              </label>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Selecciona una rutina</span>
-                {days.length > 1 && (
-                  <div className="flex shrink-0 items-center gap-1">
-                    <button
-                      aria-label="Rutinas anteriores"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 text-zinc-400 hover:bg-zinc-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400"
-                      onClick={() => scrollCycleRoutineCards(-1)}
-                      title="Rutinas anteriores"
-                      type="button"
-                    >
-                      <ChevronLeft aria-hidden="true" size={16} />
-                    </button>
-                    <button
-                      aria-label="Rutinas siguientes"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 text-zinc-400 hover:bg-zinc-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400"
-                      onClick={() => scrollCycleRoutineCards(1)}
-                      title="Rutinas siguientes"
-                      type="button"
-                    >
-                      <ChevronRight aria-hidden="true" size={16} />
-                    </button>
-                  </div>
-                )}
-              </div>
-              <div
-                aria-label="Rutinas del ciclo"
-                className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain scroll-smooth pb-1"
-                ref={cycleRoutinesRailRef}
-                role="group"
-              >
-                {days.map((day) => (
-                  <button
-                    aria-label={`Seleccionar rutina ${day.position}: ${day.title}, ${day.items.length} ${day.items.length === 1 ? 'ejercicio' : 'ejercicios'}`}
-                    aria-pressed={selectedDayPosition === day.position}
-                    className={`flex min-h-14 w-36 shrink-0 snap-start items-center gap-2 rounded-xl border p-2 text-left transition-colors ${selectedDayPosition === day.position ? 'border-brand-700 bg-brand-950/30' : 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800/60'}`}
-                    key={day.position}
-                    onClick={() => setSelectedDayPosition(day.position)}
-                    type="button"
-                  >
-                    <span aria-hidden="true" className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${selectedDayPosition === day.position ? 'bg-brand-900 text-brand-100' : 'bg-zinc-800 text-zinc-300'}`}>
-                      <Dumbbell size={14} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-xs font-bold text-white">{day.title}</span>
-                      <span className="mt-0.5 block truncate text-[10px] text-zinc-400">
-                        {day.items.length} {day.items.length === 1 ? 'ejercicio' : 'ejercicios'}
-                      </span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-              {incompleteCycleDays.length > 0 && (
-                <p className="text-xs text-amber-300" role="status">
-                  {incompleteCycleDays.length} {incompleteCycleDays.length === 1 ? 'rutina necesita' : 'rutinas necesitan'} ejercicios antes de publicar.
-                </p>
-              )}
-              {activeDay && (
-                <label className="block text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
-                  Nombre de la rutina
-                  <input className={`${fieldClass} mt-1.5`} maxLength={120} value={activeDay.title} onChange={(event) => updateDay(activeDay.position, (day) => ({ ...day, title: event.target.value }))} disabled={!editable} />
-                </label>
-              )}
-            </div>
+            <RoutineCycleRail
+              activeDay={activeDay}
+              days={days}
+              editable={editable}
+              fieldClass={fieldClass}
+              incompleteCycleDays={incompleteCycleDays}
+              onActiveTitleChange={(value) => { if (activeDay) updateDay(activeDay.position, (day) => ({ ...day, title: value })); }}
+              onScroll={scrollCycleRoutineCards}
+              onSelectedDayChange={setSelectedDayPosition}
+              onTitleChange={setTitle}
+              railRef={cycleRoutinesRailRef}
+              selectedDayPosition={selectedDayPosition}
+              title={title}
+            />
           )}
 
           {programMode === 'SINGLE_DAY' && (
@@ -464,42 +410,18 @@ export default function CoachProgramRoutine({ profile }: CoachProgramRoutineProp
             ) : (
               <div className="space-y-2">
                 {items.map((item, index) => (
-                  <article key={`${item.source}:${item.sourceId}:${index}`} className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                    <div className="flex items-start gap-2">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="text-sm font-semibold text-zinc-100">{index + 1}. {item.exercise.name}</h3>
-                        <p className="mt-0.5 text-[10px] text-zinc-500">{item.exercise.primaryMuscles.map(formatMuscleName).join(', ')}</p>
-                        <p className="mt-1 text-[11px] text-zinc-400">
-                          {programMode === 'CYCLE'
-                            ? `${item.prescribedSets} × ${item.baseRepetitions ?? 'Reps base pendiente'} · ${item.baseLoad === null ? 'Peso corporal' : `${item.baseLoad} ${item.loadUnit ?? 'kg'}`} · +${item.repetitionsIncrement ?? 0} reps / +${item.loadIncrement ?? 0} ${item.loadUnit ?? 'kg'}`
-                            : `${item.prescribedSets} × ${item.prescribedReps} · ${item.targetLoad || 'Carga por definir'}`}
-                          {` · Descanso ${item.rest}`}
-                          {item.coachInstructions ? ` · Instrucciones: ${item.coachInstructions}` : ''}
-                        </p>
-                        {programMode === 'CYCLE' && editable && (
-                          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                            <label className="text-[9px] text-zinc-500">Reps base<input aria-label={`Repeticiones base de ${item.exercise.name}`} className={`${fieldClass} mt-1`} min="1" step="1" type="number" value={item.baseRepetitions ?? ''} onChange={(event) => updateItems((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, baseRepetitions: event.target.value === '' ? null : Number(event.target.value), prescribedReps: event.target.value } : entry))} /></label>
-                            <label className="text-[9px] text-zinc-500">+ reps<input aria-label={`Incremento de repeticiones de ${item.exercise.name}`} className={`${fieldClass} mt-1`} min="0" step="1" type="number" value={item.repetitionsIncrement ?? ''} onChange={(event) => updateItems((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, repetitionsIncrement: event.target.value === '' ? null : Number(event.target.value) } : entry))} /></label>
-                            <fieldset className="min-w-0">
-                              <legend className="text-[9px] text-zinc-500">Peso base</legend>
-                              <div className="mt-1 flex min-w-0 gap-1">
-                                <input aria-label={`Peso base de ${item.exercise.name}`} className={`${fieldClass} mt-0 min-w-0 flex-1`} min="0" step="1" type="number" value={item.baseLoad ?? ''} onChange={(event) => updateItems((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, baseLoad: event.target.value === '' ? null : Number(event.target.value), targetLoad: event.target.value === '' ? '' : `${event.target.value} ${entry.loadUnit ?? 'kg'}`, loadUnit: event.target.value === '' ? null : (entry.loadUnit ?? 'kg') } : entry))} />
-                                <select aria-label={`Unidad de peso de ${item.exercise.name}`} className="w-20 shrink-0 rounded-xl border border-zinc-800 bg-zinc-950 px-2 py-2.5 text-xs text-zinc-200 focus:border-brand-500 focus:outline-none disabled:opacity-60" value={item.loadUnit ?? 'kg'} disabled={item.baseLoad == null} onChange={(event) => updateItems((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, loadUnit: event.target.value as 'lbs' | 'kg', targetLoad: entry.baseLoad === null ? '' : `${entry.baseLoad} ${event.target.value}` } : entry))}><option value="kg">kg</option><option value="lbs">lbs</option></select>
-                              </div>
-                            </fieldset>
-                            <label className="text-[9px] text-zinc-500">+ peso<input aria-label={`Incremento de peso de ${item.exercise.name}`} className={`${fieldClass} mt-1`} min="0" step="1" type="number" value={item.loadIncrement ?? ''} disabled={item.baseLoad == null} onChange={(event) => updateItems((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, loadIncrement: event.target.value === '' ? null : Number(event.target.value) } : entry))} /></label>
-                          </div>
-                        )}
-                      </div>
-                      {editable && (
-                        <div className="flex shrink-0 items-center gap-1">
-                          <button aria-label={`Subir ${item.exercise.name}`} className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-800 hover:text-white disabled:opacity-30" disabled={index === 0} onClick={() => moveItem(index, -1)} title="Subir" type="button"><ArrowUp size={13} /></button>
-                          <button aria-label={`Bajar ${item.exercise.name}`} className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-800 hover:text-white disabled:opacity-30" disabled={index === items.length - 1} onClick={() => moveItem(index, 1)} title="Bajar" type="button"><ArrowDown size={13} /></button>
-                          <button aria-label={`Quitar ${item.exercise.name}`} className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-600 hover:bg-rose-950/40 hover:text-rose-300" onClick={() => updateItems((current) => current.filter((_, itemIndex) => itemIndex !== index))} title="Quitar" type="button"><Trash2 size={13} /></button>
-                        </div>
-                      )}
-                    </div>
-                  </article>
+                  <RoutineExerciseItemCard
+                    key={`${item.source}:${item.sourceId}:${index}`}
+                    item={item}
+                    index={index}
+                    total={items.length}
+                    programMode={programMode}
+                    editable={editable}
+                    fieldClass={fieldClass}
+                    onUpdate={(itemIndex, patch) => updateItems((current) => current.map((entry, entryIndex) => entryIndex === itemIndex ? { ...entry, ...patch } : entry))}
+                    onMove={moveItem}
+                    onRemove={(itemIndex) => updateItems((current) => current.filter((_, entryIndex) => entryIndex !== itemIndex))}
+                  />
                 ))}
               </div>
             )}

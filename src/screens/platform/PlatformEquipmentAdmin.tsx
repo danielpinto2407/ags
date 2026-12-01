@@ -1,10 +1,5 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
-import { Building2, Dumbbell, LogOut, Mail, RefreshCw, Save, Plus, UserPlus } from 'lucide-react';
-import AppInput from '@/components/AppInput';
-import AppSelect from '@/components/AppSelect';
-import StatusToggle from '@/components/StatusToggle';
-import FeedbackMessage from '@/components/FeedbackMessage';
-import EmptyState from '@/components/EmptyState';
+import { Building2, Dumbbell, LogOut, UserPlus } from 'lucide-react';
 import LoadingState from '@/components/LoadingState';
 import {
   platformEquipmentRepository,
@@ -16,6 +11,8 @@ import {
 import type { Profile } from '@/domain/profile';
 import { PLATFORM_TENANT_THEME } from '@/domain/tenant';
 import PlatformTenantsSection from '@/screens/platform/sections/PlatformTenantsSection';
+import PlatformEquipmentSection from '@/screens/platform/sections/PlatformEquipmentSection';
+import PlatformCoachesSection from '@/screens/platform/sections/PlatformCoachesSection';
 
 interface PlatformEquipmentAdminProps {
   profile: Profile;
@@ -363,174 +360,47 @@ export default function PlatformEquipmentAdmin({ profile, onLogout }: PlatformEq
         )}
 
         {activeSection === 'coaches' && (
-          <section className="mt-4 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-            <h2 className="text-sm font-bold text-white">Invitar coach administrador</h2>
-            {error && <FeedbackMessage kind="error" message={error} className="mt-3" />}
-            {notice && <FeedbackMessage kind="info" message={notice} className="mt-3" />}
-            <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={(event) => void provisionCoach(event)}>
-              <label className="text-xs font-semibold text-zinc-400">Gimnasio<AppSelect className="mt-1.5 w-full px-3 py-2.5" value={selectedTenantId} onChange={(event) => setSelectedTenantId(event.target.value)}><option value="">Selecciona un gimnasio</option>{tenants.map((tenant) => <option key={tenant.id} value={tenant.id}>{tenant.name}</option>)}</AppSelect></label>
-              <AppInput aria-label="Nombre del coach" className="mt-0 px-3 py-2.5 sm:mt-[18px]" placeholder="Nombre completo" value={coachDraft.fullName} onChange={(event) => setCoachDraft((current) => ({ ...current, fullName: event.target.value }))} />
-              <AppInput aria-label="Correo del coach" className="px-3 py-2.5 sm:col-span-2" type="email" placeholder="correo@ejemplo.com" value={coachDraft.email} onChange={(event) => setCoachDraft((current) => ({ ...current, email: event.target.value }))} />
-              <button className="min-h-11 rounded-xl bg-brand-500 px-4 text-sm font-bold text-white hover:bg-brand-action-hover disabled:opacity-50 sm:col-span-2" disabled={!selectedTenantId || savingId === 'coach' || coachDraft.fullName.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(coachDraft.email)} type="submit"><UserPlus className="mr-2 inline" size={16} />Enviar invitación</button>
-            </form>
-
-            <div className="mt-5 grid gap-4 lg:grid-cols-2">
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                <h3 className="text-xs font-bold uppercase tracking-wide text-zinc-400">Invitaciones</h3>
-                {coachInvitations.length === 0 ? (
-                  <EmptyState icon={Mail} title="No hay invitaciones registradas" compact />
-                ) : (
-                  <div className="mt-3 space-y-2">
-                    {latestInvitationsByEmail.map((invitation) => (
-                      <div className="rounded-lg border border-zinc-800 p-3" key={invitation.id}>
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-white">{invitation.email}</p>
-                            <p className="mt-1 text-[10px] text-zinc-500">{invitation.status} · {invitation.resendCount} reenvío(s)</p>
-                          </div>
-                          {invitation.status === 'PENDING' && (
-                            <div className="flex shrink-0 gap-1">
-                              <button className="rounded-lg border border-zinc-700 px-2 py-1 text-[11px] text-zinc-300 hover:bg-zinc-800 disabled:opacity-50" disabled={savingId !== null} onClick={() => void resendCoachInvitation(invitation.id)} type="button"><RefreshCw className="mr-1 inline" size={11} />Reenviar</button>
-                              <button className="rounded-lg border border-rose-900/70 px-2 py-1 text-[11px] text-rose-300 hover:bg-rose-950/30 disabled:opacity-50" disabled={savingId !== null} onClick={() => void cancelCoachInvitation(invitation.id)} type="button">Cancelar</button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                <h3 className="text-xs font-bold uppercase tracking-wide text-zinc-400">Coaches</h3>
-                {coachProfiles.length === 0 ? (
-                  <EmptyState icon={UserPlus} title="No hay coaches registrados" compact />
-                ) : (
-                  <div className="mt-3 space-y-2">
-                    {coachProfiles.map((coach) => (
-                      <div className="flex items-center justify-between rounded-lg border border-zinc-800 p-3" key={coach.id}>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-white">{coach.fullName}</p>
-                          <span className={`mt-1 block text-[10px] font-bold ${coach.status === 'ACTIVE' ? 'text-emerald-300' : 'text-rose-300'}`}>{coach.status === 'ACTIVE' ? 'Activo' : 'Suspendido'}</span>
-                        </div>
-                        <StatusToggle
-                          itemName={coach.fullName}
-                          active={coach.status === 'ACTIVE'}
-                          activeLabel="Activo"
-                          inactiveLabel="Suspendido"
-                          confirmActiveTitle="Desactivar coach"
-                          confirmInactiveTitle="Reactivar coach"
-                          onChange={(active) => setCoachStatus(coach.id, active)}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
+          <PlatformCoachesSection
+            coachDraft={coachDraft}
+            coachProfiles={coachProfiles}
+            error={error}
+            latestInvitations={latestInvitationsByEmail}
+            notice={notice}
+            onCancel={(invitationId) => void cancelCoachInvitation(invitationId)}
+            onCoachDraftChange={(key, value) => setCoachDraft((current) => ({ ...current, [key]: value }))}
+            onCoachStatusChange={(coachId, active) => setCoachStatus(coachId, active)}
+            onProvision={(event) => void provisionCoach(event)}
+            onResend={(invitationId) => void resendCoachInvitation(invitationId)}
+            onSelectedTenantChange={setSelectedTenantId}
+            savingId={savingId}
+            selectedTenantId={selectedTenantId}
+            tenants={tenants}
+          />
         )}
 
         {activeSection === 'equipment' && (
           loading && tenants.length === 0 ? (
-          <LoadingState message="Cargando gimnasios…" />
-        ) : (
-          <div className="mt-5 grid gap-4 lg:grid-cols-[220px_1fr]">
-            <aside className="rounded-xl border border-zinc-800 bg-zinc-900 p-2">
-              {tenants.map((tenant) => (
-                <button
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left ${selectedTenantId === tenant.id ? 'bg-brand-950/50 text-brand-200' : 'text-zinc-300 hover:bg-zinc-800'}`}
-                  key={tenant.id}
-                  onClick={() => setSelectedTenantId(tenant.id)}
-                  type="button"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold">{tenant.name}</span>
-                    <span className="block truncate text-[10px] text-zinc-500">{tenant.subdomain}</span>
-                  </span>
-                </button>
-              ))}
-            </aside>
-
-            <section className="min-w-0">
-              {selectedTenant && (
-                <div className="mb-3 flex items-end justify-between gap-3">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Gimnasio seleccionado</p>
-                    <h2 className="mt-1 text-base font-bold text-white">{selectedTenant.name}</h2>
-                  </div>
-                  <button
-                    aria-label="Recargar equipos"
-                    className="grid h-9 w-9 place-items-center rounded-lg border border-zinc-800 text-zinc-400 hover:bg-zinc-900"
-                    onClick={() => void reloadOptions()}
-                    type="button"
-                  >
-                    <RefreshCw size={15} />
-                  </button>
-                </div>
-              )}
-
-              {error && <FeedbackMessage kind="error" message={error} className="mb-3" />}
-              {notice && <FeedbackMessage kind="info" message={notice} className="mb-3" />}
-
-              <form className="mb-3 flex gap-2" onSubmit={(event) => void createOption(event)}>
-                <input
-                  aria-label="Nombre del equipo"
-                  className="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-brand-500 focus:outline-none"
-                  maxLength={80}
-                  onChange={(event) => setNewName(event.target.value)}
-                  placeholder="Ej: Prensa de piernas"
-                  value={newName}
-                />
-                <button
-                  aria-label="Agregar equipo"
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-brand-500 text-white hover:bg-brand-action-hover disabled:opacity-50"
-                  disabled={!selectedTenantId || !newName.trim() || savingId === 'new'}
-                  type="submit"
-                >
-                  <Plus size={17} />
-                </button>
-              </form>
-
-              {loading ? (
-                <LoadingState compact message="Cargando equipos…" />
-              ) : (
-                <div className="space-y-2">
-                  {options.map((option) => (
-                    <article className={`flex items-center gap-2 rounded-xl border p-3 ${option.archivedAt ? 'border-zinc-800 bg-zinc-900/50 opacity-70' : 'border-brand-800/50 bg-brand-950/20'}`} key={option.id}>
-                      <Dumbbell aria-hidden="true" className="shrink-0 text-brand-300" size={16} />
-                      <input
-                        aria-label={`Nombre de ${option.name}`}
-                        className="min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-brand-500 focus:outline-none"
-                        maxLength={80}
-                        onChange={(event) => setDraftNames((current) => ({ ...current, [option.id]: event.target.value }))}
-                        value={draftNames[option.id] ?? option.name}
-                      />
-                      <button
-                        aria-label={`Guardar ${option.name}`}
-                        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-zinc-800 text-brand-300 hover:bg-brand-950/40 disabled:opacity-50"
-                        disabled={savingId === option.id || draftNames[option.id] === option.name}
-                        onClick={() => void renameOption(option)}
-                        type="button"
-                      >
-                        <Save size={14} />
-                      </button>
-                      <StatusToggle
-                        itemName={option.name}
-                        active={!option.archivedAt}
-                        activeLabel="Activo"
-                        inactiveLabel="Archivado"
-                        confirmActiveTitle="Archivar equipo"
-                        confirmInactiveTitle="Restaurar equipo"
-                        onChange={(active) => setArchived(option, !active)}
-                      />
-                    </article>
-                  ))}
-                  {options.length === 0 && <EmptyState icon={Dumbbell} title="Este gimnasio no tiene opciones configuradas" compact />}
-                </div>
-              )}
-            </section>
-          </div>
+            <LoadingState message="Cargando gimnasios…" />
+          ) : (
+            <PlatformEquipmentSection
+              draftNames={draftNames}
+              error={error}
+              loading={loading}
+              notice={notice}
+              newName={newName}
+              onArchive={(option, active) => setArchived(option, !active)}
+              onCreate={(event) => void createOption(event)}
+              onDraftNameChange={(optionId, value) => setDraftNames((current) => ({ ...current, [optionId]: value }))}
+              onNewNameChange={setNewName}
+              onReload={() => void reloadOptions()}
+              onRename={(option) => void renameOption(option)}
+              onSelectedTenantChange={setSelectedTenantId}
+              options={options}
+              savingId={savingId}
+              selectedTenant={selectedTenant}
+              selectedTenantId={selectedTenantId}
+              tenants={tenants}
+            />
           )
         )}
       </div>

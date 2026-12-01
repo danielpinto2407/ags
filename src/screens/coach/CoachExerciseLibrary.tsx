@@ -1,25 +1,15 @@
 import { useMemo, useState } from 'react';
-import { Copy, Dumbbell, Pencil, Plus, RefreshCw, Search } from 'lucide-react';
-import StatusToggle from '@/components/StatusToggle';
+import { Dumbbell, Plus, RefreshCw } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import Header from '@/components/Header';
-import AppInput from '@/components/AppInput';
 import LoadingState from '@/components/LoadingState';
 import CreateExerciseModal from '@/components/CreateExerciseModal';
-import ExerciseVideoPreview from '@/components/ExerciseVideoPreview';
-import SelectModalField from '@/components/SelectModalField';
+import CoachExerciseLibraryCard from '@/screens/coach/exercise-library/CoachExerciseLibraryCard';
+import CoachExerciseLibraryFilters from '@/screens/coach/exercise-library/CoachExerciseLibraryFilters';
 import { useExerciseLibrary } from '@/app/useExerciseLibrary';
 import type { Profile } from '@/domain/profile';
-import {
-  EXERCISE_FOCUSES,
-  exerciseDifficultyLabels,
-  exerciseEquipmentLabels,
-  exerciseFocusLabels,
-  exerciseMovementLabels,
-  formatEquipmentLabel,
-  formatMuscleName,
-} from '@/domain/exerciseDefinition';
+import { formatEquipmentLabel, formatMuscleName } from '@/domain/exerciseDefinition';
 import type { ExerciseDefinition, ExerciseDefinitionDifficulty, ExerciseDefinitionInput, ExerciseFocus } from '@/domain/exerciseDefinition';
 
 interface CoachExerciseLibraryProps {
@@ -27,12 +17,6 @@ interface CoachExerciseLibraryProps {
 }
 
 type LibrarySource = 'catalog' | 'gym';
-
-const difficultyColors = {
-  BEGINNER: 'border-emerald-800/50 bg-emerald-950/30 text-emerald-300',
-  INTERMEDIATE: 'border-amber-800/50 bg-amber-950/30 text-amber-300',
-  ADVANCED: 'border-brand-800/50 bg-brand-950/30 text-brand-300',
-} as const;
 
 export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryProps) {
   const tenantId = profile.tenant_id;
@@ -145,52 +129,16 @@ export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryPr
         )}
       </div>
 
-      <div className="relative">
-        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-600" />
-        <AppInput
-          type="search"
-          placeholder="Buscar ejercicio, músculo o equipo..."
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="rounded-2xl py-3 pl-10 pr-4"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <label className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
-          Enfoque
-          <SelectModalField
-            ariaLabel="Filtrar por enfoque"
-            className="mt-1.5"
-            modalTitle="Filtrar por enfoque"
-            onChange={(value) => setFocusFilter(value as 'ALL' | ExerciseFocus)}
-            options={[{ value: 'ALL', label: 'Todos los enfoques' }, ...EXERCISE_FOCUSES.map((focus) => ({ value: focus, label: exerciseFocusLabels[focus] }))]}
-            value={focusFilter}
-          />
-        </label>
-        <label className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
-          Equipo
-          <SelectModalField
-            ariaLabel="Filtrar por equipo"
-            className="mt-1.5"
-            modalTitle="Filtrar por equipo"
-            onChange={setEquipmentFilter}
-            options={[{ value: 'ALL', label: 'Todos los equipos' }, ...Object.entries(exerciseEquipmentLabels).map(([value, label]) => ({ value, label }))]}
-            value={equipmentFilter}
-          />
-        </label>
-        <label className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
-          Dificultad
-          <SelectModalField
-            ariaLabel="Filtrar por dificultad"
-            className="mt-1.5"
-            modalTitle="Filtrar por dificultad"
-            onChange={(value) => setDifficultyFilter(value as 'ALL' | ExerciseDefinitionDifficulty)}
-            options={[{ value: 'ALL', label: 'Todos los niveles' }, ...Object.entries(exerciseDifficultyLabels).map(([value, label]) => ({ value, label }))]}
-            value={difficultyFilter}
-          />
-        </label>
-      </div>
+      <CoachExerciseLibraryFilters
+        query={query}
+        focusFilter={focusFilter}
+        equipmentFilter={equipmentFilter}
+        difficultyFilter={difficultyFilter}
+        onQueryChange={setQuery}
+        onFocusFilterChange={setFocusFilter}
+        onEquipmentFilterChange={setEquipmentFilter}
+        onDifficultyFilterChange={setDifficultyFilter}
+      />
 
       {loadError && (
         <div className="flex items-center justify-between gap-3">
@@ -210,63 +158,15 @@ export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryPr
       {!loading && !loadError && filteredExercises.length > 0 && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {filteredExercises.map((exercise) => (
-            <article key={exercise.id} className={`min-w-0 rounded-2xl border bg-zinc-900 p-4 ${exercise.archivedAt ? 'border-zinc-800/60 opacity-70' : 'border-zinc-800'}`}>
-              <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brand-900/50 bg-brand-950/30 text-brand-300">
-                  <Dumbbell size={19} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h2 className="break-words font-display text-sm font-bold leading-snug text-white">{exercise.name}</h2>
-                  <p className="mt-1 text-[11px] text-zinc-400">{exercise.primaryMuscles.map(formatMuscleName).join(', ')}</p>
-                  {exercise.secondaryMuscles.length > 0 && <p className="mt-0.5 text-[10px] text-zinc-600">También: {exercise.secondaryMuscles.map(formatMuscleName).join(', ')}</p>}
-                </div>
-              </div>
-
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                <span className="rounded-full border border-zinc-700 bg-zinc-800/60 px-2 py-0.5 text-[9px] text-zinc-300">{exerciseFocusLabels[exercise.focus]}</span>
-                <span className={`rounded-full border px-2 py-0.5 text-[9px] ${difficultyColors[exercise.difficulty]}`}>{exerciseDifficultyLabels[exercise.difficulty]}</span>
-                {exercise.equipment.map((item) => <span key={item} className="rounded-full border border-zinc-800 px-2 py-0.5 text-[9px] text-zinc-500">{formatEquipmentLabel(item)}</span>)}
-              </div>
-              <p className="mt-2 text-[10px] text-zinc-600">{exerciseMovementLabels[exercise.movementPattern]}</p>
-
-              <details className="group mt-3 border-t border-zinc-800 pt-2.5">
-                <summary className="cursor-pointer list-none text-[11px] font-medium text-brand-400 marker:hidden">Ver instrucciones</summary>
-                <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-zinc-300">{exercise.instructions}</p>
-                {exercise.tips && <p className="mt-2 whitespace-pre-wrap text-[11px] leading-relaxed text-amber-200/70">{exercise.tips}</p>}
-                <ExerciseVideoPreview className="mt-3" title={exercise.name} videoUrl={exercise.videoUrl} />
-              </details>
-
-              <div className="mt-3 flex items-center justify-between gap-2">
-                <span className={`text-[9px] font-semibold uppercase tracking-wide ${exercise.archivedAt ? 'text-zinc-500' : source === 'catalog' ? 'text-sky-300' : 'text-brand-300'}`}>
-                  {exercise.archivedAt ? 'Archivado' : source === 'catalog' ? 'Catálogo general' : exercise.sourceCatalogExerciseId ? 'Copia del catálogo' : 'Del gimnasio'}
-                </span>
-                {source === 'catalog' ? (
-                  <button
-                    className="flex min-h-8 items-center gap-1.5 rounded-lg border border-brand-800/70 px-2.5 text-[10px] font-semibold text-brand-300 transition-colors hover:bg-brand-950/40 disabled:opacity-50"
-                    disabled={loading}
-                    onClick={() => void runAction(() => library.copy(exercise), 'Copia creada en Mi gimnasio.')}
-                    type="button"
-                  >
-                    <Copy size={12} /> Copiar al gimnasio
-                  </button>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <button aria-label={`Editar ${exercise.name}`} className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white" onClick={() => { setEditorExercise(exercise); setShowCreateModal(true); }} title="Editar" type="button">
-                      <Pencil size={14} />
-                    </button>
-                    <StatusToggle
-                      itemName={exercise.name}
-                      active={!exercise.archivedAt}
-                      activeLabel="Activo"
-                      inactiveLabel="Archivado"
-                      confirmActiveTitle="Archivar ejercicio"
-                      confirmInactiveTitle="Restaurar ejercicio"
-                      onChange={(active) => setExerciseActive(exercise, active)}
-                    />
-                  </div>
-                )}
-              </div>
-            </article>
+            <CoachExerciseLibraryCard
+              key={exercise.id}
+              exercise={exercise}
+              source={source}
+              loading={loading}
+              onCopy={() => void runAction(() => library.copy(exercise), 'Copia creada en Mi gimnasio.')}
+              onEdit={() => { setEditorExercise(exercise); setShowCreateModal(true); }}
+              onActiveChange={(active) => setExerciseActive(exercise, active)}
+            />
           ))}
         </div>
       )}

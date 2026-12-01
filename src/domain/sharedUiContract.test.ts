@@ -117,12 +117,21 @@ describe('shared UI contract', () => {
     expect(existsSync(resolve(process.cwd(), 'src/screens/coach/routine/RoutineProgramConfig.tsx'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'src/screens/platform/sections/PlatformTenantsSection.tsx'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'src/screens/student/training/TrainingSetFields.tsx'))).toBe(true);
+    expect(existsSync(resolve(process.cwd(), 'src/screens/student/training/StudentTrainingHeader.tsx'))).toBe(true);
+    expect(existsSync(resolve(process.cwd(), 'src/screens/student/training/StudentTrainingExerciseCard.tsx'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'src/screens/coach/workout-history/CoachWorkoutHistoryEntrySummary.tsx'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'src/screens/coach/workout-history/CoachWorkoutHistoryComments.tsx'))).toBe(true);
+    expect(existsSync(resolve(process.cwd(), 'src/screens/coach/workout-history/CoachWorkoutHistoryDetail.tsx'))).toBe(true);
     expect(readProjectFile('src/screens/coach/CoachProfile.tsx').length).toBeLessThan(20000);
     expect(readProjectFile('src/screens/coach/CoachProgramRoutine.tsx')).toContain('RoutineProgramConfig');
     expect(readProjectFile('src/screens/platform/PlatformEquipmentAdmin.tsx')).toContain('PlatformTenantsSection');
-    expect(readProjectFile('src/screens/student/StudentTrainingScreen.tsx')).toContain('TrainingSetFields');
+    expect(readProjectFile('src/screens/platform/PlatformEquipmentAdmin.tsx')).toContain('PlatformEquipmentSection');
+    expect(readProjectFile('src/screens/platform/PlatformEquipmentAdmin.tsx')).toContain('PlatformCoachesSection');
+    expect(readProjectFile('src/screens/student/StudentTrainingScreen.tsx')).toContain('StudentTrainingHeader');
+    expect(readProjectFile('src/screens/student/StudentTrainingScreen.tsx')).toContain('StudentTrainingExerciseCard');
+    expect(readProjectFile('src/screens/student/training/StudentTrainingExerciseCard.tsx')).toContain('TrainingSetFields');
+    expect(readProjectFile('src/screens/coach/CoachStudentWorkoutHistory.tsx')).toContain('CoachWorkoutHistoryEntrySummary');
+    expect(readProjectFile('src/screens/coach/CoachStudentWorkoutHistory.tsx')).toContain('CoachWorkoutHistoryDetail');
   });
 
   it('keeps the student WhatsApp action in the header', () => {

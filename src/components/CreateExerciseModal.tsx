@@ -1,28 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Check } from 'lucide-react';
-import SelectModalField from '@/components/SelectModalField';
 import ModalShell from '@/components/ModalShell';
 import AppButton from '@/components/AppButton';
-import AppInput from '@/components/AppInput';
-import AppTextarea from '@/components/AppTextarea';
+import ExerciseDefinitionFields from '@/components/exercise-library/ExerciseDefinitionFields';
 import {
-  EXERCISE_DIFFICULTIES,
   EXERCISE_EQUIPMENT,
-  EXERCISE_FOCUSES,
-  EXERCISE_MOVEMENT_PATTERNS,
-  exerciseDifficultyLabels,
   exerciseEquipmentLabels,
-  exerciseFocusLabels,
-  exerciseMovementLabels,
   toExerciseDefinitionInput,
 } from '@/domain/exerciseDefinition';
 import type {
   ExerciseDefinition,
-  ExerciseDefinitionDifficulty,
   ExerciseDefinitionInput,
   ExerciseEquipment,
-  ExerciseFocus,
-  ExerciseMovementPattern,
 } from '@/domain/exerciseDefinition';
 
 interface CreateExerciseModalProps {
@@ -152,139 +141,16 @@ export default function CreateExerciseModal({ onClose, onSave, exercise, equipme
       onKeyDown={handleDialogKeyDown}
       onSubmit={(event) => void handleSubmit(event)}
     >
-        {/* Name */}
-        <div className="mb-4">
-          <label className="text-[11px] uppercase tracking-wide font-semibold mb-1.5 block" style={{ color: 'var(--tenant-muted)' }}>
-            Nombre <span className="text-brand-500">*</span>
-          </label>
-          <AppInput
-            type="text"
-            maxLength={120}
-            required
-            value={form.name}
-            onChange={(event) => update('name', event.target.value)}
-            placeholder="Ej: Hip Thrust con Barra"
-          />
-        </div>
-
-        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--tenant-muted)' }}>
-            Enfoque
-            <SelectModalField
-              ariaLabel="Enfoque del ejercicio"
-              className="mt-1.5"
-              modalTitle="Enfoque del ejercicio"
-              onChange={(value) => update('focus', value as ExerciseFocus)}
-              options={EXERCISE_FOCUSES.map((focus) => ({ value: focus, label: exerciseFocusLabels[focus] }))}
-              value={form.focus}
-            />
-          </label>
-          <label className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--tenant-muted)' }}>
-            Patrón de movimiento
-            <SelectModalField
-              ariaLabel="Patrón de movimiento"
-              className="mt-1.5"
-              modalTitle="Patrón de movimiento"
-              onChange={(value) => update('movementPattern', value as ExerciseMovementPattern)}
-              options={EXERCISE_MOVEMENT_PATTERNS.map((pattern) => ({ value: pattern, label: exerciseMovementLabels[pattern] }))}
-              value={form.movementPattern}
-            />
-          </label>
-        </div>
-
-        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--tenant-muted)' }}>
-            Músculos principales <span className="text-brand-400">*</span>
-            <AppInput className="mt-1.5 normal-case" value={primaryMuscles} onChange={(event) => setPrimaryMuscles(event.target.value)} placeholder="Glúteo mayor, isquiotibiales" />
-            <span className="mt-1 block text-[10px] normal-case" style={{ color: 'var(--tenant-muted)' }}>Separa cada músculo con coma.</span>
-          </label>
-          <label className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--tenant-muted)' }}>
-            Músculos secundarios
-            <AppInput className="mt-1.5 normal-case" value={secondaryMuscles} onChange={(event) => setSecondaryMuscles(event.target.value)} placeholder="Core, cuádriceps" />
-            <span className="mt-1 block text-[10px] normal-case" style={{ color: 'var(--tenant-muted)' }}>Separa cada músculo con coma.</span>
-          </label>
-        </div>
-
-        <fieldset className="mb-4">
-          <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--tenant-muted)' }}>
-            Equipo <span className="text-brand-400">*</span>
-          </legend>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {availableEquipment.map((equipment) => (
-              <label
-                key={equipment}
-                className="flex min-h-10 items-center gap-2 rounded-xl border px-3 text-xs transition-colors"
-                style={form.equipment.includes(equipment)
-                  ? { borderColor: 'var(--tenant-primary)', backgroundColor: 'var(--tenant-soft-accent)', color: 'var(--tenant-primary)' }
-                  : { borderColor: 'var(--tenant-border)', backgroundColor: 'var(--tenant-surface)', color: 'var(--tenant-muted)' }}
-              >
-                <input
-                  checked={form.equipment.includes(equipment)}
-                  className="accent-brand-500"
-                  onChange={() => toggleEquipment(equipment)}
-                  type="checkbox"
-                />
-                {exerciseEquipmentLabels[equipment] ?? equipment}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <div className="mb-4">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--tenant-muted)' }}>Dificultad</p>
-          <div className="grid grid-cols-3 gap-2">
-            {EXERCISE_DIFFICULTIES.map((difficulty: ExerciseDefinitionDifficulty) => (
-              <button
-                key={difficulty}
-                aria-pressed={form.difficulty === difficulty}
-                className="rounded-xl border py-2.5 text-xs font-semibold transition-colors"
-                style={form.difficulty === difficulty
-                  ? { borderColor: 'var(--tenant-primary)', backgroundColor: 'var(--tenant-soft-accent)', color: 'var(--tenant-primary)' }
-                  : { borderColor: 'var(--tenant-border)', backgroundColor: 'var(--tenant-surface)', color: 'var(--tenant-muted)' }}
-                onClick={() => update('difficulty', difficulty)}
-                type="button"
-              >
-                {exerciseDifficultyLabels[difficulty]}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Instructions */}
-        <div className="mb-4">
-          <label className="text-[11px] uppercase tracking-wide font-semibold mb-1.5 block" style={{ color: 'var(--tenant-muted)' }}>
-            Descripción / Instrucciones
-          </label>
-          <AppTextarea
-            required
-            value={form.instructions}
-            onChange={(event) => update('instructions', event.target.value)}
-            placeholder="Describe cómo se ejecuta el ejercicio paso a paso..."
-            rows={3}
-            className="resize-none"
-          />
-        </div>
-
-        {/* Tips */}
-        <div className="mb-5">
-          <label className="text-[11px] uppercase tracking-wide font-semibold mb-1.5 block" style={{ color: 'var(--tenant-muted)' }}>
-            Sugerencias / Puntos a cuidar
-          </label>
-          <AppTextarea
-            value={form.tips}
-            onChange={(event) => update('tips', event.target.value)}
-            placeholder="Ej: No arques la espalda baja. Mantén el core activado..."
-            rows={3}
-            className="resize-none"
-          />
-        </div>
-
-        <div className="mb-5">
-          <label className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--tenant-muted)' }}>
-            Video HTTPS <span className="font-normal normal-case" style={{ color: 'var(--tenant-muted)' }}>(opcional)</span>
-            <AppInput className="mt-1.5 normal-case" type="url" value={form.videoUrl ?? ''} onChange={(event) => update('videoUrl', event.target.value || null)} placeholder="https://..." />
-          </label>
-        </div>
+        <ExerciseDefinitionFields
+          availableEquipment={availableEquipment}
+          form={form}
+          primaryMuscles={primaryMuscles}
+          secondaryMuscles={secondaryMuscles}
+          onPrimaryMusclesChange={setPrimaryMuscles}
+          onSecondaryMusclesChange={setSecondaryMuscles}
+          onToggleEquipment={toggleEquipment}
+          onUpdate={update}
+        />
 
         {error && <p className="mb-4 rounded-xl border border-rose-900/60 bg-rose-950/20 p-3 text-xs text-rose-300" role="alert">{error}</p>}
 
