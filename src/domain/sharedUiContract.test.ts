@@ -40,6 +40,16 @@ describe('shared UI contract', () => {
     }
   });
 
+  it('supports coach invitation lifecycle states and reinvite actions', () => {
+    const section = readProjectFile('src/screens/platform/sections/PlatformCoachesSection.tsx');
+    const functionSource = readProjectFile('supabase/functions/platform-provision-coach/index.ts');
+    expect(section).toContain('Pendiente');
+    expect(section).toContain('Vencida');
+    expect(section).toContain('Invitar nuevamente');
+    expect(functionSource).toContain("['PENDING', 'EXPIRED', 'CANCELLED', 'FAILED']");
+    expect(functionSource).toContain("status: 'PENDING'");
+  });
+
   it('uses silent tenant refresh after profile branding updates', () => {
     const context = readProjectFile('src/app/tenant/tenantContext.ts');
     const provider = readProjectFile('src/app/tenant/TenantProvider.tsx');

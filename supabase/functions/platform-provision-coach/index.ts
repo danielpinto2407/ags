@@ -128,7 +128,7 @@ Deno.serve(async (request) => {
       .select('id, email, auth_user_id, status, resend_count')
       .eq('tenant_id', tenantId)
       .eq('invitation_kind', 'coach_admin')
-      .eq('status', 'PENDING');
+      .in('status', ['PENDING', 'EXPIRED', 'CANCELLED', 'FAILED']);
 
     const { data: invitation, error: invitationError } = invitationId
       ? await invitationQuery.eq('id', invitationId).maybeSingle()
@@ -151,9 +151,12 @@ Deno.serve(async (request) => {
     const { error: resendUpdateError } = await adminClient
       .from('tenant_invitations')
       .update({
+        status: 'PENDING',
+        auth_user_id: resendResult.data.user.id,
         expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
         last_sent_at: new Date().toISOString(),
         resend_count: (invitation.resend_count ?? 0) + 1,
+        accepted_at: null,
       })
       .eq('id', invitation.id);
     if (resendUpdateError) return jsonResponse(request, 500, { error: 'invitation_update_failed' });

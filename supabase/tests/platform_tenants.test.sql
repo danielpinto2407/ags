@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(11);
+select extensions.plan(13);
 
 insert into public.tenants (id, name, subdomain, status)
 values ('e2000000-0000-4000-8000-000000000001', 'Existing Gym', 'existing-gym', 'ACTIVE');
@@ -17,8 +17,13 @@ values
   ('e2100000-0000-4000-8000-000000000001', null, 'super_admin', 'ACTIVE', 'Platform Admin'),
   ('e2100000-0000-4000-8000-000000000002', 'e2000000-0000-4000-8000-000000000001', 'coach_admin', 'ACTIVE', 'Platform Coach');
 
-insert into public.tenant_invitations (id, tenant_id, email, invited_by, auth_user_id, invitation_kind)
-values ('e2200000-0000-4000-8000-000000000001', 'e2000000-0000-4000-8000-000000000001', 'invited-coach@example.test', 'e2100000-0000-4000-8000-000000000001', 'e2100000-0000-4000-8000-000000000003', 'coach_admin');
+insert into public.tenant_invitations (id, tenant_id, email, invited_by, auth_user_id, invitation_kind, created_at, expires_at)
+values
+  ('e2200000-0000-4000-8000-000000000001', 'e2000000-0000-4000-8000-000000000001', 'invited-coach@example.test', 'e2100000-0000-4000-8000-000000000001', 'e2100000-0000-4000-8000-000000000003', 'coach_admin', now(), now() + interval '7 days'),
+  ('e2200000-0000-4000-8000-000000000002', 'e2000000-0000-4000-8000-000000000001', 'expired-coach@example.test', 'e2100000-0000-4000-8000-000000000001', null, 'coach_admin', now() - interval '8 days', now() - interval '1 day');
+
+select extensions.is(public.expire_coach_invitations(), 1, 'expired coach invitations become EXPIRED');
+select extensions.is((select status::text from public.tenant_invitations where id = 'e2200000-0000-4000-8000-000000000002'), 'EXPIRED', 'expired status is persisted');
 
 select extensions.throws_ok($$select public.accept_coach_invitation('e2200000-0000-4000-8000-000000000001', 'e2100000-0000-4000-8000-000000000003', 'Coach Nuevo', '')$$, '22023', 'invalid_whatsapp_number', 'coach invitation requires a valid WhatsApp number');
 select extensions.throws_ok($$select public.accept_coach_invitation('e2200000-0000-4000-8000-000000000001', 'e2100000-0000-4000-8000-000000000003', 'Coach Nuevo', '15551234567')$$, '22023', 'invalid_whatsapp_number', 'coach invitation rejects non-Colombian numbers');

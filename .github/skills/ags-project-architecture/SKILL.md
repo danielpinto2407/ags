@@ -7,129 +7,60 @@ description: "Use whenever changing, planning, reviewing, refactoring, or debugg
 
 ## Purpose
 
-Use this skill as the canonical project context before changing code. Keep the application easy to extend without coupling screens to storage, SDKs, demo controls, or infrastructure.
+Use this skill as the canonical routing layer before changing AGS. Load only the reference needed by the task; do not copy detailed product, SQL or UI rules into chat context.
 
-## Stack
+## Fast Routing
 
-- React 18, Vite 5, TypeScript strict mode, Tailwind CSS 3.
-- Lucide React and ESLint 9 with TypeScript/React Hooks rules.
-- Business data is persisted incrementally through feature-owned Supabase repositories: invitations/memberships, exercise library, and unified CU-03/CU-04 schema through migration 029 are deployed to Supabase Production. PRs #19-22 are merged; the Vercel alias serves the updated roster UI. Consult `references/project-status.md` for custom-domain/DNS status. CU-04B biometrics remain planned.
-- `@supabase/supabase-js` supports local and hosted tenant resolution, password Auth/session/profile validation, invitation onboarding, member status, and the exercise library. Keep secrets server-side and use the status reference for current deployment details.
+- Product scope, actors and acceptance: [references/product-context.md](references/product-context.md).
+- Roles and server/UI authorization: [references/roles-and-permissions.md](references/roles-and-permissions.md).
+- Data, RLS, migrations and lifecycle: [references/data-contracts.md](references/data-contracts.md).
+- UX/task/accessibility guidance: [references/ux-ui-practice.md](references/ux-ui-practice.md).
+- Visual tokens and component reuse: [references/visual-system.md](references/visual-system.md).
+- Implementation and validation sequence: [references/feature-workflow.md](references/feature-workflow.md).
+- Verified live state and next milestone: [references/project-status.md](references/project-status.md).
+- Final checks: [references/quality-checklist.md](references/quality-checklist.md).
 
-## Current Structure
+## Default Procedure
 
-```text
-src/
-├── app/        # AppShell, navigation, screen resolution, tenant bootstrap
-├── components/ # Shared presentation and modals
-├── data/       # feature repositories, Supabase client, and storage adapters only where required
-├── domain/     # Entity contracts and pure validation, including TenantTheme
-├── screens/    # Login, coach workflows, student workflows
-├── types.ts    # Application types and compatibility exports
-├── App.tsx     # High-level composition only
-└── main.tsx
-```
+1. Read `project-status.md` and the relevant owning reference.
+2. Identify the smallest local owner: file, symbol, failing behavior or test.
+3. State one falsifiable local hypothesis and one cheap check.
+4. Search existing components, hooks, types, repository methods and tests before adding abstractions.
+5. Make the smallest reversible edit.
+6. Immediately run the narrowest executable validation.
+7. Expand only if needed, then finish with lint, typecheck, build and relevant browser/database tests.
 
-Target feature areas are introduced incrementally under `src/features/` when a use case requires them. Do not create speculative folders.
+## Hard Boundaries
 
-## Product Context
+- `src/screens/` compose workflows; `src/components/` reuse presentation; `src/domain/` remains pure; `src/data/` owns SDK and persistence calls.
+- Screen components must not call Supabase, `fetch`, or browser storage directly.
+- Mutations stay in repositories/hooks/services; privileged operations stay in trusted Edge Functions.
+- Every change preserves tenant scope, profile status, role policy, async states and Spanish UI behavior.
+- Reuse existing primitives before creating shared abstractions. One component is private or removed if it has no real reuse surface.
+- Never claim deployment, email, browser or database behavior that was not directly observed.
 
-AGS GluteHouse is a multi-tenant fitness SaaS. The product specification defines `CU-00` through `CU-10`; roles, tenant boundaries, and current product scope are documented in the references. For current work, use this source-of-truth order:
+## Material Change Checklist
 
-- Intended behavior, actors, acceptance criteria, and product decisions: [references/product-context.md](references/product-context.md).
-- Persistent role/capability policy, tenant feature flags and server/UI verification: [references/roles-and-permissions.md](references/roles-and-permissions.md).
-- Persisted entities, ownership, validation, and data lifecycle: [references/data-contracts.md](references/data-contracts.md).
-- UX/UI task analysis, pattern evaluation, official guidance, accessibility, and interaction verification: [references/ux-ui-practice.md](references/ux-ui-practice.md). Read this before implementing or materially changing any user-facing flow.
-- What is actually implemented/deployed and the next milestone: [references/project-status.md](references/project-status.md). Treat deployed/current behavior separately from the target plan.
-- Implementation sequence and validation approach: [references/feature-workflow.md](references/feature-workflow.md).
-- UI tokens and visual conventions: [references/visual-system.md](references/visual-system.md).
-- Final quality gates: [references/quality-checklist.md](references/quality-checklist.md).
+Before implementation:
+- Is the use case, actor, tenant and acceptance behavior clear?
+- Is there an existing owner, repository or primitive?
+- Could this affect RLS, migrations, Auth, deployment or tenant branding?
 
-If references conflict, do not silently blend them: follow the product decision for intended behavior, the status for verified implementation, and flag the discrepancy for correction. Keep detailed product rules in their owning reference instead of copying them into this summary.
+Before closeout:
+- Search old names/imports/implementations and remove dead code.
+- Run the narrow test first, then lint/typecheck/build and relevant pgTAP or browser checks.
+- Update `project-status.md` only for focus, blocker, release state or material validation evidence.
 
-The project-status reference is a concise handoff: review it before planning, but update it only when project-level focus, blockers, verified release state, or material validation evidence changes. Product behavior belongs in `product-context.md`; persisted contracts belong in `data-contracts.md`. GitHub, Supabase, and Vercel remain authoritative for their live state. Avoid copying detailed histories or case tables into the handoff.
+## Eval Maintenance
 
-## Layer Boundaries
+Update [evals/trigger-evals.json](evals/trigger-evals.json) when discovery phrases change. Update [evals/evals.json](evals/evals.json) when AGS scope or acceptance rules materially change. Test positive and near-miss queries; do not claim a benchmark unless an execution runner was used.
 
-- `src/app/`: composition, shell, navigation, session, tenant bootstrap, and demo-only controls.
-- `src/app/tenant/`: pre-login tenant resolution, bootstrap state, and subdomain parsing.
-- `src/domain/`: business contracts, validation, and pure calculations, including tenant/theme validation. No React or browser APIs.
-- `src/data/`: typed feature repositories/services, isolated Supabase access, and storage adapters only for explicitly offline/local state.
-- `src/screens/`: role-level workflow composition.
-- `src/components/`: reusable presentation and interaction through props.
-- `src/features/`: cohesive feature behavior, hooks, selectors, components, and tests when introduced.
+## Source-of-Truth Order
 
-Dependencies flow inward. Screens may use feature hooks and repositories; domain code must not depend on screens, React, or browser APIs. Screens/components must not call Supabase, `fetch`, or `localStorage` directly.
+If references conflict, follow intended product behavior from `product-context.md`, verified implementation/deployment from `project-status.md`, and persistence/security from `data-contracts.md`; do not blend contradictory contracts silently.
 
-## Essential Rules
+## Quality Loop
 
-1. Keep `App.tsx` small and compositional.
-2. Never import `mockData` directly from screens or components.
-3. Add domain contracts before fixtures or UI.
-4. Expose reads and writes through repository/service boundaries.
-5. Keep browser APIs and SDKs behind adapters.
-6. Reuse existing components, hooks, types, domain functions, repository methods, and visual tokens before creating new modules.
-7. Keep one source of truth for each business concept; do not duplicate calculations, validation, constants, permissions, or styles.
-8. Give each module one responsibility and one reason to change.
-9. Prefer the simplest functional integration; avoid speculative abstractions, global stores, dependencies, and folders.
-10. Use immutable updates, stable IDs, validated external data, and explicit async states.
-11. Keep tenant and student scope in data mutations; do not mutate a global routine when a student is selected.
-12. Preserve the Spanish UI, validated tenant-configured body/display typography, Tailwind tokens, responsive behavior, and accessible states. Fixed fonts are fallbacks, not tenant branding.
-13. Database-driven themes must use a typed validated contract mapped to controlled CSS variables; never inject arbitrary CSS.
-	For tenant UI and transactional email changes, follow `references/visual-system.md`: trace logo, colors and both font families from the tenant through the relevant rendering path; verify actual rendered output and explicitly report unsupported email-client fallbacks or incomplete coverage.
-14. Client-side guards improve UX only; real authorization and tenant isolation belong server-side/RLS.
-15. Do not add controls without behavior, and do not treat localStorage as a database once synchronization is required.
-
-## Feature Workflow
-
-1. Identify the use case, actor, tenant scope, permissions, state transitions, and acceptance behavior.
-2. Search existing code and read the relevant references.
-3. Add domain contracts and pure logic.
-4. Add repository/service operations and validation.
-5. Add persistence or synchronization if required.
-6. Add feature hooks and compose the screen.
-7. Include loading, empty, error, permission, offline, and success states.
-8. Reuse the existing visual system and wire navigation last.
-
-## Super-Admin and CU-07 Direction
-
-- Treat `super_admin` as a platform-scoped actor with `tenant_id = null`; never map it into coach or student navigation.
-- Build CU-07 by vertical slices: platform shell, tenant administration, tenant theme/features, tenant equipment options, profile/role administration, plans/billing, and audit evidence.
-- Use reusable platform primitives for tenant selection, status, resource lists/forms, archive/restore confirmations and feedback. Reuse the smallest existing component if it fits; do not create tenant-specific duplicates.
-- Tenant equipment options are simple tenant-scoped labels, not machine inventory or specification/checklist entities.
-- Preserve existing exercise snapshots and assignments when equipment labels are renamed or archived; archived options are unavailable for future exercise selection only.
-- Do not enforce `max_clients` for personalized invitations or routines unless the product decision explicitly introduces gym-wide capacity rules.
-- Server-side authorization and RLS remain authoritative; hidden navigation is not a permission boundary.
-- Add pgTAP for super-admin allow/deny, cross-tenant isolation, suspended tenants, archive/restore and audit scope.
-
-## Supabase Direction
-
-Keep Auth calls in `src/data/authRepository.ts` and session lifecycle in `src/app/session/AuthProvider.tsx`. Use only public Vite client configuration, never service-role keys. Resolve tenant before login, load and subscribe to session changes, validate profile/tenant status, preserve silent refresh, and keep session separate from profile role and tenant state. Public signup stays disabled until trusted invitation/provisioning exists.
-
-CU-00 and CU-01 include tenant resolution, typed public RPC validation, theme mapping, persistent session, verified user/profile lookup, signup denial, logout, and active/suspended/not-found/error states. `.env.local` is local-only; `.env.example` documents variables. A development default tenant may be used on localhost. Production root domains must use the neutral platform fallback. Consult `references/project-status.md` for current hosting and deployment facts instead of duplicating them here.
-
-Persisted business data is introduced by vertical slice. A Supabase-backed screen must surface database/permission errors and never silently fall back to mocks. Use fixtures only in tests or an explicitly designed demo flow; do not keep an unused global mock repository. Create test Auth users through local-only scripts, not SQL seeds. Exercise catalog definitions remain separate from CU-03 prescription values, and published/migrated routines must preserve the complete exercise snapshot, including instructional fields and `videoUrl` when supplied.
-
-For CU-01B, invitation UI belongs to the coach workflow, while account creation, email delivery, and tenant/role assignment are handled by trusted server-side code. Personalized invite, acceptance, and reactivation flows do not enforce `tenants.max_clients`; never add capacity logic to them without an explicit product decision. Keep any future CU-10 class capacity separate. Never rewrite applied migration history. Production migration/seed changes require local tests, a remote dry-run, explicit approval, and post-deploy verification; do not run the local `supabase/seed.sql` against Production because it contains development tenants. Production catalog records are introduced through reviewed, idempotent migrations.
-
-## Validation
-
-Run from the directory containing `package.json`:
-
-```powershell
-npm run lint
-npm run typecheck
-npm run build
-```
-
-For behavior changes, manually verify role flows, tenant/permission states, navigation return paths, reload persistence, empty/error states, and phone/full preview modes. Apply the complete criteria in [references/quality-checklist.md](references/quality-checklist.md).
-
-## Skill Quality Loop
-
-Keep this skill useful as the project evolves:
-
-1. Update `evals/evals.json` when the skill's scope, workflow, or acceptance rules materially change. Keep prompts representative of real AGS work and expectations objectively checkable where possible.
-2. Use `evals/trigger-evals.json` after changing the frontmatter description. Check both should-trigger tasks and near-miss should-not-trigger tasks to avoid broadening activation blindly.
-3. For substantive instruction changes, compare a run using the current skill with a baseline using the prior version or no skill. Review outputs against the eval expectations, note regressions and time/effort tradeoffs, then iterate.
-4. In VS Code environments without Anthropic's skill-creator runner/viewer, run the prompts manually or with available independent agents and record the limits of the comparison. Do not claim a benchmark was run when only static checks were performed.
-5. Keep the main instructions concise, delegate detailed rules to the owning references above, and validate frontmatter, links, eval JSON, and the changed project behavior before closeout.
+- Update `evals/evals.json` for material scope or acceptance changes.
+- Update `evals/trigger-evals.json` after frontmatter-description changes.
+- Keep positive and near-miss trigger coverage; do not claim benchmark execution when only manual/static validation was possible.

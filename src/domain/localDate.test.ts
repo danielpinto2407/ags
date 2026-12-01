@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { shiftUtcDate, utcDateInputValue, utcWeekInputValues } from '@/domain/localDate';
+import { shiftUtcDate, studentExecutionDateInputValue, utcDateInputValue, utcWeekInputValues } from '@/domain/localDate';
 
 describe('UTC execution date', () => {
   it('uses the UTC calendar day for routine selection and execution', () => {
     expect(utcDateInputValue(new Date('2026-11-14T03:00:00.000Z'))).toBe('2026-11-14');
+  });
+
+  it('uses the Bogotá calendar day for student execution dates', () => {
+    expect(studentExecutionDateInputValue(new Date('2026-12-02T04:59:59.000Z'))).toBe('2026-12-01');
+    expect(studentExecutionDateInputValue(new Date('2026-12-02T05:00:00.000Z'))).toBe('2026-12-02');
   });
 
   it('builds a Monday-to-Sunday UTC week across month boundaries', () => {

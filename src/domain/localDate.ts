@@ -7,6 +7,15 @@ export function utcDateInputValue(date = new Date()): string {
   return date.toISOString().slice(0, 10);
 }
 
+export function studentExecutionDateInputValue(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bogota',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
 export function shiftUtcDate(dateValue: string, dayOffset: number): string {
   const date = new Date(`${dateValue}T00:00:00.000Z`);
   date.setUTCDate(date.getUTCDate() + dayOffset);

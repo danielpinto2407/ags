@@ -1,6 +1,6 @@
 # AGS Project Handoff
 
-Last verified: 2026-11-22
+Last verified: 2026-12-01
 
 This is a continuity note for current focus and verified release evidence, not a feature catalog or deployment authority. Product goals and acceptance behavior live in `product-context.md`; schema/security contracts live in `data-contracts.md`; implementation workflow lives in `feature-workflow.md`. Check GitHub for PR state, Supabase for migrations/functions, and Vercel for deployments. Update this handoff only when the focus, next step, blocker, or verified evidence materially changes.
 
@@ -10,16 +10,19 @@ Complete and validate the personalized-training path: coach invitation -> member
 
 ## Current Focus
 
-- **Current work:** the CU-07 super-admin release is deployed, and the coach-invitation flow has reached a Production-verified CORS/branding fix.
-- **Release state:** Supabase Production is at migrations 001-047. PR #37 includes migrations 042-047 and `platform-provision-coach`. Migrations 040-041 add execution comments and author-name snapshots. The app is deployed on Vercel with `/platform` as the neutral super-admin route.
-- **Next step:** verify the custom-domain DNS, complete the coach invitation lifecycle, and continue profile management, tenant administration, plans/billing decisions and audit activity. The custom `admin.tugimnasioapp.com` hostname remains pending external DNS configuration.
+- **Current work:** points 1–3 are closed and deployed. Point 4A coach invitation lifecycle and the Bogotá execution-day fix are implemented locally and validated; neither is deployed until commit/push approval.
+- **Release state:** Supabase Production is at migrations 001-058. Commit `0398cde` is in `origin/main` and Vercel serves the point-1/2/3 frontend bundle. The coach and personalized acceptance Edge Functions are active; real external-email acceptance remains the remaining browser test.
+- **Modularity checkpoint:** library cards/filters, cycle rail and routine item cards, platform coach/equipment sections, training header/exercise cards, and workout-history detail are extracted into responsibility-focused components. Shared primitives remain reused; no legacy variants or speculative exports were retained.
+- **Point 4A evidence:** Spanish PENDING/ACCEPTED/CANCELLED/EXPIRED/FAILED labels, resend/reinvite and cancel actions are validated locally in Vitest 115/115, pgTAP 336/336 and browser flows; expired rows move to PENDING only after a successful reinvite.
+- **Bogotá execution-day evidence:** client and server use `America/Bogota` for “today”, the 20:00 Bogotá / 01:00 UTC browser simulation marks 1 December as today, and pgTAP 342/342 passes. Migrations 059–062 are local-only until explicit approval.
+- **Next step:** approve and deploy the Bogotá fix plus point 4A, verify the 20:00 Colombia browser behavior in Production, then point 4B verifies external coach email acceptance and DNS/audit activity. The custom `admin.tugimnasioapp.com` hostname remains pending external DNS configuration.
 - Do not create, publish, or complete Production training data for testing without explicit confirmation.
 - CU-04B biometrics remain pending the coach form, metric catalogue, and units definition. Other deferred scope is listed in `product-context.md`.
 
 ## Verified Release Snapshot
 
 - **GitHub:** PR #27 is merged at `ddb724b`, PR #28 at `4a739f2`, PR #29 at `ec624d1`, PR #30 at `5fd5f09`, PR #31 at `4d80fe9`, PR #32 at `57e59c5`, PR #33 at merge `0fc60d5` (`dd76595`), PR #34 at merge `26b1b2e`, PR #35 at merge `1ba9023`, PR #36 at merge `aec910e`, and PR #37 at merge `a8b7875`.
-- **Supabase Production:** project `ags` (`vmrcwizgluzvsmmkkhnt`) is at migrations 001-047. Remote migration list confirms all 047 migrations; no migrations are pending.
+- **Supabase Production:** project `ags` (`vmrcwizgluzvsmmkkhnt`) is at migrations 001-058. Remote migration list confirms all migrations through 058; no migrations were pending as of 2026-12-01.
 - **Auth email:** recovery/invitation subjects and tenant logo/palette are deployed. Migration 039 synchronizes validated `gym_body_font` and `gym_display_font` metadata for profiles and tenant theme changes; `invite-personalized-member` supplies the same fields for initial invitations. Both templates use safe fallback stacks. Hosted SMTP settings were preserved; no real-account email was sent.
 - **Web:** `https://ags-roan-iota.vercel.app/platform` serves the neutral super-admin login. The custom domain `admin.tugimnasioapp.com` is attached to Vercel but still has unresolved CNAME DNS configuration. Git commits `1604c94`, `ba39a02` and `f33ae6c` contain the formal coach email, CORS fix and tenant-branding propagation.
 - **Branding/media:** the user validated image upload. Production browser loaded the gym logo and Wilson's photo from Storage without broken images.

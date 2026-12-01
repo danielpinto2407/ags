@@ -1,0 +1,13 @@
+---
+description: "Modularize one AGS screen or component without behavior changes"
+agent: "agent"
+argument-hint: "Screen, component or folder to modularize"
+---
+
+First use the AGS architecture skill and read only the local owner, nearby tests and direct caller/callee. Create one falsifiable hypothesis and one cheap discriminating check.
+
+Extract only the smallest responsibility section that improves maintainability. Preserve public props, handlers and repository APIs. Reuse existing primitives. Remove obsolete JSX/imports/exports immediately and search all call sites.
+
+Audit reuse and dead code: import/type/usage search, duplicate implementation search, no orphan exports, no hidden legacy branches, no SDK calls in presentational components. Do not deploy or change SQL.
+
+After the first edit, run the narrowest behavior, typecheck or lint validation before any broad exploration or follow-up edit.

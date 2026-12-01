@@ -3,6 +3,8 @@
 ## Architecture
 
 - Is CU-07 divided into reusable platform slices instead of a single monolithic super-admin page?
+- Were all new sections/components referenced by a real parent and verified by search/lint/typecheck? Were obsolete implementations, exports, imports and dead branches removed immediately after extraction?
+- Did large-screen extraction preserve public handlers/repository APIs and keep mutations in existing hooks/services rather than moving SDK calls into presentational components?
 - Are `PlatformShell`, tenant selector, tenant summary, resource list/table, form shell, status badge, confirmation and feedback states extracted only if repeated behavior is real, not speculated?
 - Does platform navigation expose only implemented modules and keep future plans visibly deferred?
 - Does the screen preserve one responsibility per repository/domain/component and avoid direct Supabase calls in screens/components?

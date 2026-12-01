@@ -6,7 +6,7 @@ import FeedbackMessage from '@/components/FeedbackMessage';
 import StudentTrainingExerciseCard from '@/screens/student/training/StudentTrainingExerciseCard';
 import StudentTrainingHeader from '@/screens/student/training/StudentTrainingHeader';
 import StudentWhatsappContact from '@/components/StudentWhatsappContact';
-import { utcDateInputValue } from '@/domain/localDate';
+import { studentExecutionDateInputValue } from '@/domain/localDate';
 import {
   calculateCycleExerciseTarget,
   getCurrentCycleIteration,
@@ -38,7 +38,7 @@ export default function StudentTrainingScreen({ profile, target, onBack }: Stude
     && state.execution.cycleDayId === day?.id
     ? state.execution
     : null;
-  const isCurrentDate = target.executionDate === utcDateInputValue();
+  const isCurrentDate = target.executionDate === studentExecutionDateInputValue();
   const dailyExecutionTaken = Boolean(state.execution && !execution);
   const editable = execution
     ? true

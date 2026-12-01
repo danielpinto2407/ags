@@ -4,7 +4,7 @@ import Header from '@/components/Header';
 import EmptyState from '@/components/EmptyState';
 import LoadingState from '@/components/LoadingState';
 import { useStudentRoutineAssignment } from '@/app/useStudentRoutineAssignment';
-import { formatLocalDate, shiftUtcDate, utcDateInputValue, utcWeekInputValues } from '@/domain/localDate';
+import { formatLocalDate, shiftUtcDate, studentExecutionDateInputValue, utcWeekInputValues } from '@/domain/localDate';
 import { getCurrentCycleIteration, getCycleIterationCount, isCycleSlotAvailable } from '@/domain/trainingCycle';
 import type { Profile } from '@/domain/profile';
 import type { RoutineAssignment, RoutineAssignmentDay } from '@/domain/routineAssignment';
@@ -23,11 +23,11 @@ interface RoutineChoice {
 }
 
 export default function StudentRoutines({ profile, initialDate, onStartTraining }: StudentRoutinesProps) {
-  const [selectedDate, setSelectedDate] = useState(initialDate ?? utcDateInputValue());
+  const [selectedDate, setSelectedDate] = useState(initialDate ?? studentExecutionDateInputValue());
   const tenantId = profile.tenant_id ?? '';
   const { state, reload } = useStudentRoutineAssignment(profile.id, tenantId, selectedDate);
   const assignments = state.assignments;
-  const today = utcDateInputValue();
+  const today = studentExecutionDateInputValue();
   const isSelectedDateToday = selectedDate === today;
   const singleDayAssignment = assignments.find(({ programMode }) => programMode === 'SINGLE_DAY') ?? null;
   const cycleAssignments = singleDayAssignment

@@ -1,0 +1,15 @@
+---
+description: "Use when editing React, TypeScript, Tailwind, or screen/component files in AGS. Covers modularity, reuse, owned state, and dead-code checks."
+applyTo: ["src/**/*.tsx", "src/**/*.ts"]
+---
+
+# AGS Frontend Modularity
+
+- Keep screen parents as orchestration; state, mutations and loading/error decisions stay in hooks/repositories.
+- Extract a repeated or independently owned responsibility only when it removes real complexity or matches an existing composition pattern.
+- Reuse `ModalShell`, `StatusToggle`, `ConfirmModal`, `FeedbackMessage`, `AppButton`, `EmptyState`, `LoadingState`, `AppInput`, `AppTextarea`, `AppSelect`, `PasswordField` and `SelectModalField` before adding UI primitives.
+- Presentational components receive typed props and handlers; they must not call Supabase, `fetch` or browser storage directly.
+- Preserve Spanish copy, tenant/platform CSS variables and responsive behavior.
+- Split files that mix rendering, domain logic and data access. Avoid speculative exports and private-only abstractions.
+- Before and after editing, search usages/imports and remove old implementations, inline duplicates and unused imports.
+- Update shared UI contract tests when a responsibility or public component surface intentionally changes.

@@ -5,7 +5,7 @@ import FeedbackMessage from '@/components/FeedbackMessage';
 import { useStudentRoutineAssignment } from '@/app/useStudentRoutineAssignment';
 import type { Screen } from '@/types';
 import type { Profile } from '@/domain/profile';
-import { formatLocalDate, utcDateInputValue } from '@/domain/localDate';
+import { formatLocalDate, studentExecutionDateInputValue } from '@/domain/localDate';
 
 interface StudentHomeProps {
   onNavigate: (screen: Screen) => void;
@@ -13,7 +13,7 @@ interface StudentHomeProps {
 }
 
 export default function StudentHome({ onNavigate, profile }: StudentHomeProps) {
-  const today = utcDateInputValue();
+  const today = studentExecutionDateInputValue();
   const { state, reload } = useStudentRoutineAssignment(profile.id, profile.tenant_id ?? '', today);
   const assignment = state.assignment;
   const previewDay = assignment?.days[0];

@@ -24,6 +24,14 @@ interface PlatformCoachesSectionProps {
   onCoachStatusChange: (coachId: string, active: boolean) => Promise<void>;
 }
 
+const INVITATION_STATUS_LABELS: Record<string, string> = {
+  PENDING: 'Pendiente',
+  ACCEPTED: 'Aceptada',
+  CANCELLED: 'Cancelada',
+  EXPIRED: 'Vencida',
+  FAILED: 'Fallida',
+};
+
 export default function PlatformCoachesSection({
   tenants,
   selectedTenantId,
@@ -76,14 +84,16 @@ export default function PlatformCoachesSection({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-white">{invitation.email}</p>
-                      <p className="mt-1 text-[10px] text-zinc-500">{invitation.status} · {invitation.resendCount} reenvío(s)</p>
+                      <p className="mt-1 text-[10px] text-zinc-500">{INVITATION_STATUS_LABELS[invitation.status] ?? invitation.status} · {invitation.resendCount} reenvío(s)</p>
                     </div>
-                    {invitation.status === 'PENDING' && (
+                    {['PENDING', 'EXPIRED', 'CANCELLED', 'FAILED'].includes(invitation.status) && (
                       <div className="flex shrink-0 gap-1">
                         <button className="rounded-lg border border-zinc-700 px-2 py-1 text-[11px] text-zinc-300 hover:bg-zinc-800 disabled:opacity-50" disabled={savingId !== null} onClick={() => onResend(invitation.id)} type="button">
-                          <RefreshCw className="mr-1 inline" size={11} />Reenviar
+                          <RefreshCw className="mr-1 inline" size={11} />{invitation.status === 'PENDING' ? 'Reenviar' : 'Invitar nuevamente'}
                         </button>
-                        <button className="rounded-lg border border-rose-900/70 px-2 py-1 text-[11px] text-rose-300 hover:bg-rose-950/30 disabled:opacity-50" disabled={savingId !== null} onClick={() => onCancel(invitation.id)} type="button">Cancelar</button>
+                        {invitation.status === 'PENDING' && (
+                          <button className="rounded-lg border border-rose-900/70 px-2 py-1 text-[11px] text-rose-300 hover:bg-rose-950/30 disabled:opacity-50" disabled={savingId !== null} onClick={() => onCancel(invitation.id)} type="button">Cancelar</button>
+                        )}
                       </div>
                     )}
                   </div>
