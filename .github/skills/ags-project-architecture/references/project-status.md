@@ -10,12 +10,12 @@ Complete and validate the personalized-training path: coach invitation -> member
 
 ## Current Focus
 
-- **Current work:** points 1–3 are closed and deployed. Point 4A coach invitation lifecycle and the Bogotá execution-day fix are implemented locally and validated; neither is deployed until commit/push approval.
-- **Release state:** Supabase Production is at migrations 001-058. Commit `0398cde` is in `origin/main` and Vercel serves the point-1/2/3 frontend bundle. The coach and personalized acceptance Edge Functions are active; real external-email acceptance remains the remaining browser test.
+- **Current work:** points 1–3 are closed and deployed. Point 4A coach invitation lifecycle and the Bogotá execution-day fix are published and active in Production.
+- **Release state:** Supabase Production is at migrations 001-063. Commit `51ecf54` is in `origin/main`, Vercel shows the associated Production deployment as Ready, and the application is reachable at `https://ags-roan-iota.vercel.app/`. The coach and personalized acceptance Edge Functions are active, coach email acceptance was verified in Production, and the basic audit migration is applied. Edge Function/UI audit deployment remains pending explicit authorization and commit approval.
 - **Modularity checkpoint:** library cards/filters, cycle rail and routine item cards, platform coach/equipment sections, training header/exercise cards, and workout-history detail are extracted into responsibility-focused components. Shared primitives remain reused; no legacy variants or speculative exports were retained.
-- **Point 4A evidence:** Spanish PENDING/ACCEPTED/CANCELLED/EXPIRED/FAILED labels, resend/reinvite and cancel actions are validated locally in Vitest 115/115, pgTAP 336/336 and browser flows; expired rows move to PENDING only after a successful reinvite.
-- **Bogotá execution-day evidence:** client and server use `America/Bogota` for “today”, the 20:00 Bogotá / 01:00 UTC browser simulation marks 1 December as today, and pgTAP 342/342 passes. Migrations 059–062 are local-only until explicit approval.
-- **Next step:** approve and deploy the Bogotá fix plus point 4A, verify the 20:00 Colombia browser behavior in Production, then point 4B verifies external coach email acceptance and DNS/audit activity. The custom `admin.tugimnasioapp.com` hostname remains pending external DNS configuration.
+- **Point 4A evidence:** Spanish PENDING/ACCEPTED/CANCELLED/EXPIRED/FAILED labels, resend/reinvite and cancel actions pass Vitest 116/116 and pgTAP 342/342; browser lifecycle flows are locally validated and real coach email acceptance was verified in Production. Expired rows move to PENDING only after a successful reinvite.
+- **Bogotá execution-day evidence:** client and server use `America/Bogota` for “today”; production migrations 059–062 are applied and both execution saving and coach roster functions use Bogotá. The 20:00 Colombia boundary remains to be confirmed with a live browser at that hour.
+- **Next step:** keep the live browser validation of resend/expiry/replay and the 20:00 Bogotá boundary pending. After explicit authorization, apply migrations 064-066 and deploy `platform-provision-coach` plus acceptance Edge Functions; commit/push the robust audit UI, verify filtered read-only access in Production and confirm cross-role denial. Custom DNS remains deferred and tenant capability administration under CU-07/CU-08 remains a later phase.
 - Do not create, publish, or complete Production training data for testing without explicit confirmation.
 - CU-04B biometrics remain pending the coach form, metric catalogue, and units definition. Other deferred scope is listed in `product-context.md`.
 
@@ -52,12 +52,12 @@ Complete and validate the personalized-training path: coach invitation -> member
 
 ## Missing / Deferred Implementation
 
-- **Invitation lifecycle:** distinguish resend from reinvite, show pending/expired state in the super-admin UI, add a coach retry/revoke action, and prevent duplicate unconfirmed identities.
-- **Coach invitation records:** the current coach provisioning flow does not persist a coach invitation row in `tenant_invitations`; an automated expiry cleanup and UI status need a durable lifecycle record.
+- **Invitation lifecycle:** core 4A lifecycle is implemented and published. Remaining work is production browser regression for resend/expiry/replay and real Gmail acceptance, plus automated cleanup/observability for operational failures.
 - **Custom production hostname:** add the CNAME `admin` -> `e3e97353b4dc59ce.vercel-dns-017.com.` and verify `admin.tugimnasioapp.com` in Vercel/DNS.
-- **Production email acceptance:** have a real coach accept the latest branded invitation, verify password creation/redirect and confirm that the dashboard identifies the role as `coach_admin`.
-- **Production audit/observability:** track super-admin tenant and coach mutations, function failures and invitation resend/revoke actions.
+- **Production email acceptance:** verified in Production for coach onboarding: the invitation opened, password was created, and the dashboard identified `coach_admin`. Future regression work should test resend/expiry/replay and repeated Gmail acceptance.
+- **Basic production audit/observability:** migration 063 adds the initial append-only audit table and migration 064-066 harden it with actor snapshots, request correlation, 365-day retention metadata, acceptance/expiry actions and tenant/action/request filters. Migration 063 is applied in Production; migrations 064-066 are implemented and applied only locally. Local UI verification passed for super-admin login, all platform tabs, empty/populated audit states and combined action/request filters; temporary accounts/events were deleted. pgTAP 354/354, lint, typecheck, build and 116 Vitest pass locally. Edge Function/frontend deployment and remote migration 064-066 remain pending explicit approval.
 - **Plans/billing:** tenant plan, billing, quotas and payment integration are not implemented; capacity is still governed by the existing in-app rules.
+- **Tenant capability administration:** CU-07/CU-08 is deferred until core stabilization and basic audit are complete. It will keep fixed base roles and add validated per-tenant capabilities, super-admin controls, effective-permission RPC/policy checks, capability audit records and pgTAP/browser cross-tenant tests; UI gating alone is insufficient.
 - **CU-04B biometrics:** coach metric form, metric catalogue and units remain pending.
 - **Deferred product scope:** detailed acceptance criteria and deferred goals remain in `product-context.md`.
 

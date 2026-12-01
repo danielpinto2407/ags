@@ -90,6 +90,11 @@ Deno.serve(async (request) => {
     return jsonResponse(request, 500, { error: 'server_not_configured' });
   }
 
+  const requestIdHeader = request.headers.get('x-request-id')?.trim() ?? '';
+  const requestId = /^[A-Za-z0-9_-]{8,128}$/.test(requestIdHeader)
+    ? requestIdHeader
+    : crypto.randomUUID();
+
   const authClient = createClient(supabaseUrl, anonKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
@@ -100,6 +105,23 @@ Deno.serve(async (request) => {
   const { data: userData, error: userError } = await authClient.auth.getUser(tokenMatch[1]);
   if (userError || !userData.user) return jsonResponse(request, 401, { error: 'invalid_session' });
 
+  const { data: invitation } = await adminClient
+    .from('tenant_invitations')
+    .select('id, tenant_id')
+    .eq('id', body.invitation_id)
+    .maybeSingle();
+
+  const recordAcceptanceAudit = (action: string, code: string) => adminClient.rpc('record_platform_audit_event', {
+    p_actor_profile_id: null,
+    p_tenant_id: invitation?.tenant_id ?? null,
+    p_action: action,
+    p_target_type: 'personalized_invitation',
+    p_target_id: String(body.invitation_id),
+    p_metadata: { error_code: code },
+    p_request_id: requestId,
+    p_actor_name: body.full_name.trim(),
+  });
+
   const { error } = await adminClient.rpc('accept_personalized_invitation', {
     p_invitation_id: body.invitation_id,
     p_auth_user_id: userData.user.id,
@@ -108,6 +130,7 @@ Deno.serve(async (request) => {
 
   if (error) {
     const mapped = acceptanceError(error.message);
+    await recordAcceptanceAudit('personalized_invitation_accept_failed', mapped.code);
     return jsonResponse(request, mapped.status, { error: mapped.code });
   }
 
@@ -115,7 +138,11 @@ Deno.serve(async (request) => {
   const { error: passwordError } = await adminClient.auth.admin.updateUserById(userData.user.id, {
     password: body.password,
   });
-  if (passwordError) return jsonResponse(request, 500, { error: 'password_update_failed' });
+  if (passwordError) {
+    await recordAcceptanceAudit('personalized_invitation_accept_failed', 'password_update_failed');
+    return jsonResponse(request, 500, { error: 'password_update_failed' });
+  }
 
+  await recordAcceptanceAudit('personalized_invitation_accepted', 'none');
   return jsonResponse(request, 200, { status: 'accepted' });
 });

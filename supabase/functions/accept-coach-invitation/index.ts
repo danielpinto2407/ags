@@ -66,10 +66,32 @@ Deno.serve(async (request) => {
     return jsonResponse(request, 500, { error: 'server_not_configured' });
   }
 
+  const requestIdHeader = request.headers.get('x-request-id')?.trim() ?? '';
+  const requestId = /^[A-Za-z0-9_-]{8,128}$/.test(requestIdHeader)
+    ? requestIdHeader
+    : crypto.randomUUID();
+
   const authClient = createClient(supabaseUrl, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const adminClient = createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: userData, error: userError } = await authClient.auth.getUser(token);
   if (userError || !userData.user) return jsonResponse(request, 401, { error: 'invalid_session' });
+
+  const { data: invitation } = await adminClient
+    .from('tenant_invitations')
+    .select('id, tenant_id')
+    .eq('id', body.invitation_id)
+    .maybeSingle();
+
+  const recordAcceptanceAudit = (action: string, code: string) => adminClient.rpc('record_platform_audit_event', {
+    p_actor_profile_id: null,
+    p_tenant_id: invitation?.tenant_id ?? null,
+    p_action: action,
+    p_target_type: 'coach_invitation',
+    p_target_id: String(body.invitation_id),
+    p_metadata: { error_code: code },
+    p_request_id: requestId,
+    p_actor_name: body.full_name.trim(),
+  });
 
   const { error } = await adminClient.rpc('accept_coach_invitation', {
     p_invitation_id: body.invitation_id,
@@ -87,6 +109,7 @@ Deno.serve(async (request) => {
       : error.message.includes('invitation_not_pending') ? 'invitation_not_pending'
       : 'invitation_acceptance_failed';
     const status = code === 'invitation_expired' ? 410 : code === 'invitation_not_pending' ? 409 : code === 'invite_email_mismatch' ? 403 : 400;
+    await recordAcceptanceAudit('coach_invitation_accept_failed', code);
     return jsonResponse(request, status, { error: code });
   }
 
@@ -95,8 +118,10 @@ Deno.serve(async (request) => {
     password: body.password,
   });
   if (passwordError) {
+    await recordAcceptanceAudit('coach_invitation_accept_failed', 'password_update_failed');
     return jsonResponse(request, 500, { error: 'password_update_failed' });
   }
 
+  await recordAcceptanceAudit('coach_invitation_accepted', 'none');
   return jsonResponse(request, 200, { status: 'accepted', role: 'coach_admin' });
 });

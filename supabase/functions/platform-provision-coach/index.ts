@@ -1,5 +1,28 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
+const recordAudit = async (
+  adminClient: ReturnType<typeof createClient>,
+  actorProfileId: string,
+  tenantId: string,
+  action: string,
+  targetType: string,
+  targetId: string | null,
+  metadata: Record<string, unknown> = {},
+  requestId: string | null = null,
+  actorName: string | null = null,
+) => {
+  await adminClient.rpc('record_platform_audit_event', {
+    p_actor_profile_id: actorProfileId,
+    p_tenant_id: tenantId,
+    p_action: action,
+    p_target_type: targetType,
+    p_target_id: targetId,
+    p_metadata: metadata,
+    p_request_id: requestId,
+    p_actor_name: actorName,
+  });
+};
+
 const jsonResponse = (request: Request, status: number, body: Record<string, unknown>) => {
   const origin = request.headers.get('origin') ?? '';
   return new Response(status === 204 ? null : JSON.stringify(body), {
@@ -26,6 +49,8 @@ Deno.serve(async (request) => {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return jsonResponse(request, 400, { error: 'invalid_request' });
 
   const body = payload as Record<string, unknown>;
+  const requestIdHeader = request.headers.get('x-request-id')?.trim() ?? '';
+  const requestId = /^[A-Za-z0-9_-]{8,128}$/.test(requestIdHeader) ? requestIdHeader : crypto.randomUUID();
   const action = typeof body.action === 'string' ? body.action : 'provision';
   if (typeof body.tenant_id !== 'string') {
     return jsonResponse(request, 400, { error: 'invalid_request' });
@@ -68,7 +93,7 @@ Deno.serve(async (request) => {
 
   const { data: callerProfile, error: callerProfileError } = await adminClient
     .from('profiles')
-    .select('role, status, tenant_id')
+    .select('role, status, tenant_id, full_name')
     .eq('id', callerData.user.id)
     .maybeSingle();
   if (callerProfileError) return jsonResponse(request, 500, { error: 'profile_verification_failed' });
@@ -96,8 +121,10 @@ Deno.serve(async (request) => {
       const code = statusError.message.includes('coach_not_found') ? 'coach_not_found'
         : statusError.message.includes('super_admin_required') ? 'super_admin_required'
         : 'coach_status_update_failed';
+      await recordAudit(adminClient, callerData.user.id, tenantId, 'coach_status_update_failed', 'coach_profile', String(body.coach_id), { error_code: code }, requestId, callerProfile.full_name);
       return jsonResponse(request, code === 'coach_not_found' ? 404 : 400, { error: code });
     }
+    await recordAudit(adminClient, callerData.user.id, tenantId, 'coach_status_updated', 'coach_profile', String(body.coach_id), { status: body.status }, requestId, callerProfile.full_name);
     return jsonResponse(request, 200, { coach_id: body.coach_id, status: body.status });
   }
 
@@ -145,6 +172,7 @@ Deno.serve(async (request) => {
     resendUrl.searchParams.set('invitation_role', 'coach_admin');
     const resendResult = await adminClient.auth.admin.inviteUserByEmail(invitation.email, { redirectTo: resendUrl.toString() });
     if (resendResult.error) {
+      await recordAudit(adminClient, callerData.user.id, tenantId, 'coach_invitation_resend_failed', 'coach_invitation', invitation.id, { error_code: 'coach_invite_failed' }, requestId, callerProfile.full_name);
       return jsonResponse(request, resendResult.error.status === 422 ? 409 : 500, { error: 'coach_invite_failed' });
     }
 
@@ -159,8 +187,12 @@ Deno.serve(async (request) => {
         accepted_at: null,
       })
       .eq('id', invitation.id);
-    if (resendUpdateError) return jsonResponse(request, 500, { error: 'invitation_update_failed' });
+    if (resendUpdateError) {
+      await recordAudit(adminClient, callerData.user.id, tenantId, 'coach_invitation_resend_failed', 'coach_invitation', invitation.id, { error_code: 'invitation_update_failed' }, requestId, callerProfile.full_name);
+      return jsonResponse(request, 500, { error: 'invitation_update_failed' });
+    }
 
+    await recordAudit(adminClient, callerData.user.id, tenantId, 'coach_invitation_resend_succeeded', 'coach_invitation', invitation.id, { resend_count: (invitation.resend_count ?? 0) + 1 }, requestId, callerProfile.full_name);
     return jsonResponse(request, 200, { invitation_id: invitation.id, email: invitation.email });
   }
 
@@ -192,8 +224,12 @@ Deno.serve(async (request) => {
       .from('tenant_invitations')
       .update({ status: 'CANCELLED', expires_at: new Date().toISOString(), auth_user_id: null })
       .eq('id', invitation.id);
-    if (cancelError) return jsonResponse(request, 500, { error: 'invitation_cancel_failed' });
+    if (cancelError) {
+      await recordAudit(adminClient, callerData.user.id, tenantId, 'coach_invitation_cancel_failed', 'coach_invitation', invitation.id, { error_code: 'invitation_cancel_failed' }, requestId, callerProfile.full_name);
+      return jsonResponse(request, 500, { error: 'invitation_cancel_failed' });
+    }
 
+    await recordAudit(adminClient, callerData.user.id, tenantId, 'coach_invitation_cancel_succeeded', 'coach_invitation', invitation.id, {}, requestId, callerProfile.full_name);
     return jsonResponse(request, 200, { invitation_id: invitation.id });
   }
 
@@ -244,6 +280,7 @@ Deno.serve(async (request) => {
     .select('id')
     .single();
   if (invitationError) {
+    await recordAudit(adminClient, callerData.user.id, tenantId, 'coach_invitation_provision_failed', 'tenant', tenantId, { error_code: 'invitation_create_failed' }, requestId, callerProfile.full_name);
     return jsonResponse(request, 409, { error: invitationError.message.includes('tenant_invitations_one_pending_email_idx') ? 'coach_invitation_pending' : 'invitation_create_failed' });
   }
 
@@ -253,6 +290,7 @@ Deno.serve(async (request) => {
 
   const { data: invited, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, { redirectTo: invitationUrl.toString(), data });
   if (inviteError || !invited.user) {
+    await recordAudit(adminClient, callerData.user.id, tenantId, 'coach_invitation_provision_failed', 'coach_invitation', invitation.id, { error_code: 'coach_invite_failed' }, requestId, callerProfile.full_name);
     await adminClient.from('tenant_invitations').update({ status: 'FAILED', expires_at: new Date().toISOString() }).eq('id', invitation.id);
     return jsonResponse(request, inviteError?.status === 422 ? 409 : 500, { error: 'coach_invite_failed' });
   }
@@ -262,5 +300,6 @@ Deno.serve(async (request) => {
     .update({ auth_user_id: invited.user.id })
     .eq('id', invitation.id);
 
+  await recordAudit(adminClient, callerData.user.id, tenantId, 'coach_invitation_provisioned', 'coach_invitation', invitation.id, { resend_count: 0 }, requestId, callerProfile.full_name);
   return jsonResponse(request, 200, { user_id: invited.user.id, tenant_id: tenant.id, email, full_name: fullName, invitation_id: invitation.id });
 });

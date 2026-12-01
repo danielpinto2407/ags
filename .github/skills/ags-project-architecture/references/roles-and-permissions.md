@@ -35,7 +35,9 @@ Add a capability here and to `ROLE_CAPABILITIES` when a future feature introduce
 
 ## Tenant feature flags
 
-No workflow implemented today depends on `tenant.features` for authorization. Do not add a feature flag until a concrete implemented workflow requires one. When that happens, require both role capability and tenant feature availability server-side.
+No configurable tenant capability matrix is implemented today. `tenant.features` exists only as a retained JSON feature hint and must not become a trusted authorization source by itself. When the matrix is implemented, persist validated keys, evaluate role capability plus tenant feature availability server-side, and keep the browser mapping as presentation-only. Add super-admin controls before exposing tenant-specific feature toggles.
+
+Recommended first package: keep base persisted roles fixed and add independent tenant capabilities for routines, exercise library, workout logging, coach workout review, WhatsApp, workout analytics and biometrics. Do not create arbitrary persistent database roles for gym-specific variations; those variations belong to capabilities and controlled tenant feature overrides.
 
 A feature requires both dimensions:
 

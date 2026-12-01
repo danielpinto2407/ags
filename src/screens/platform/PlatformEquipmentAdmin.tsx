@@ -1,5 +1,5 @@
-import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
-import { Building2, Dumbbell, LogOut, UserPlus } from 'lucide-react';
+import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from 'react';
+import { Building2, ClipboardList, Dumbbell, LogOut, UserPlus } from 'lucide-react';
 import LoadingState from '@/components/LoadingState';
 import {
   platformEquipmentRepository,
@@ -7,12 +7,14 @@ import {
   type TenantEquipmentOption,
   type CoachProfile,
   type CoachInvitation,
+  type PlatformAuditEvent,
 } from '@/data/platformEquipmentRepository';
 import type { Profile } from '@/domain/profile';
 import { PLATFORM_TENANT_THEME } from '@/domain/tenant';
 import PlatformTenantsSection from '@/screens/platform/sections/PlatformTenantsSection';
 import PlatformEquipmentSection from '@/screens/platform/sections/PlatformEquipmentSection';
 import PlatformCoachesSection from '@/screens/platform/sections/PlatformCoachesSection';
+import PlatformAuditSection from '@/screens/platform/sections/PlatformAuditSection';
 
 interface PlatformEquipmentAdminProps {
   profile: Profile;
@@ -29,12 +31,14 @@ export default function PlatformEquipmentAdmin({ profile, onLogout }: PlatformEq
   const [draftNames, setDraftNames] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState<'tenants' | 'equipment' | 'coaches'>('tenants');
+  const [activeSection, setActiveSection] = useState<'tenants' | 'equipment' | 'coaches' | 'audit'>('tenants');
   const [tenantDraft, setTenantDraft] = useState({ name: '', subdomain: '', description: '', status: 'ACTIVE' as 'ACTIVE' | 'SUSPENDED' });
   const [editingTenantId, setEditingTenantId] = useState<string | null>(null);
   const [coachDraft, setCoachDraft] = useState({ fullName: '', email: '' });
   const [coachProfiles, setCoachProfiles] = useState<CoachProfile[]>([]);
   const [coachInvitations, setCoachInvitations] = useState<CoachInvitation[]>([]);
+  const [auditEvents, setAuditEvents] = useState<PlatformAuditEvent[]>([]);
+  const [auditFilters, setAuditFilters] = useState({ tenantId: '', action: '', requestId: '' });
 
   const loadTenants = async () => {
     setLoading(true);
@@ -51,6 +55,22 @@ export default function PlatformEquipmentAdmin({ profile, onLogout }: PlatformEq
   };
 
   useEffect(() => { void loadTenants(); }, []);
+
+  const loadPlatformAudit = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setAuditEvents(await platformEquipmentRepository.listPlatformAuditEvents(auditFilters));
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : 'No se pudo cargar la auditoría operativa.');
+    } finally {
+      setLoading(false);
+    }
+  }, [auditFilters]);
+
+  useEffect(() => {
+    if (activeSection === 'audit') void loadPlatformAudit();
+  }, [activeSection, loadPlatformAudit]);
 
   useEffect(() => {
     if (activeSection !== 'coaches' || !selectedTenantId) return;
@@ -304,11 +324,12 @@ export default function PlatformEquipmentAdmin({ profile, onLogout }: PlatformEq
           </button>
         </header>
 
-        <nav className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-zinc-800 bg-zinc-950 p-1" aria-label="Gestión de plataforma">
+        <nav className="mt-4 grid grid-cols-2 gap-2 rounded-xl border border-zinc-800 bg-zinc-950 p-1 sm:grid-cols-4" aria-label="Gestión de plataforma">
           {([
             ['tenants', 'Gimnasios', Building2],
             ['equipment', 'Equipos', Dumbbell],
             ['coaches', 'Coaches', UserPlus],
+            ['audit', 'Auditoría', ClipboardList],
           ] as const).map(([section, label, Icon]) => (
             <button
               className={`flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold ${activeSection === section ? 'bg-brand-600 text-white' : 'text-zinc-400 hover:bg-zinc-900'}`}
@@ -375,6 +396,18 @@ export default function PlatformEquipmentAdmin({ profile, onLogout }: PlatformEq
             savingId={savingId}
             selectedTenantId={selectedTenantId}
             tenants={tenants}
+          />
+        )}
+
+        {activeSection === 'audit' && (
+          <PlatformAuditSection
+            events={auditEvents}
+            loading={loading}
+            error={error}
+            onReload={() => void loadPlatformAudit()}
+            tenants={tenants}
+            filters={auditFilters}
+            onFiltersChange={setAuditFilters}
           />
         )}
 

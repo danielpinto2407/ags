@@ -47,6 +47,7 @@ Before implementation:
 - Could this affect RLS, migrations, Auth, deployment or tenant branding?
 
 Before closeout:
+- Update `references/project-status.md` in the same change so it never leaves implementation, migrations, validation, deployment or blockers stale. Report status proactively in the final response.
 - Search old names/imports/implementations and remove dead code.
 - Run the narrow test first, then lint/typecheck/build and relevant pgTAP or browser checks.
 - Update `project-status.md` only for focus, blocker, release state or material validation evidence.

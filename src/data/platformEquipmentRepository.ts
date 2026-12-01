@@ -28,6 +28,36 @@ export interface CoachInvitation {
   resendCount: number;
 }
 
+interface PlatformAuditRpcRow {
+  id: string;
+  created_at: string;
+  actor_profile_id: string | null;
+  actor_name: string | null;
+  tenant_id: string | null;
+  tenant_name: string | null;
+  action: PlatformAuditEvent['action'];
+  target_type: string;
+  target_id: string | null;
+  metadata: Record<string, unknown> | null;
+  request_id: string | null;
+  retention_until: string;
+}
+
+export interface PlatformAuditEvent {
+  id: string;
+  createdAt: string;
+  actorProfileId: string | null;
+  actorName: string | null;
+  tenantId: string | null;
+  tenantName: string | null;
+  action: 'coach_invitation_provisioned' | 'coach_invitation_provision_failed' | 'coach_invitation_resend_failed' | 'coach_invitation_resend_succeeded' | 'coach_invitation_cancel_failed' | 'coach_invitation_cancel_succeeded' | 'coach_invitation_accepted' | 'coach_invitation_accept_failed' | 'personalized_invitation_accepted' | 'personalized_invitation_accept_failed' | 'coach_status_updated' | 'coach_status_update_failed' | 'platform_invitation_expired';
+  targetType: string;
+  targetId: string | null;
+  metadata: Record<string, unknown>;
+  requestId: string | null;
+  retentionUntil: string;
+}
+
 export interface TenantEquipmentOption {
   id: string;
   tenantId: string;
@@ -109,6 +139,30 @@ export const platformEquipmentRepository = {
       body: { action: 'cancel', tenant_id: tenantId, invitation_id: invitationId, email: '', full_name: '' },
     });
     if (error) throw new Error('No se pudo cancelar la invitación.');
+  },
+
+  async listPlatformAuditEvents(filters: { tenantId?: string; action?: string; requestId?: string } = {}): Promise<PlatformAuditEvent[]> {
+    const { data, error } = await requireClient().rpc('list_platform_audit_events', {
+      p_tenant_id: filters.tenantId || null,
+      p_action: filters.action || null,
+      p_request_id: filters.requestId?.trim() || null,
+      p_limit: 100,
+    });
+    if (error) throw new Error('No se pudo cargar la auditoría operativa.');
+    return ((data ?? []) as PlatformAuditRpcRow[]).map((event: PlatformAuditRpcRow) => ({
+      id: event.id,
+      createdAt: event.created_at,
+      actorProfileId: event.actor_profile_id,
+      actorName: event.actor_name,
+      tenantId: event.tenant_id,
+      tenantName: event.tenant_name,
+      action: event.action,
+      targetType: event.target_type,
+      targetId: event.target_id,
+      metadata: event.metadata ?? {},
+      requestId: event.request_id,
+      retentionUntil: event.retention_until,
+    }));
   },
 
   async listTenants(): Promise<PlatformTenant[]> {

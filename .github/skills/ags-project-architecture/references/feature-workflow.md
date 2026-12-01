@@ -66,14 +66,35 @@ Implement CU-07 incrementally; do not turn the first equipment module into a mon
 3. Add active/inactive coach and platform profile administration. Never let the browser choose role or `tenant_id`; validate and derive both server-side.
 4. Reuse profile data mapping and active/suspended state components. Do not expose service-role keys or cross-tenant records in browser queries.
 
-### Phase 3 — Tenant theme and features
+### Phase 3 — Basic audit and operational evidence
+
+1. Add append-oriented audit records for trusted super-admin tenant/coach mutations and invitation lifecycle outcomes: PENDING, ACCEPTED, CANCELLED, EXPIRED and FAILED.
+2. Record actor profile, tenant where applicable, action, target, timestamp and safe before/after metadata; never store passwords, tokens, secrets or raw sensitive payloads.
+3. Add minimal Edge Function and repository error logging with enough correlation fields to diagnose resend/reinvite, provisioning and profile/tenant failures.
+4. Add a small chronological super-admin audit view using existing platform list/status states. It must enforce super-admin and tenant-scope policies even though the initial UI is read-only.
+5. Add pgTAP coverage for actor/tenant scope and cross-tenant denial, plus Vitest coverage for action mapping and safe metadata serialization.
+6. Do not implement the configurable role/capability matrix in this phase; audit only what already exists.
+
+### Phase 4 — Tenant capability and permission matrix
+
+1. Keep base persisted roles: `super_admin`, `coach_admin`, `user_personalized`, `user_general`. Do not create a persistent role for every gym-specific variation.
+2. Define tenant capabilities as independent feature flags/capabilities: routines, exercise library, assigned-student management, workout logging, coaching review, WhatsApp, workout analytics, biometrics and future group classes.
+3. Store only the tenant overrides that differ from the base role, or a complete capability package per tenant with explicit defaults and versioning. Prefer a simple table or JSON contract with validated keys over a role-editor that creates arbitrary SQL/RLS permissions.
+4. Add super-admin UI to view and toggle capabilities for each tenant. Use existing platform tenant selector, status badges, resource list and feedback components.
+5. The coach and student navigation consume effective capabilities, but only as presentation hints. Every mutation and read remains guarded by profile status, tenant ownership, role capability and tenant feature availability on the server.
+6. Enforce the effective matrix in `private.current_profile_has_capability`, a dedicated tenant feature helper or one combined server helper. Do not trust browser-supplied role, tenant or capability values.
+7. Add pgTAP for super-admin changes, coach/member denial, cross-tenant isolation, suspended tenant denial, default inheritance and capability toggles.
+8. Add a static Vitest contract and browser role tests for tenant A enabled/disabled, tenant B independent, inactive profile and role mismatch.
+9. Audit every capability toggle with actor, tenant, capability, before/after value, timestamp and safe metadata.
+
+### Phase 5 — Tenant theme and features
 
 1. Reuse `src/domain/tenant.ts` validators and tenant theme mapping. Add a typed repository and controlled preview for logo, colors and body/display fonts.
 2. Preserve existing themes when upgrading legacy tenants and show a neutral fallback for missing or suspended tenants.
 3. Implement feature flags for personalized routines, workout timer, load tracking, WhatsApp, and future group classes separately from plan identifiers. Backend authorization remains independent of UI visibility.
 4. Keep capacity `max_clients` visible or deferred explicitly; current personalized invitations and executions do not enforce it.
 
-### Phase 4 — Tenant equipment options
+### Phase 6 — Tenant equipment options
 
 1. Persist `tenant_equipment_options` per tenant with stable ID, ordered name, active/archive state and audit timestamps.
 2. Seed current equipment labels for existing and future tenants through migration/backfill only. Do not seed personal data or overwrite super-admin changes.
@@ -81,15 +102,15 @@ Implement CU-07 incrementally; do not turn the first equipment module into a mon
 4. Integrate active equipment options into the coach exercise create/edit form. Store exercise equipment keys independently of tenant display labels and freeze existing exercise snapshots when a label is renamed or archived.
 5. Renaming must not change historical assignment snapshots; archiving removes an option from future selection but does not remove it from existing exercise records/history.
 
-### Phase 5 — Plans and billing preparation
+### Phase 7 — Plans and billing preparation
 
 1. Add a typed plan catalogue only after the commercial model is confirmed.
 2. Distinguish plan entitlements from mutable feature overrides.
 3. Defer payment gateway, invoices and transactions until a provider/model is selected. Do not model mock billing state as real billing.
 
-### Phase 6 — Audit and operational evidence
+### Phase 8 — Extended audit and operational evidence
 
-1. Add a platform audit table for gym/theme/equipment/profile/feature actions.
+1. Add broader platform audit coverage for gym/theme/equipment/profile/feature actions after the basic audit baseline proves useful.
 2. Record actor, tenant, action, target, timestamp and safe before/after metadata; never store secrets or sensitive full payloads.
 3. Add filters and chronological detail views using shared platform list patterns.
 4. Provide status, reload and permission-denied states without exposing another tenant's records.

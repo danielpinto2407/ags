@@ -4,6 +4,7 @@
 
 - Is CU-07 divided into reusable platform slices instead of a single monolithic super-admin page?
 - Were all new sections/components referenced by a real parent and verified by search/lint/typecheck? Were obsolete implementations, exports, imports and dead branches removed immediately after extraction?
+- Did the closeout update `project-status.md` with completed work, next step, verified commit/migration/deployment state and remaining risk before ending?
 - Did large-screen extraction preserve public handlers/repository APIs and keep mutations in existing hooks/services rather than moving SDK calls into presentational components?
 - Are `PlatformShell`, tenant selector, tenant summary, resource list/table, form shell, status badge, confirmation and feedback states extracted only if repeated behavior is real, not speculated?
 - Does platform navigation expose only implemented modules and keep future plans visibly deferred?
@@ -71,7 +72,7 @@
 
 
 - Is the user/goal/current context clear, and was the existing flow inspected before choosing a UI pattern?
-- Does all visible copy describe the user's situation/action in familiar Spanish rather than expose backend or state terminology such as UTC, RLS, RPC, or “solo lectura”?
+- Does all visible copy describe the user's situation/action in familiar Spanish rather than expose backend or state terminology such as RLS, RPC, UTC, or “solo lectura”?
 - Are stored timestamps/timezones kept separate from calendar presentation? Does the displayed day match the product's user-facing calendar contract without leaking storage implementation details?
 - Do action labels describe the actual effect (open, start, save, complete)? Is the persisted start/completion event distinct from merely opening or expanding a form?
 - If a screenshot or visual proposal was supplied, does the rendered interaction match its content order, grouping, expansion behavior, and mobile hierarchy at a comparable viewport?
