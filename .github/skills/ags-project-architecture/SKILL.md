@@ -20,6 +20,7 @@ Routing layer to use before changing AGS. Load only the reference the task needs
 - Visual tokens and component reuse: [references/visual-system.md](references/visual-system.md).
 - Implementation order and validation: [references/feature-workflow.md](references/feature-workflow.md).
 - Final checks: [references/quality-checklist.md](references/quality-checklist.md).
+- Persistent local test users (emails, roles, URLs, reset commands): [references/local-test-accounts.md](references/local-test-accounts.md).
 - Asking for work: `.github/prompts/ags-implementar.prompt.md` (template); the model-recommendation step lives in `.github/copilot-instructions.md`.
 
 ## Default Procedure

@@ -15,7 +15,7 @@ screens/ + components/  ->  app/ (hooks, shell, session, tenant)  ->  data/ (rep
 - `src/screens/<role>/`: composition per role (`coach`, `student`, `platform`). Subfolders hold sections owned by one screen.
 - `src/components/`: shared presentation primitives used by at least two features.
 - `supabase/`: `migrations/` (additive, reviewed), `tests/` (pgTAP), `functions/` (trusted Edge Functions), `seed.sql` (local only).
-- `scripts/`: `dev-test-user.ps1` (local throwaway users), `smoke-cu01-local.ps1` (local auth smoke).
+- `scripts/`: `dev-fixtures.ps1` (persistent local test accounts, see `local-test-accounts.md`), `dev-test-user.ps1` (one-off throwaway users), `smoke-cu01-local.ps1` (local auth smoke).
 
 ## Feature -> owner map
 
@@ -60,7 +60,7 @@ Do not add generic `utils/`, `helpers/` or `services/` folders.
 
 - Vitest (`npm test`): domain, data mappers and static contracts under `src/**/*.test.ts`.
 - pgTAP (`npx supabase test db`): RLS allow/deny, tenant isolation, RPC behavior under `supabase/tests/`.
-- Browser checks are manual with throwaway local accounts; there is no automated component or end-to-end suite yet.
+- Browser checks are manual, using the persistent local fixture accounts in `local-test-accounts.md`; there is no automated component or end-to-end suite yet.
 
 ## Known debt (tracked in `project-status.md`)
 

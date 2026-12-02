@@ -40,6 +40,7 @@ Complete and validate the personalized-training path: coach invitation -> member
 
 ## Preservation And Safety
 
+- **Local test accounts:** persistent fixtures (`fixture-coach-a`, `fixture-student-a`, `fixture-superadmin`, `fixture-coach-b`, `fixture-student-b` @example.test, tenants `ags` and `gym-b`) are managed by `scripts/dev-fixtures.ps1` and documented in `local-test-accounts.md`. Local only; created 2026-12-01 and verified by API and browser login (coach A, student A, super admin).
 - Existing local development accounts, routines and executions are intentionally retained; do not delete or reset them as cleanup. They are not Production data.
 - Production data and Auth identities are real. Get explicit approval before test writes, invitation sends or destructive operations.
 - `public/ags-glutehouse-icon.png` is a generated redesign, not a faithful conversion of the supplied logo; do not publish it as the approved brand asset.

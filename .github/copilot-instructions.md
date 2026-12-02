@@ -23,7 +23,7 @@ Una tarea que mezcla niveles (por ejemplo un feature con migración RLS) se reco
 - Before changing architecture or adding a feature: `.github/skills/ags-project-architecture/SKILL.md`.
 - Orientation: `references/architecture-map.md` (where things live, data flow, services, tests, known debt).
 - Before planning or implementing: `references/project-status.md` (current focus, verified release state, residual risk). Older dated evidence lives in `references/project-status-history.md`.
-- By topic: `product-context.md` (use cases CU-00…CU-10 and acceptance), `data-contracts.md` (schema/RLS), `roles-and-permissions.md`, `ux-ui-practice.md`, `visual-system.md`, `feature-workflow.md`, `quality-checklist.md`.
+- By topic: `product-context.md` (use cases CU-00…CU-10 and acceptance), `data-contracts.md` (schema/RLS), `roles-and-permissions.md`, `ux-ui-practice.md`, `visual-system.md`, `feature-workflow.md`, `quality-checklist.md`, `local-test-accounts.md` (persistent local users for browser/API tests).
 - File-scoped rules live in `.github/instructions/` (frontend modularity, Supabase/RLS, testing closeout). They are authoritative for their globs; do not restate them here.
 - Reusable prompts: `.github/prompts/` (`/ags-implementar`, `/ags-modularizar`, `/ags-validar`, `/ags-auditar`, `/ags-desplegar`, `/ags-status`).
 - When a document contradicts the code, migrations or tests, the code wins: report the contradiction and fix the document in the same change.
@@ -32,6 +32,9 @@ Una tarea que mezcla niveles (por ejemplo un feature con migración RLS) se reco
 
 - `App.tsx` only composes. Navigation, shell, session and feature hooks live in `src/app/`; domain contracts and pure logic in `src/domain/` (no React); typed repositories/services in `src/data/`; screens in `src/screens/`; shared UI in `src/components/`.
 - Screens compose UI and consume hooks; they never call SDKs, `fetch` or browser storage. Do not import `mockData` from screens/components. Mocks exist only for legacy/demo/test flows and a database error never falls back to them.
+- Get the Supabase client only through `requireSupabaseClient()` (`src/data/supabase/client.ts`); never re-implement the "not configured" guard. A contract test enforces it.
+- Role screens load lazily: add new screens to `ScreenRenderer`/`App` with `React.lazy` inside `ScreenBoundary` (loading state plus retry path) and never import them statically there. A contract test enforces it.
+- Show stored timestamps on the Bogotá calendar day with `formatTimestampDate`; never slice the UTC date out of an ISO string.
 - Each persisted feature has one explicit repository source. Reuse the repository that owns the feature; split repositories by responsibility (reads, writes, history, comments) behind one public facade only when callers need compatibility.
 - No global state library without a concrete cross-feature need. Offline workout behavior needs an explicit sync/conflict strategy; localStorage is not a database.
 - Prefer the simplest integration that satisfies the use case. Keep one source of truth for business data, validation, constants and derived metrics.
@@ -76,7 +79,7 @@ Una tarea que mezcla niveles (por ejemplo un feature con migración RLS) se reco
 - After edits run `npm run lint`, `npm run typecheck`, `npm run build` and `npm test`.
 - SQL migrations, grants, RLS or DB functions: add/update pgTAP and run `npx supabase test db` against the local stack. Never rewrite applied migrations.
 - CU-01 auth/session/profile changes: run `scripts/smoke-cu01-local.ps1` (local Supabase only; signup must stay disabled; it cleans up its user).
-- Manual browser login: `scripts/dev-test-user.ps1 -Action create|delete -Role student|coach` (local only, throwaway `dev-<role>@example.test`); always delete afterwards.
+- Manual browser checks: use the persistent local fixtures in `references/local-test-accounts.md` (coach A, student A, super admin, tenant B; password and URLs are listed there) via `scripts/dev-fixtures.ps1 -Action ensure|status|reset-data`. Run `reset-data` after tests that create workout data. Use `scripts/dev-test-user.ps1 -Action create|delete -Role student|coach` (throwaway `dev-<role>@example.test`) only for a one-off need and delete it afterwards. Local Supabase only; never create these accounts in Production.
 - **Closeout:** after every material adjustment (implementation, migration, commit, push, deployment, validation, evidence or blocker) update `references/project-status.md` with current objective, completed work, next step, verified release state and residual risk. Skip it for pure formatting. Product requirements stay in `product-context.md`, schema/security contracts in `data-contracts.md`; GitHub, Supabase and Vercel are the authority for live state. Record dated manual evidence separately from automated checks.
 - Never commit secrets, `.env*`, `node_modules`, `dist` or `docs/`.
 

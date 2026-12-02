@@ -8,6 +8,7 @@ Use the sections that match the change; skip the rest. Each item is a question t
 - Was an existing component, hook, domain function, repository method or type searched for and reused before adding a new one (`architecture-map.md`)?
 - Does each module have one responsibility, with dependencies flowing screens -> hooks -> data -> Supabase and domain free of React/SDK?
 - Is every non-test file under `src/` at most 300 lines (enforced by `sharedUiContract.test.ts`)?
+- Is a new role screen loaded with `React.lazy` inside `ScreenBoundary`, and is the Supabase client obtained only through `requireSupabaseClient()`? Are stored timestamps shown with `formatTimestampDate` (Bogotá day)?
 - After an extraction or migration: is every new export/import referenced, and were old components, exports, imports, legacy branches and marker methods deleted and proven absent by search?
 - Did repository facades keep their public API while implementation stays in focused services? Do screens consume hooks instead of repositories where a hook exists?
 - Are platform features composed from reusable slices (tenant selector, resource list, form shell, status badge, confirmation, feedback) only where repetition is real?
@@ -49,7 +50,7 @@ Use the sections that match the change; skip the rest. Each item is a question t
 
 - `npm run lint`, `npm run typecheck`, `npm run build` and `npm test` pass.
 - `npx supabase test db` passes for migrations, grants and RLS; `scripts/smoke-cu01-local.ps1` passes for auth/session/profile changes and cleans up.
-- The changed behavior was observed (browser with throwaway local accounts, deleted afterwards). Nothing is claimed about Production, email or deployment that was not directly observed.
+- The changed behavior was observed (browser or API with the persistent local fixtures from `local-test-accounts.md`; fixture data created by the test was removed with `reset-data`). Nothing is claimed about Production, email or deployment that was not directly observed.
 - No unrelated files, `docs/`, secrets or generated artifacts changed.
 - `project-status.md` was updated for any material change (objective, completed work, next step, verified state, residual risk), and any document that contradicted the code was fixed.
 - The final report lists changed files, validation evidence, residual risk and the next concrete step.

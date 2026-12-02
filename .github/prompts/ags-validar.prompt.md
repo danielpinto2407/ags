@@ -14,4 +14,4 @@ Report:
 - Exact remaining failure or risk
 - No claims beyond observed evidence
 
-For browser work, use throwaway local accounts and delete them afterward. Do not modify Production without explicit approval.
+For browser work, use the persistent local fixture accounts in `references/local-test-accounts.md` (`scripts/dev-fixtures.ps1 -Action ensure|status|reset-data`) and run `reset-data` afterwards if the test created workout data; create a throwaway account only for a one-off need and delete it. Do not modify Production without explicit approval.

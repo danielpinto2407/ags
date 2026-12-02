@@ -12,6 +12,8 @@ applyTo: ["src/**/*.tsx", "src/**/*.ts"]
 - Preserve Spanish copy, tenant/platform CSS variables and responsive behavior.
 - No non-test file under `src/` may exceed 300 lines (enforced by `sharedUiContract.test.ts`). Split by moving pure rules to `src/domain/`, async state to hooks and presentation to colocated components.
 - Screens consume hooks, not repositories, for async state (known exceptions are listed in `architecture-map.md`; do not add new ones).
+- New role screens are added with `React.lazy` inside `ScreenBoundary` in `ScreenRenderer`/`App`; never import them statically there (enforced by `sharedUiContract.test.ts`).
+- Show stored timestamps with `formatTimestampDate` (Bogotá calendar day), not the UTC date slice of an ISO string.
 - Split files that mix rendering, domain logic and data access. Avoid speculative exports and private-only abstractions.
 - Before and after editing, search usages/imports and remove old implementations, inline duplicates and unused imports.
 - Update shared UI contract tests when a responsibility or public component surface intentionally changes.
