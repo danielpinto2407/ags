@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { shiftUtcDate, studentExecutionDateInputValue, utcDateInputValue, utcWeekInputValues } from '@/domain/localDate';
+import { formatTimestampDate, shiftUtcDate, studentExecutionDateInputValue, utcDateInputValue, utcWeekInputValues } from '@/domain/localDate';
 
 describe('UTC execution date', () => {
+  it('shows timestamps on the Bogotá calendar day instead of the UTC day', () => {
+    expect(formatTimestampDate('2026-12-02T03:30:00.000Z')).toBe('1 de diciembre de 2026');
+    expect(formatTimestampDate('2026-12-02T05:00:00.000Z')).toBe('2 de diciembre de 2026');
+  });
+
   it('uses the UTC calendar day for routine selection and execution', () => {
     expect(utcDateInputValue(new Date('2026-11-14T03:00:00.000Z'))).toBe('2026-11-14');
   });

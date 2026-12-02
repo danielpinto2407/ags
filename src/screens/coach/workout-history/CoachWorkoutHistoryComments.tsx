@@ -1,6 +1,6 @@
 import { Send } from 'lucide-react';
 import type { WorkoutComment } from '@/domain/workoutExecution';
-import { formatLocalDate } from '@/domain/localDate';
+import { formatTimestampDate } from '@/domain/localDate';
 
 interface CoachWorkoutHistoryCommentsProps {
   comments: WorkoutComment[];
@@ -24,7 +24,7 @@ export default function CoachWorkoutHistoryComments(props: CoachWorkoutHistoryCo
           <ol className="space-y-2">
             {props.comments.map((comment) => (
               <li className="rounded-lg border border-brand-800/50 bg-brand-950/40 p-3" key={comment.id}>
-                <p className="text-[10px] font-semibold text-brand-200">{comment.authorName} · {formatLocalDate(comment.createdAt.slice(0, 10))}</p>
+                <p className="text-[10px] font-semibold text-brand-200">{comment.authorName} · {formatTimestampDate(comment.createdAt)}</p>
                 <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-zinc-100">{comment.body}</p>
               </li>
             ))}

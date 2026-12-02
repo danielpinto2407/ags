@@ -3,7 +3,7 @@ import { ArrowRight, CalendarDays, ChartNoAxesColumnIncreasing, ChevronDown, Sen
 import Header from '@/components/Header';
 import { routineAssignmentRepository } from '@/data/routineAssignmentRepository';
 import type { StudentRoutineHistoryEntry, WorkoutComment } from '@/domain/workoutExecution';
-import { formatLocalDate } from '@/domain/localDate';
+import { formatLocalDate, formatTimestampDate } from '@/domain/localDate';
 import type { Profile } from '@/domain/profile';
 import type { Screen } from '@/types';
 import EmptyState from '@/components/EmptyState';
@@ -173,7 +173,7 @@ export default function StudentProgress({ profile, onNavigate }: StudentProgress
                         {(commentsByExecution[entry.id] ?? []).map((comment) => (
                           <li className="rounded-lg border border-brand-800/50 bg-brand-950/40 p-3" key={comment.id}>
                             <p className="text-[10px] font-semibold text-brand-200">
-                              {comment.authorName} · {formatLocalDate(comment.createdAt.slice(0, 10))}
+                              {comment.authorName} · {formatTimestampDate(comment.createdAt)}
                             </p>
                             <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-zinc-100">{comment.body}</p>
                           </li>

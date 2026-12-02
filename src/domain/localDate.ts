@@ -32,3 +32,8 @@ export function utcWeekInputValues(dateValue: string): string[] {
 export function formatLocalDate(dateValue: string, options: Intl.DateTimeFormatOptions = { dateStyle: 'long' }): string {
   return new Intl.DateTimeFormat('es', options).format(new Date(`${dateValue}T12:00:00`));
 }
+
+// Stored timestamps are UTC instants; show them on the product calendar day (America/Bogota).
+export function formatTimestampDate(timestamp: string, options: Intl.DateTimeFormatOptions = { dateStyle: 'long' }): string {
+  return new Intl.DateTimeFormat('es', { ...options, timeZone: 'America/Bogota' }).format(new Date(timestamp));
+}
