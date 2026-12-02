@@ -3,7 +3,7 @@ import EmptyState from '@/components/EmptyState';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import AppInput from '@/components/AppInput';
 import AppSelect from '@/components/AppSelect';
-import type { PlatformAuditEvent } from '@/data/platformEquipmentRepository';
+import type { PlatformAuditEvent } from '@/domain/platform';
 
 interface PlatformAuditSectionProps {
   events: PlatformAuditEvent[];

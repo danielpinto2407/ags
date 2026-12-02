@@ -5,7 +5,7 @@ import AppSelect from '@/components/AppSelect';
 import EmptyState from '@/components/EmptyState';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import StatusToggle from '@/components/StatusToggle';
-import type { CoachInvitation, CoachProfile, PlatformTenant } from '@/data/platformEquipmentRepository';
+import type { CoachInvitation, CoachProfile, PlatformTenant } from '@/domain/platform';
 
 interface PlatformCoachesSectionProps {
   tenants: PlatformTenant[];

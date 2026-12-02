@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { platformEquipmentRepository, type PlatformTenant } from '@/data/platformEquipmentRepository';
+import { platformTenantRepository } from '@/data/platformTenantRepository';
+import type { PlatformTenant } from '@/domain/platform';
 import type { PlatformStatus } from '@/app/platform/usePlatformStatus';
 
 export interface TenantDraft {
@@ -22,7 +23,7 @@ export function usePlatformTenants(status: PlatformStatus) {
     setLoading(true);
     setError(null);
     try {
-      const data = await platformEquipmentRepository.listTenants();
+      const data = await platformTenantRepository.listTenants();
       setTenants(data);
       setSelectedTenantId((current) => current || data[0]?.id || '');
     } catch (loadError) {
@@ -62,7 +63,7 @@ export function usePlatformTenants(status: PlatformStatus) {
     event.preventDefault();
     return runSave('tenant', 'No se pudo guardar el gimnasio.', async () => {
       if (editingTenantId) {
-        await platformEquipmentRepository.updateTenant({
+        await platformTenantRepository.updateTenant({
           id: editingTenantId,
           name: tenantDraft.name,
           subdomain: tenantDraft.subdomain,
@@ -71,7 +72,7 @@ export function usePlatformTenants(status: PlatformStatus) {
         });
         setNotice('Gimnasio actualizado.');
       } else {
-        await platformEquipmentRepository.createTenant({
+        await platformTenantRepository.createTenant({
           name: tenantDraft.name,
           subdomain: tenantDraft.subdomain,
           description: tenantDraft.description,

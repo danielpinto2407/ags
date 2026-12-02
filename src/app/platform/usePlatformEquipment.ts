@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import {
-  platformEquipmentRepository,
-  type TenantEquipmentOption,
-} from '@/data/platformEquipmentRepository';
+import { platformEquipmentRepository } from '@/data/platformEquipmentRepository';
+import type { TenantEquipmentOption } from '@/domain/platform';
 import type { PlatformStatus } from '@/app/platform/usePlatformStatus';
 
 const toDraftNames = (options: TenantEquipmentOption[]) => (

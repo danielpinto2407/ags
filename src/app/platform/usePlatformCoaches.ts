@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import {
-  platformEquipmentRepository,
-  type CoachInvitation,
-  type CoachProfile,
-} from '@/data/platformEquipmentRepository';
+import { platformCoachRepository } from '@/data/platformCoachRepository';
+import type { CoachInvitation, CoachProfile } from '@/domain/platform';
 import type { PlatformStatus } from '@/app/platform/usePlatformStatus';
 
 export function usePlatformCoaches(status: PlatformStatus, selectedTenantId: string, active: boolean) {
@@ -16,7 +13,7 @@ export function usePlatformCoaches(status: PlatformStatus, selectedTenantId: str
     if (!active || !selectedTenantId) return;
     let cancelled = false;
     setLoading(true);
-    platformEquipmentRepository.listCoachInvitations(selectedTenantId)
+    platformCoachRepository.listCoachInvitations(selectedTenantId)
       .then((result) => {
         if (cancelled) return;
         setCoachProfiles(result.coaches);
@@ -30,7 +27,7 @@ export function usePlatformCoaches(status: PlatformStatus, selectedTenantId: str
   }, [active, selectedTenantId, setLoading, setError]);
 
   const reloadLifecycle = useCallback(async () => {
-    const lifecycle = await platformEquipmentRepository.listCoachInvitations(selectedTenantId);
+    const lifecycle = await platformCoachRepository.listCoachInvitations(selectedTenantId);
     setCoachProfiles(lifecycle.coaches);
     setCoachInvitations(lifecycle.invitations);
   }, [selectedTenantId]);
@@ -51,7 +48,7 @@ export function usePlatformCoaches(status: PlatformStatus, selectedTenantId: str
     event.preventDefault();
     if (!selectedTenantId) return Promise.resolve();
     return runSave('coach', 'No se pudo crear el coach.', async () => {
-      await platformEquipmentRepository.provisionCoach({
+      await platformCoachRepository.provisionCoach({
         tenantId: selectedTenantId,
         email: coachDraft.email,
         fullName: coachDraft.fullName,
@@ -64,7 +61,7 @@ export function usePlatformCoaches(status: PlatformStatus, selectedTenantId: str
 
   const resendInvitation = (invitationId: string) => (
     runSave(invitationId, 'No se pudo reenviar la invitación.', async () => {
-      await platformEquipmentRepository.resendCoachInvitation(selectedTenantId, invitationId);
+      await platformCoachRepository.resendCoachInvitation(selectedTenantId, invitationId);
       await reloadLifecycle();
       setNotice('Invitación reenviada.');
     })
@@ -72,14 +69,14 @@ export function usePlatformCoaches(status: PlatformStatus, selectedTenantId: str
 
   const cancelInvitation = (invitationId: string) => (
     runSave(invitationId, 'No se pudo cancelar la invitación.', async () => {
-      await platformEquipmentRepository.cancelCoachInvitation(selectedTenantId, invitationId);
+      await platformCoachRepository.cancelCoachInvitation(selectedTenantId, invitationId);
       await reloadLifecycle();
       setNotice('Invitación cancelada.');
     })
   );
 
   const setCoachStatus = async (coachId: string, activeStatus: boolean) => {
-    await platformEquipmentRepository.setCoachStatus(coachId, activeStatus);
+    await platformCoachRepository.setCoachStatus(coachId, activeStatus);
     await reloadLifecycle();
   };
 

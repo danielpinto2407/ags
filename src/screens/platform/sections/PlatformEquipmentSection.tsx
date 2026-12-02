@@ -4,7 +4,7 @@ import EmptyState from '@/components/EmptyState';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import LoadingState from '@/components/LoadingState';
 import StatusToggle from '@/components/StatusToggle';
-import type { PlatformTenant, TenantEquipmentOption } from '@/data/platformEquipmentRepository';
+import type { PlatformTenant, TenantEquipmentOption } from '@/domain/platform';
 
 interface PlatformEquipmentSectionProps {
   tenants: PlatformTenant[];

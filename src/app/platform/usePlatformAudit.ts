@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { platformEquipmentRepository, type PlatformAuditEvent } from '@/data/platformEquipmentRepository';
+import { platformAuditRepository } from '@/data/platformAuditRepository';
+import type { PlatformAuditEvent } from '@/domain/platform';
 import type { PlatformStatus } from '@/app/platform/usePlatformStatus';
 
 export function usePlatformAudit(status: PlatformStatus, active: boolean) {
@@ -14,7 +15,7 @@ export function usePlatformAudit(status: PlatformStatus, active: boolean) {
     setLoading(true);
     setError(null);
     try {
-      const events = await platformEquipmentRepository.listPlatformAuditEvents(auditFilters);
+      const events = await platformAuditRepository.listPlatformAuditEvents(auditFilters);
       if (isLatest()) setAuditEvents(events);
     } catch (loadError) {
       if (isLatest()) setError(loadError instanceof Error ? loadError.message : 'No se pudo cargar la auditoría operativa.');

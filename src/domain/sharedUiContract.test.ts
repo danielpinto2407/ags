@@ -129,10 +129,10 @@ describe('shared UI contract', () => {
     expect(app).toContain('<ScreenBoundary');
   });
 
-  it('keeps screens free of direct repository imports', () => {
-    const repositoryImport = /^import\s+(?!type\b)[^;]*from\s+'@\/data\//m;
+  it('keeps screens free of direct data-layer imports', () => {
+    const dataImport = /^import\s[^;]*from\s+'@\/data\//m;
     const violations = sourceFiles(resolve(process.cwd(), 'src/screens'))
-      .filter((path) => repositoryImport.test(readFileSync(path, 'utf8')))
+      .filter((path) => dataImport.test(readFileSync(path, 'utf8')))
       .map((path) => path.replace(/\\/g, '/').replace(/^.*\/src\//, 'src/'));
     expect(violations).toEqual([]);
   });

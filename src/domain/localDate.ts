@@ -3,10 +3,6 @@ export function localDateInputValue(date = new Date()): string {
   return localTime.toISOString().slice(0, 10);
 }
 
-export function utcDateInputValue(date = new Date()): string {
-  return date.toISOString().slice(0, 10);
-}
-
 export function studentExecutionDateInputValue(date: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Bogota',

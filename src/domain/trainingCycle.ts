@@ -1,11 +1,5 @@
 export type TrainingLoadUnit = 'lbs' | 'kg';
 
-export interface SingleDayProgram {
-  mode: 'SINGLE_DAY';
-  routineId: string;
-  scheduledFor: string;
-}
-
 export interface CycleExerciseProgression {
   exerciseItemId: string;
   baseRepetitions: number;
@@ -14,20 +8,6 @@ export interface CycleExerciseProgression {
   loadIncrement: number;
   loadUnit: TrainingLoadUnit | null;
 }
-
-export interface CycleDay {
-  position: number;
-  routineId: string;
-  exerciseProgressions: CycleExerciseProgression[];
-}
-
-export interface CycleProgram {
-  mode: 'CYCLE';
-  additionalCycleRepeats: number;
-  cycleDays: CycleDay[];
-}
-
-export type TrainingProgram = SingleDayProgram | CycleProgram;
 
 export interface CycleExerciseTarget {
   exerciseItemId: string;
@@ -83,34 +63,6 @@ export function isCycleSlotAvailable(
 
 export function getCompletedCycleSlotRuns(attempts: readonly CycleSlotAttemptStatus[]): number {
   return attempts.filter((status) => status === 'COMPLETED').length;
-}
-
-export function validateCycleProgram(program: CycleProgram): void {
-  getCycleIterationCount(program.additionalCycleRepeats);
-  if (program.cycleDays.length === 0) {
-    throw new Error('El ciclo debe tener al menos un día configurado.');
-  }
-
-  const positions = program.cycleDays.map(({ position }) => position);
-  if (positions.some((position, index) => position !== index + 1)) {
-    throw new Error('Los días del ciclo deben estar ordenados en posiciones consecutivas desde uno.');
-  }
-
-  for (const day of program.cycleDays) {
-    if (!day.routineId) throw new Error('Cada día del ciclo debe tener una rutina asignada.');
-    if (day.exerciseProgressions.length === 0) {
-      throw new Error('Cada día del ciclo debe tener al menos un ejercicio configurado.');
-    }
-
-    const exerciseIds = new Set<string>();
-    for (const progression of day.exerciseProgressions) {
-      if (exerciseIds.has(progression.exerciseItemId)) {
-        throw new Error('Cada ejercicio solo puede tener una progresión por día del ciclo.');
-      }
-      exerciseIds.add(progression.exerciseItemId);
-      calculateCycleExerciseTarget(progression, 1);
-    }
-  }
 }
 
 export function calculateCycleExerciseTarget(

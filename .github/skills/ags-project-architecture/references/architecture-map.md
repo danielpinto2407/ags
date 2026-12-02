@@ -28,7 +28,7 @@ screens/ + components/  ->  app/ (hooks, shell, session, tenant)  ->  data/ (rep
 | Programming (CU-03) | `routineAssignment.ts`, `trainingCycle.ts`, `routineProgramDraft.ts` | `routineAssignmentRepository` (facade) -> `routineAssignmentReadService`, `routineAssignmentWriteService` | `useCoachRoutineAssignments`, `useRoutineProgramDraft`, `useRoutineExerciseComposer` | `CoachProgramRoutine` + `routine/` |
 | Student training (CU-04) | `workoutExecution.ts`, `localDate.ts` | `workoutExecutionReadService`, `workoutPerformanceWriteService`, `workoutExecutionRows` | `useStudentRoutineAssignment` | `StudentHome`, `StudentRoutines`, `StudentTrainingScreen` + `training/`, `StudentProgress` |
 | Coach review + comments (CU-04C) | `workoutExecution.ts` | `workoutHistoryService`, `workoutExecutionReviewService`, `workoutCommentService` | `useCoachStudentWorkoutHistory`, `useStudentProgress` | `CoachStudentWorkoutHistory` + `workout-history/`, `StudentDetail` |
-| Platform admin (CU-07) | `tenant.ts` | `platformEquipmentRepository` | `platform/usePlatform*` | `PlatformEquipmentAdmin` + `sections/` |
+| Platform admin (CU-07) | `platform.ts`, `tenant.ts` | `platformTenantRepository`, `platformCoachRepository`, `platformAuditRepository`, `platformEquipmentRepository` (one per responsibility, no facade) | `platform/usePlatform*` | `PlatformEquipmentAdmin` + `sections/` |
 | Profiles/branding | `profile.ts`, `tenant.ts`, `coachBranding.ts` | `profileRepository` | `tenant/`, `useStudentProfile`, `useCoachWhatsappSettings`, `useCoachGymBranding` | `CoachProfile` + `profile/`, `StudentProfile` |
 
 ## Conventions
@@ -66,8 +66,6 @@ Do not add generic `utils/`, `helpers/` or `services/` folders.
 
 Keep this list short; remove items when fixed.
 
-- Platform types (`PlatformTenant`, `CoachProfile`, `PlatformAuditEvent`, …) live in `platformEquipmentRepository.ts` and are imported by sections; move them to `src/domain/platform.ts`.
-- `src/components/ExerciseDetailModal.tsx` has no importer (CU-05 candidate): wire it up or delete it.
-- `utcDateInputValue` (`localDate.ts`) and `validateCycleProgram` (`trainingCycle.ts`) are exercised only by tests; adopt them in the app (the draft validation duplicates part of `validateCycleProgram`) or remove them.
-- `platformEquipmentRepository.ts` (255 lines) mixes tenants, equipment, coaches and audit; split it before adding platform features. `PlatformEquipmentAdmin` now hosts all platform sections; consider renaming it to `PlatformAdmin`.
-- Several domain exports are public only for tests or internal use; narrow them when touching those files.
+- `PlatformEquipmentAdmin` now hosts all platform sections; consider renaming it to `PlatformAdmin` (the file, the lazy import in `App.tsx` and the contract tests that name it).
+- Several domain exports are public only for tests or internal use (for example the `routineAssignment.ts` and `tenant.ts` guards); narrow them when touching those files.
+- No automated component or end-to-end tests exist; a Playwright smoke suite against the fixture accounts would replace the manual browser checks.

@@ -1,4 +1,4 @@
-import type { PlatformTenant } from '@/data/platformEquipmentRepository';
+import type { PlatformTenant } from '@/domain/platform';
 
 interface PlatformTenantListProps {
   onSelect: (tenant: PlatformTenant) => void;

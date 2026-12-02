@@ -98,7 +98,7 @@ Implement CU-07 incrementally; do not turn one module into a monolithic administ
 
 1. Persist `tenant_equipment_options` per tenant with stable ID, ordered name, active/archive state and audit timestamps.
 2. Seed current equipment labels for existing and future tenants through migration/backfill only. Do not seed personal data or overwrite super-admin changes.
-3. Build `platformEquipmentRepository` and the reusable option-manager form around it.
+3. Build `platformEquipmentRepository` (equipment options only) and the reusable option-manager form around it.
 4. Integrate active equipment options into the coach exercise create/edit form. Store exercise equipment keys independently of tenant display labels and freeze existing exercise snapshots when a label is renamed or archived.
 5. Renaming must not change historical assignment snapshots; archiving removes an option from future selection but does not remove it from existing exercise records/history.
 
@@ -117,8 +117,8 @@ Implement CU-07 incrementally; do not turn one module into a monolithic administ
 
 ### Reusable implementation boundaries
 
-- `src/domain/platform*.ts`: pure types and validation (platform types still live in `platformEquipmentRepository.ts`; moving them is tracked in `architecture-map.md`).
-- `src/data/platform*.ts`: typed Supabase repositories.
+- `src/domain/platform.ts`: platform types shared by hooks and sections (`PlatformTenant`, `CoachProfile`, `CoachInvitation`, `PlatformAuditEvent`, `TenantEquipmentOption`).
+- `src/data/platform*Repository.ts`: typed Supabase repositories, one per responsibility (tenants, coaches via the `platform-provision-coach` Edge Function, audit, equipment options).
 - `src/app/platform/`: platform hooks (`usePlatformStatus`, `usePlatformTenants`, `usePlatformEquipment`, `usePlatformCoaches`, `usePlatformAudit`).
 - `src/screens/platform/`: role composition and sections only.
 - `src/components/`: shared primitives; add a platform-specific folder only if a component is reused across platform sections.
