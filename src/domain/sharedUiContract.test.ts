@@ -53,12 +53,13 @@ describe('shared UI contract', () => {
   it('uses silent tenant refresh after profile branding updates', () => {
     const context = readProjectFile('src/app/tenant/tenantContext.ts');
     const provider = readProjectFile('src/app/tenant/TenantProvider.tsx');
-    const profile = readProjectFile('src/screens/coach/CoachProfile.tsx');
+    const profile = readProjectFile('src/app/useCoachGymBranding.ts');
 
     expect(context).toContain('refresh: () => Promise<void>');
     expect(provider).toContain('const refresh = async ()');
     expect(provider).not.toMatch(/const refresh = async[\s\S]*setState\(\{ status: 'loading' \}\)/);
     expect(profile).not.toMatch(/save(Branding|Description)[\s\S]*refreshTenant\(\)/);
+    expect(profile).toContain('await refreshTenant()');
   });
 
   it('does not nest a form inside a ModalShell that already renders one', () => {
@@ -128,13 +129,12 @@ describe('shared UI contract', () => {
     expect(app).toContain('<ScreenBoundary');
   });
 
-  it('keeps screens free of direct repository imports except the documented exception', () => {
+  it('keeps screens free of direct repository imports', () => {
     const repositoryImport = /^import\s+(?!type\b)[^;]*from\s+'@\/data\//m;
     const violations = sourceFiles(resolve(process.cwd(), 'src/screens'))
       .filter((path) => repositoryImport.test(readFileSync(path, 'utf8')))
       .map((path) => path.replace(/\\/g, '/').replace(/^.*\/src\//, 'src/'));
-    // CoachProfile still owns its profile mutations; move them to a hook before adding more here.
-    expect(violations).toEqual(['src/screens/coach/CoachProfile.tsx']);
+    expect(violations).toEqual([]);
   });
 
   it('keeps every source file at or below 300 lines', () => {

@@ -85,7 +85,7 @@ For database work:
 
 ## Screen responsibility progress
 
-- `CoachProfile` is split into identity, WhatsApp/avatar and branding sections.
+- `CoachProfile` is split into identity, WhatsApp/avatar and branding sections; its state and mutations live in `useCoachWhatsappSettings` and `useCoachGymBranding`, and palette rules in `src/domain/coachBranding.ts`.
 - `CoachProgramRoutine` orchestrates `RoutineProgramConfig`, `RoutineCycleRail`, `RoutineDayExercisesSection`, `RoutineExerciseComposer` and `RoutineProgramActions`; draft state lives in `useRoutineProgramDraft`/`useRoutineExerciseComposer` and validation/payload rules in `src/domain/routineProgramDraft.ts`.
 - `PlatformEquipmentAdmin` orchestrates the tenants, equipment, coaches and audit sections; their state and mutations live in `src/app/platform/usePlatform*` hooks sharing `usePlatformStatus`.
 - `StudentTrainingScreen` uses `TrainingSetFields` for exercise series controls.

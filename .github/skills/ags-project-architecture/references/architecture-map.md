@@ -29,7 +29,7 @@ screens/ + components/  ->  app/ (hooks, shell, session, tenant)  ->  data/ (rep
 | Student training (CU-04) | `workoutExecution.ts`, `localDate.ts` | `workoutExecutionReadService`, `workoutPerformanceWriteService`, `workoutExecutionRows` | `useStudentRoutineAssignment` | `StudentHome`, `StudentRoutines`, `StudentTrainingScreen` + `training/`, `StudentProgress` |
 | Coach review + comments (CU-04C) | `workoutExecution.ts` | `workoutHistoryService`, `workoutExecutionReviewService`, `workoutCommentService` | `useCoachStudentWorkoutHistory`, `useStudentProgress` | `CoachStudentWorkoutHistory` + `workout-history/`, `StudentDetail` |
 | Platform admin (CU-07) | `tenant.ts` | `platformEquipmentRepository` | `platform/usePlatform*` | `PlatformEquipmentAdmin` + `sections/` |
-| Profiles/branding | `profile.ts`, `tenant.ts` | `profileRepository` | `tenant/`, `useStudentProfile` | `CoachProfile` + `profile/`, `StudentProfile` |
+| Profiles/branding | `profile.ts`, `tenant.ts`, `coachBranding.ts` | `profileRepository` | `tenant/`, `useStudentProfile`, `useCoachWhatsappSettings`, `useCoachGymBranding` | `CoachProfile` + `profile/`, `StudentProfile` |
 
 ## Conventions
 
@@ -66,7 +66,6 @@ Do not add generic `utils/`, `helpers/` or `services/` folders.
 
 Keep this list short; remove items when fixed.
 
-- `CoachProfile` still calls `profileRepository` directly (logo, branding, description, WhatsApp). Move its mutations to a `useCoachProfileSettings` hook; `sharedUiContract.test.ts` fails if any other screen imports a repository, and the exception list there shrinks to empty when this is done.
 - Platform types (`PlatformTenant`, `CoachProfile`, `PlatformAuditEvent`, …) live in `platformEquipmentRepository.ts` and are imported by sections; move them to `src/domain/platform.ts`.
 - `src/components/ExerciseDetailModal.tsx` has no importer (CU-05 candidate): wire it up or delete it.
 - `utcDateInputValue` (`localDate.ts`) and `validateCycleProgram` (`trainingCycle.ts`) are exercised only by tests; adopt them in the app (the draft validation duplicates part of `validateCycleProgram`) or remove them.

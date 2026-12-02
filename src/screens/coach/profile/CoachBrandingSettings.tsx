@@ -3,21 +3,7 @@ import AppInput from '@/components/AppInput';
 import AppSelect from '@/components/AppSelect';
 import AppTextarea from '@/components/AppTextarea';
 import FeedbackMessage from '@/components/FeedbackMessage';
-
-export type CoachBranding = {
-  primaryColor: string;
-  secondaryColor: string;
-  backgroundColor: string;
-  accentColor: string;
-  surfaceColor: string;
-  textColor: string;
-  mutedColor: string;
-  borderColor: string;
-  warmAccentColor: string;
-  softAccentColor: string;
-  bodyFont: string;
-  displayFont: string;
-};
+import type { CoachBranding } from '@/domain/coachBranding';
 
 interface CoachBrandingSettingsProps {
   description: string;
