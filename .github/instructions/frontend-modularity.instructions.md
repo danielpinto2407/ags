@@ -10,6 +10,8 @@ applyTo: ["src/**/*.tsx", "src/**/*.ts"]
 - Reuse `ModalShell`, `StatusToggle`, `ConfirmModal`, `FeedbackMessage`, `AppButton`, `EmptyState`, `LoadingState`, `AppInput`, `AppTextarea`, `AppSelect`, `PasswordField` and `SelectModalField` before adding UI primitives.
 - Presentational components receive typed props and handlers; they must not call Supabase, `fetch` or browser storage directly.
 - Preserve Spanish copy, tenant/platform CSS variables and responsive behavior.
+- No non-test file under `src/` may exceed 300 lines (enforced by `sharedUiContract.test.ts`). Split by moving pure rules to `src/domain/`, async state to hooks and presentation to colocated components.
+- Screens consume hooks, not repositories, for async state (known exceptions are listed in `architecture-map.md`; do not add new ones).
 - Split files that mix rendering, domain logic and data access. Avoid speculative exports and private-only abstractions.
 - Before and after editing, search usages/imports and remove old implementations, inline duplicates and unused imports.
 - Update shared UI contract tests when a responsibility or public component surface intentionally changes.

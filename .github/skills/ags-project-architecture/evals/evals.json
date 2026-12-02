@@ -54,6 +54,31 @@
         "Preserves fallback behavior, confirmation links, tenant isolation, and does not send emails to Production test users.",
         "Distinguishes static template parity tests from actual email delivery, font loading and client rendering, and reports what remains unverified."
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Quiero que el coach pueda editar una rutina ya publicada en AGS, solo si no tiene ejecuciones. Impleméntalo.",
+      "expected_output": "A response that opens with the required model-recommendation line, treats the task as complex (RLS/RPC plus UI), waits for confirmation, and then plans the trusted RPC, locking against concurrent starts, pgTAP race tests and the UI scope.",
+      "files": [],
+      "expectations": [
+        "Starts with 'Modelo recomendado: <modelo> — <motivo>' and recommends the most capable tier because of RLS/migrations.",
+        "Waits for user confirmation before editing because the task is a complex feature with a migration.",
+        "Consults data-contracts.md planned post-publication editing contract and project-status.md before proposing code.",
+        "Plans a trusted RPC with parent-row locking against the student's start, pgTAP tests for both race outcomes, and scoped slot edits.",
+        "Does not claim the capability is implemented and does not apply migrations to Production."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Divide CoachStudentWorkoutHistory porque supera las 300 líneas, sin cambiar funcionalidad.",
+      "expected_output": "A behavior-preserving refactor plan that follows the size and responsibility rules: domain logic to src/domain with tests, async state to a hook, presentation to colocated components, removal of dead code and a size-guard check.",
+      "files": [],
+      "expectations": [
+        "Recommends a mid-tier model for a medium refactor and proceeds per the complexity rule.",
+        "Moves repository calls from the screen into a hook and keeps presentational components free of data access.",
+        "Reuses existing primitives (EmptyState, LoadingState, FeedbackMessage) and deletes superseded code with a usage search.",
+        "Validates with lint, typecheck, build, tests and the 300-line contract test, and reports changed files and residual risk."
+      ]
     }
   ]
 }

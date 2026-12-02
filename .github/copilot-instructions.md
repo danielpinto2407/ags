@@ -1,75 +1,88 @@
 # AGS Glutehouse Project Instructions
 
-This is a React 18 + Vite 5 + TypeScript + Tailwind CSS application.
+React 18 + Vite 5 + TypeScript + Tailwind CSS multi-tenant SaaS for personalized training, backed by Supabase (Auth, RLS, Edge Functions). UI copy is Spanish.
 
-Before changing architecture or adding a feature, read `.github/skills/ags-project-architecture/SKILL.md`.
-Read the relevant skill reference when the task touches product cases, data/state, visual design, implementation workflow, or quality review.
-Read `.github/skills/ags-project-architecture/references/project-status.md` before planning or implementing work; it is a concise handoff for current focus and verified release state, not a duplicate implementation catalog.
+## Paso 0 obligatorio: recomendación de modelo
 
-## Mandatory rules
+Antes de hacer cualquier otra cosa, al iniciar cada tarea nueva (no en cada mensaje de seguimiento de la misma tarea), empieza SIEMPRE la respuesta con una línea:
 
-- Keep `App.tsx` as a high-level composer. Do not put feature logic, data access, or large screen switches there.
-- Keep navigation and shell concerns under `src/app/`; demo-only viewport controls have been removed from the product shell.
-- Keep domain contracts under `src/domain/` and data access behind focused, typed repositories/services under `src/data/`; reuse the repository that owns the feature rather than routing unrelated data through a global fitness repository.
-- Screens under `src/screens/` compose UI and feature behavior; shared visual pieces belong under `src/components/`.
-- Do not import `mockData` directly from screens or components.
-- Do not introduce a global state library unless a concrete cross-feature requirement justifies it.
-- Keep Supabase integrations behind `src/data/`; local CU-00 resolution and CU-01 password Auth/session/profile validation are implemented. Keep public signup disabled until secured provisioning exists; do not link a remote project without environment/RLS review.
-- Put privileged Supabase operations (Auth Admin, server-only keys, invitation provisioning) in `supabase/functions/`; browser code calls them through a repository and never receives service-role credentials.
-- Invitation acceptance is a server-owned transaction: validate the invitation, update the password, create or update the profile and accept the invitation in the trusted function; never update the password in the browser before acceptance succeeds. Do not reintroduce this split for coach or future role invitations.
-- Treat the product as a multi-tenant SaaS: tenant scope, actor role, profile status, and feature flags are part of every protected feature.
-- Never treat client-side role switching or hidden navigation as authorization; future access control must be enforced server-side with tenant-aware policies.
-- Use `src/domain/authorization.ts` as the UI role/capability source of truth and `private.current_profile_has_capability` for server-side capability checks. Consult `.github/skills/ags-project-architecture/references/roles-and-permissions.md` before adding roles, capabilities or role-specific mutations.
-- RLS must block tenant data for inactive profiles and suspended tenants; self-profile status may remain readable for the blocked message, and active coaches may manage inactive profiles in their own active tenant.
-- Map new work to a documented use case (CU-00 through proposed CU-10) and preserve its actor, tenant, state, and acceptance behavior. Current priority is CU-01B email invitations, CU-02 tenant-owned exercises, migrating CU-03 date-bound assignments into the unified `SINGLE_DAY`/`CYCLE` model, then CU-04 student performance logging. `SINGLE_DAY` schedules one routine by calendar date; `CYCLE` defines N ordinal cycle-day routine slots with per-exercise progression. The authored cycle is the first iteration and the coach's count is additional repeats. Defer group-class capacity, scheduling, and booking until this personalized workflow is complete.
-- CU-01B invitations must use a coach-facing email form backed by a trusted server-side flow; never expose service-role credentials or let the browser choose invite role/tenant. Personalized invitations, acceptance, and reactivation do not enforce `tenants.max_clients`; there are no class-seat limits in personalized training. Do not add a capacity check unless the product decision changes. Any future CU-10 class capacity is separate.
-- A CU-01B invitation joins a person to the gym and grants app access; it is not a class booking. Current implementation is personalized-only. A member may ultimately have both services under one identity: prioritize published coach-assigned programming and keep group classes separate, using server-side entitlements rather than a `both` role or client role switching. Do not expose group-class discovery/booking until CU-10 exists.
-- The target CU-03 model has `SINGLE_DAY` and `CYCLE` modes. In cycle mode, routines belong to ordinal plan slots, not calendar dates; the student chooses a slot routine and actual execution date is recorded automatically in the product calendar `America/Bogota`. Each slot can be selected out of order and has at most `1 + additionalCycleRepeats` attempts. A closed-incomplete execution consumes that slot's attempt but does not advance its progression; only a completed execution advances per-exercise progression for that slot. A published single-day routine takes precedence on its date. An execution starts only when its first exercise is marked complete with actual reps/load, not on Play; progress derives from completed exercises / prescribed exercises. Capture actual load and reps once per exercise, regardless of prescribed set count. Resume is same-day only and an unfinished execution closes read-only on the next Bogotá date. Preserve prescriptions, actual values, RIR/RPE, and history as separate concepts; consult the architecture skill references for RLS and schema details.
-- Keep exercise definitions (movement, cues, equipment, media) separate from CU-03 prescription values. Published assignments must retain the exact exercise snapshot used; assignment overrides must not mutate catalog defaults.
-- For CU-02, preserve the immutable shared catalog versus tenant-owned library boundary, independent copy provenance, coach authorization, and archive semantics. Follow `product-context.md` for product behavior and `data-contracts.md` for schema/RLS details; do not duplicate their full model here. Current coach role is `coach_admin`.
-- Each persisted feature uses one explicit repository source. Database errors never silently fall back to mocks; mocks remain only for legacy/demo/test flows. Production catalog records use reviewed idempotent migrations; `supabase/seed.sql` is local-only. Create local Auth users only through development scripts.
-- Offline workout behavior requires an explicit sync/conflict strategy; do not silently treat localStorage as a database.
-- Apply DRY and reuse: search existing components, hooks, domain functions, repository methods, and types before creating new modules. Never create a second implementation of an existing modal, toggle, field, button, feedback, loading or empty state.
-- UI reuse is mandatory: use `ModalShell` for all dialogs, `StatusToggle` for reversible active/archived/suspended state, `ConfirmModal` for destructive or data-removal confirmations, `FeedbackMessage` for success/error/warning/info feedback, `AppButton` for shared commands, `EmptyState` for empty collections/sections, `LoadingState` for loading data, `AppInput` for text/email/search/numeric fields, `AppTextarea` for multiline text, `AppSelect` for native option sets, and existing `PasswordField`/`SelectModalField` controls.
-- Do not leave a repeated inline field, button, feedback or loading implementation when a shared primitive exists. For listable option sets prefer `SelectModalField`; use `AppSelect` only for compact native option sets. Passwords use `PasswordField`; email/name/search fields use `AppInput`; descriptions use `AppTextarea`.
-- Empty and loading states must be visually homologous: every empty state uses `EmptyState` with a real Lucide icon, title and optional description; every loading state uses `LoadingState` with the tenant spinner and one clear message. Do not leave empty/loading text as standalone `<p>` blocks with inconsistent borders, spacing or icons. `TenantLoadingIndicator` is the spinner primitive only; user-facing loading composition must use `LoadingState`.
-- Before closing UI work, search for standalone empty/loading text, duplicate cards, native dialogs, legacy toggle/feedback/modal components and unused imports. Remove or migrate them; no implementation is complete if a clear reusable pattern exists and the new code bypasses it.
-- Dead-code and duplication audit is mandatory on every implementation: search usages before editing or adding a component, delete unused variants/files/functions/imports after migration, never keep two implementations for the same behavior, and verify that every new export/import is referenced and every old variant is removed. If a component is not used outside its file, keep it private or remove it rather than preserving speculative APIs.
-- Before closing UI work, run usage searches for old names, native dialogs, duplicate overlays/toggles/status components and repeated inline feedback. Remove obsolete code and update tests/contracts that would allow it to return.
-- Do not use `window.confirm`, `window.alert`, browser-native dialogs or independent overlay markup for application confirmations. Every modal must close through its X/backdrop/Escape behavior and inherit tenant/platform theme variables.
-- Each async UI must implement explicit loading, loaded/empty, success and error states. Avoid repeated inline `role="alert"`/`role="status"` markup when `FeedbackMessage` applies.
-- Reuse existing form primitives and layout patterns before introducing new classes or components. A new shared component is justified only when it removes repeated behavioral or visual duplication across at least two features.
-- Keep modules decoupled by responsibility: screens do not call SDKs or browser storage directly, and domain code does not depend on React.
-- Every component, hook, repository and screen must have one clear responsibility. Split before a file becomes large or mixes rendering, data access, business rules and external SDK calls. Extract presentation first, keep mutations in repositories/hooks, and never create speculative abstraction for one use case.
-- Before technical implementation decisions, consult authoritative official documentation when the pattern is uncertain: React, TypeScript, Supabase/RLS, WCAG/ARIA or W3C/Material according to the domain. Do not guess API behavior or accessibility semantics.
-- Before assuming an ambiguous product, UX or role behavior, ask the user. Do not silently choose policies that change access, persistence, confirmations or external-visible actions.
-- Split screens over roughly 300 lines into named sections/components without changing behavior: identify owned state, loading/error paths and real domain actions first, then extract presentation sections and keep the parent as orchestration only.
-- Do not leave legacy branches, unused exports, duplicate implementations, `_Legacy`/marker methods or hidden blocks after an extraction. Remove the old code immediately after preserving behavior and add a usage search plus test that fails if the obsolete implementation returns.
-- Extraction pattern: one section owns one responsibility, presentation components receive props/handlers, mutations stay in hooks/repositories, and no new SDK/Supabase calls appear in extracted UI components.
-- Completed extractions: CoachProfile -> identity, WhatsApp/avatar and branding sections; CoachExerciseLibrary -> search/filter and exercise-card components; CoachProgramRoutine -> program config, cycle rail and exercise-card components; PlatformEquipmentAdmin -> tenant, equipment and coach sections; StudentTrainingScreen -> header, exercise-card and set-fields components; CoachStudentWorkoutHistory -> entry-summary, detail and comments components.
-- Keep the extraction private or colocated when a component is used only once. Do not preserve speculative exports or unused legacy implementations after moving a responsibility.
-- Split data repositories by responsibility once they mix assignments, executions, history or comments. Keep one public facade only when callers need compatibility; implementation methods must live in focused services under `src/data/` and large screens must consume hooks, not repositories directly.
-- Prefer the simplest functional integration that satisfies the use case; avoid speculative abstractions, global state, and dependencies.
-- Keep one source of truth for business data, validation, constants, and derived metrics; do not duplicate logic between screens.
-- Give each module one clear responsibility and each async workflow explicit loading, empty, success, and error states.
-- Preserve the existing visual system: reuse `Sora`, `Inter`, Tailwind `brand-*` tokens, zinc/status colors, spacing, radii, borders, shadows, and responsive patterns.
-- Before implementing or materially changing UI, read `.github/skills/ags-project-architecture/references/ux-ui-practice.md`; evaluate the user task, pattern alternatives, state coverage, relevant official/accessibility guidance, and browser validation. Keep the design rationale proportional to the change; do not create a separate design document unless needed.
-- Treat user-supplied screenshots/layout descriptions as acceptance criteria. Before closing UI work, audit rendered Spanish copy and status colors as a user: never leak implementation terms such as UTC/RLS/RPC/“solo lectura”, and ensure labels describe the actual action rather than an internal state transition.
-- New components must reference existing visual tokens or add named shared tokens; do not scatter arbitrary colors, fonts, shadows, or styles through screens.
-- Tenant branding from Supabase must use the typed and validated theme contract mapped to controlled CSS variables; never inject arbitrary CSS or pass raw tenant records into components.
-- Preserve the existing Spanish UI and responsive phone/full preview behavior.
-- Prefer small, reversible changes. Do not refactor unrelated code.
-- Required closeout task: update `references/project-status.md` after every material adjustment, including implementation, migration, commit, push, deployment, validation, local/Production evidence or discovered blocker. The status must show current objective, completed work, pending next step, verified release state and residual risk. Do not leave it stale or wait for the user to ask for a status update. Do not edit it for purely routine formatting or no project-level delta. Keep product requirements in `product-context.md`, schema/security contracts in `data-contracts.md`, and use GitHub/Supabase/Vercel as authority for their live state. Record dated manual evidence separately from automated checks.
-- After edits, run `npm run lint`, `npm run typecheck`, and `npm run build`.
-- When changing SQL migrations, grants, RLS, or database functions, also add/update pgTAP tests and run `npx supabase test db` against the local stack.
-- When changing CU-01 auth/session/profile behavior, run `scripts/smoke-cu01-local.ps1`; it must use local Supabase only, verify signup stays disabled, and clean up its temporary user/profile.
-- For manual browser login checks use `scripts/dev-test-user.ps1 -Action create|delete -Role student|coach` (local Supabase only, throwaway `dev-<role>@example.test` accounts); always delete them afterwards.
-- Never commit secrets, `.env` files, `node_modules`, or `dist`.
+`Modelo recomendado: <modelo> — <motivo en 8 palabras>`
+
+y luego espera mi confirmación si la tarea es compleja (nuevo feature, RLS, migraciones, refactor). Si es trivial, continúa directamente.
+
+Criterios:
+- Cambios pequeños, tipos, estilos, explicar código → Claude Haiku 5.5 / GPT-5.6 Luna
+- Features, hooks, Edge Functions, refactors medianos, pruebas en navegador → Claude Sonnet 5.5
+- Auditoría de RLS/migraciones, bugs difíciles, decisiones de arquitectura → Opus 5.5 / GPT-5.6 Sol
+- Si el modelo actual ya es el adecuado, dilo en una línea y continúa.
+
+Una tarea que mezcla niveles (por ejemplo un feature con migración RLS) se recomienda por su parte más exigente. Para pedir trabajo con todo el contexto necesario usa `.github/prompts/ags-implementar.prompt.md`.
+
+## Read first
+
+- Before changing architecture or adding a feature: `.github/skills/ags-project-architecture/SKILL.md`.
+- Orientation: `references/architecture-map.md` (where things live, data flow, services, tests, known debt).
+- Before planning or implementing: `references/project-status.md` (current focus, verified release state, residual risk). Older dated evidence lives in `references/project-status-history.md`.
+- By topic: `product-context.md` (use cases CU-00…CU-10 and acceptance), `data-contracts.md` (schema/RLS), `roles-and-permissions.md`, `ux-ui-practice.md`, `visual-system.md`, `feature-workflow.md`, `quality-checklist.md`.
+- File-scoped rules live in `.github/instructions/` (frontend modularity, Supabase/RLS, testing closeout). They are authoritative for their globs; do not restate them here.
+- Reusable prompts: `.github/prompts/` (`/ags-implementar`, `/ags-modularizar`, `/ags-validar`, `/ags-auditar`, `/ags-desplegar`, `/ags-status`).
+- When a document contradicts the code, migrations or tests, the code wins: report the contradiction and fix the document in the same change.
+
+## Architecture
+
+- `App.tsx` only composes. Navigation, shell, session and feature hooks live in `src/app/`; domain contracts and pure logic in `src/domain/` (no React); typed repositories/services in `src/data/`; screens in `src/screens/`; shared UI in `src/components/`.
+- Screens compose UI and consume hooks; they never call SDKs, `fetch` or browser storage. Do not import `mockData` from screens/components. Mocks exist only for legacy/demo/test flows and a database error never falls back to them.
+- Each persisted feature has one explicit repository source. Reuse the repository that owns the feature; split repositories by responsibility (reads, writes, history, comments) behind one public facade only when callers need compatibility.
+- No global state library without a concrete cross-feature need. Offline workout behavior needs an explicit sync/conflict strategy; localStorage is not a database.
+- Prefer the simplest integration that satisfies the use case. Keep one source of truth for business data, validation, constants and derived metrics.
+
+## Size and responsibility
+
+- One responsibility per component, hook, repository and screen. **No source file under `src/` (excluding tests) may exceed 300 lines**; `sharedUiContract.test.ts` enforces it.
+- Split pattern: pure rules/validation/payload builders go to `src/domain/` with unit tests; state and mutations go to hooks in `src/app/`; presentation goes to props-driven components colocated with the screen; the parent only orchestrates.
+- Keep an extraction private/colocated when used once. After extracting, delete the old code, run a usage search and update the contract test so the obsolete implementation cannot return.
+
+## Reuse and UI
+
+- Search existing components, hooks, domain functions, repository methods and types before creating any. Never create a second implementation of an existing primitive.
+- Mandatory primitives: `ModalShell` (all dialogs), `ConfirmModal` (destructive), `StatusToggle` (reversible active/archived/suspended), `FeedbackMessage`, `AppButton`, `EmptyState` (Lucide icon + title), `LoadingState` (`TenantLoadingIndicator` is only the spinner), `AppInput`, `AppTextarea`, `AppSelect` (compact native sets), `SelectModalField` (listable sets), `PasswordField`.
+- No `window.confirm`/`alert` or custom overlay markup. Modals close via X/backdrop/Escape and inherit tenant/platform theme variables.
+- Every async UI has loading, loaded/empty, success and error states.
+- Preserve the visual system (`Sora`, `Inter`, `brand-*` tokens, zinc/status colors, spacing, radii) and responsive phone/full behavior. Add named shared tokens instead of scattering arbitrary colors. Tenant branding goes through the typed, validated theme contract mapped to controlled CSS variables; never inject raw CSS or tenant records.
+- Before material UI changes read `ux-ui-practice.md`. Treat user screenshots/layouts as acceptance criteria. Audit rendered Spanish copy and status colors as a user; never leak terms such as UTC, RLS, RPC or “solo lectura”.
+- Before closing UI work search for standalone empty/loading text, duplicate cards, native dialogs, legacy toggles/feedback/modals, unused exports/imports and old names; remove them and update the tests that would let them return.
+
+## Security and multi-tenancy
+
+- Tenant scope, actor role, profile status and feature flags apply to every protected feature. Client-side role switching or hidden navigation is never authorization; enforce it server-side with tenant-aware RLS.
+- `src/domain/authorization.ts` is the UI capability source of truth; `private.current_profile_has_capability` is the server-side one. Consult `roles-and-permissions.md` before adding roles, capabilities or role-specific mutations. Current coach role is `coach_admin`.
+- RLS blocks tenant data for inactive profiles and suspended tenants; self-profile status stays readable for the blocked message, and active coaches may manage inactive profiles in their own active tenant.
+- Supabase access stays behind `src/data/`. Privileged operations (Auth Admin, service-role keys, invitation provisioning) live in `supabase/functions/`; the browser never receives service-role credentials or chooses invite role/tenant.
+- Invitation acceptance is one server-owned transaction (validate invitation, set password, create/update profile, accept). Never update the password in the browser first. Keep public signup disabled until secured provisioning exists; do not link a remote project without environment/RLS review.
+- Production catalog data uses reviewed idempotent migrations; `supabase/seed.sql` is local-only; local Auth users are created only through development scripts.
+
+## Product rules
+
+- Map every task to a documented use case and preserve its actor, tenant, state and acceptance behavior. Current priority is in `project-status.md`; group-class capacity, scheduling and booking (CU-10) stay deferred.
+- Invitations (CU-01B) use a coach-facing email form backed by a trusted server flow. An invitation grants app access, not a class booking; personalized invitations, acceptance and reactivation do not enforce `tenants.max_clients` and there are no class-seat limits. A member may later hold both services under one identity via server-side entitlements, never a `both` role or client role switching.
+- CU-03 has `SINGLE_DAY` (one routine by calendar date) and `CYCLE` (N ordinal slots with per-exercise progression; the authored cycle is the first iteration and the coach's count is additional repeats). Cycle slots are chosen out of order, each with at most `1 + additionalCycleRepeats` attempts; a closed-incomplete run consumes the attempt but only a completed run advances progression. A published single-day routine wins on its date. Execution dates use `America/Bogota`; an execution starts when the first set is completed, resume is same-day only, and an unfinished execution closes on the next Bogotá date. Keep prescriptions, actual values, RIR/RPE and history separate. Details: `product-context.md`, `data-contracts.md`.
+- CU-02: keep exercise definitions (movement, cues, equipment, media) separate from prescriptions; published assignments keep the exact exercise snapshot and overrides never mutate catalog defaults. Preserve the immutable shared catalog versus tenant-owned library boundary, copy provenance, coach authorization and archive semantics.
+- Before assuming an ambiguous product, UX or role behavior (access, persistence, confirmations, externally visible actions), ask the user.
+- Before uncertain technical decisions consult official documentation (React, TypeScript, Supabase/RLS, WCAG/ARIA); do not guess API or accessibility semantics.
+
+## Workflow and validation
+
+- Prefer small, reversible changes; do not refactor unrelated code.
+- After edits run `npm run lint`, `npm run typecheck`, `npm run build` and `npm test`.
+- SQL migrations, grants, RLS or DB functions: add/update pgTAP and run `npx supabase test db` against the local stack. Never rewrite applied migrations.
+- CU-01 auth/session/profile changes: run `scripts/smoke-cu01-local.ps1` (local Supabase only; signup must stay disabled; it cleans up its user).
+- Manual browser login: `scripts/dev-test-user.ps1 -Action create|delete -Role student|coach` (local only, throwaway `dev-<role>@example.test`); always delete afterwards.
+- **Closeout:** after every material adjustment (implementation, migration, commit, push, deployment, validation, evidence or blocker) update `references/project-status.md` with current objective, completed work, next step, verified release state and residual risk. Skip it for pure formatting. Product requirements stay in `product-context.md`, schema/security contracts in `data-contracts.md`; GitHub, Supabase and Vercel are the authority for live state. Record dated manual evidence separately from automated checks.
+- Never commit secrets, `.env*`, `node_modules`, `dist` or `docs/`.
 
 ## Deployment
 
-- Production deploys through GitHub: commit the validated changes on `main` and push to `origin` (`https://github.com/danielpinto2407/ags.git`). Vercel is connected to that repository and creates the Production deployment automatically.
-- Do not switch deployment methods to Vercel CLI or OAuth unless the user explicitly requests it and the existing GitHub/Vercel integration is unavailable.
-- Do not install `vercel`, link a project, request credentials/login, or run `vercel --prod` for routine deployments.
-- Deploy only source changes from the repository; do not stage or commit `docs/`, `dist/`, `.env*`, or unrelated working-tree files.
-- Before pushing, run `npm run lint`, `npm run typecheck`, `npm run build`, and the relevant tests. Never push if validation fails.
+- Production deploys through GitHub: commit validated source changes on `main` and push to `origin` (`https://github.com/danielpinto2407/ags.git`); Vercel deploys automatically.
+- Do not use Vercel CLI/OAuth, link a project, request credentials or run `vercel --prod` unless the user explicitly asks and the GitHub integration is unavailable.
+- Stage only source changes; never `docs/`, `dist/`, `.env*` or unrelated working-tree files.
+- Before pushing run lint, typecheck, build and the relevant tests; never push on failure. Production Supabase migrations or function deployments require explicit approval.

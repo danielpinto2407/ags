@@ -1,0 +1,74 @@
+# AGS Architecture Map
+
+Orientation for any agent. It lists where things live and how data flows; it does not duplicate product rules (`product-context.md`), schema/RLS contracts (`data-contracts.md`) or live state (`project-status.md`). If this map disagrees with the code, the code wins; fix the map in the same change.
+
+## Layers (dependencies flow inward)
+
+```text
+screens/ + components/  ->  app/ (hooks, shell, session, tenant)  ->  data/ (repositories, services)  ->  Supabase
+            \_______________________ domain/ (pure types, validation, calculations) ______________________/
+```
+
+- `src/domain/`: pure TypeScript, no React/SDK. Types, validators, calculations and their unit tests.
+- `src/data/`: the only place that imports the Supabase client (`src/data/supabase/client.ts`). Typed repositories and focused services.
+- `src/app/`: shell and navigation (`AppShell`, `ScreenRenderer`, `useAppNavigation`), session (`session/`), tenant bootstrap (`tenant/`), and feature hooks that own async state and mutations.
+- `src/screens/<role>/`: composition per role (`coach`, `student`, `platform`). Subfolders hold sections owned by one screen.
+- `src/components/`: shared presentation primitives used by at least two features.
+- `supabase/`: `migrations/` (additive, reviewed), `tests/` (pgTAP), `functions/` (trusted Edge Functions), `seed.sql` (local only).
+- `scripts/`: `dev-test-user.ps1` (local throwaway users), `smoke-cu01-local.ps1` (local auth smoke).
+
+## Feature -> owner map
+
+| Feature | Domain | Data | Hooks (`src/app`) | Screens |
+|---|---|---|---|---|
+| Tenant bootstrap (CU-00) | `tenant.ts` | `tenantRepository` | `tenant/TenantProvider` | `LoginScreen` |
+| Auth/session (CU-01/01A) | `profile.ts`, `authorization.ts` | `authRepository`, `profileRepository`, `authErrors` | `session/AuthProvider` | `LoginScreen`, `PasswordRecoveryScreen` |
+| Invitations (CU-01B) | `coachMember.ts` | `invitationRepository`, `coachMemberRepository` | `useCoachMembers` | `InvitationAcceptanceScreen`, `CoachStudents`, `InviteMemberModal` |
+| Exercise library (CU-02) | `exerciseDefinition.ts`, `youtubeVideo.ts` | `exerciseLibraryRepository` | `useExerciseLibrary` | `CoachExerciseLibrary` + `exercise-library/` |
+| Programming (CU-03) | `routineAssignment.ts`, `trainingCycle.ts`, `routineProgramDraft.ts` | `routineAssignmentRepository` (facade) -> `routineAssignmentReadService`, `routineAssignmentWriteService` | `useCoachRoutineAssignments`, `useRoutineProgramDraft`, `useRoutineExerciseComposer` | `CoachProgramRoutine` + `routine/` |
+| Student training (CU-04) | `workoutExecution.ts`, `localDate.ts` | `workoutExecutionReadService`, `workoutPerformanceWriteService`, `workoutExecutionRows` | `useStudentRoutineAssignment` | `StudentHome`, `StudentRoutines`, `StudentTrainingScreen` + `training/`, `StudentProgress` |
+| Coach review + comments (CU-04C) | `workoutExecution.ts` | `workoutHistoryService`, `workoutExecutionReviewService`, `workoutCommentService` | (none yet; see Known debt) | `CoachStudentWorkoutHistory` + `workout-history/`, `StudentDetail` |
+| Platform admin (CU-07) | `tenant.ts` | `platformEquipmentRepository` | `platform/usePlatform*` | `PlatformEquipmentAdmin` + `sections/` |
+| Profiles/branding | `profile.ts`, `tenant.ts` | `profileRepository` | `tenant/` | `CoachProfile` + `profile/`, `StudentProfile` |
+
+## Conventions
+
+- Repository facades keep a stable public API; implementation lives in services named by responsibility (`*ReadService`, `*WriteService`, `*HistoryService`, `*ReviewService`). Shared client access in the routine services goes through `routineAssignmentData.ts`.
+- Mutations and loading/error state live in hooks or repositories, never in presentational components.
+- Pure rules that a screen needs (validation, payload building, derived progress) go to `domain/` with a unit test, as in `routineProgramDraft.ts` and `resolveExecutionProgress`.
+- Server errors are mapped to Spanish user messages inside the owning service (`assignmentError`, `executionError`); screens show `error.message` through `FeedbackMessage`.
+- Dates: the product calendar is `America/Bogota`; use `src/domain/localDate.ts`. Never label dates as UTC in the UI.
+- Static contract tests in `src/domain/sharedUiContract.test.ts` guard architecture rules (primitives, size limit, service split). Update them when a responsibility intentionally moves.
+
+## Where to put new code
+
+| You are adding | Put it in |
+|---|---|
+| Entity type, validator, calculation | `src/domain/<entity>.ts` + `<entity>.test.ts` |
+| Supabase read/write | A service/repository in `src/data/` (one owner per feature) |
+| Async state, mutation orchestration | `src/app/use<Feature>.ts` (or `src/app/<area>/`) |
+| Screen section owned by one screen | `src/screens/<role>/<screen>/` |
+| Visual primitive reused by 2+ features | `src/components/` (check the mandatory primitives first) |
+| Privileged operation (Auth Admin, service role) | `supabase/functions/<name>/index.ts` + `config.toml` entry |
+| Schema/RLS/RPC change | New numbered file in `supabase/migrations/` + pgTAP in `supabase/tests/` |
+
+Do not add generic `utils/`, `helpers/` or `services/` folders.
+
+## Tests
+
+- Vitest (`npm test`): domain, data mappers and static contracts under `src/**/*.test.ts`.
+- pgTAP (`npx supabase test db`): RLS allow/deny, tenant isolation, RPC behavior under `supabase/tests/`.
+- Browser checks are manual with throwaway local accounts; there is no automated component or end-to-end suite yet.
+
+## Known debt (tracked in `project-status.md`)
+
+Keep this list short; remove items when fixed.
+
+- Screens that call repositories directly instead of a hook: `StudentProgress`, `CoachStudentWorkoutHistory`, `StudentProfile`, `CoachProfile`, `InvitationAcceptanceScreen`, and the extracted section `CoachWhatsappSettings`. Move the async state to hooks (for example `useWorkoutHistory`, `useStudentProgress`, `useProfileSettings`) when touching them.
+- Platform types (`PlatformTenant`, `CoachProfile`, `PlatformAuditEvent`, …) live in `platformEquipmentRepository.ts` and are imported by sections; move them to `src/domain/platform.ts`.
+- `src/components/ExerciseDetailModal.tsx` has no importer (CU-05 candidate): wire it up or delete it.
+- `utcDateInputValue` (`localDate.ts`) and `validateCycleProgram` (`trainingCycle.ts`) are exercised only by tests; adopt them in the app (the draft validation duplicates part of `validateCycleProgram`) or remove them.
+- Five data files repeat the "Supabase no está configurado" guard; centralize one `requireSupabaseClient` in `src/data/supabase/client.ts`.
+- `platformEquipmentRepository.ts` (255 lines) mixes tenants, equipment, coaches and audit; split it before adding platform features. `PlatformEquipmentAdmin` now hosts all platform sections; consider renaming it to `PlatformAdmin`.
+- The production bundle is a single chunk of ~530 kB; lazy-load role screens in `ScreenRenderer`.
+- Several domain exports are public only for tests or internal use; narrow them when touching those files.

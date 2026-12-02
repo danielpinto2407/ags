@@ -58,6 +58,8 @@ interface TenantTheme {
 }
 ```
 
+This block is a simplified view; the validated implementation (including font, surface, text, muted, border, warm/soft accent fields) is `TenantTheme` in `src/domain/tenant.ts`, which wins on any difference.
+
 Theme data must be validated and mapped to controlled CSS variables. Never accept arbitrary CSS, Tailwind class names, raw style blocks, or unvalidated font URLs from the database. Always provide a neutral fallback for unknown, unavailable, or suspended tenants.
 
 ## Transactional Email Branding

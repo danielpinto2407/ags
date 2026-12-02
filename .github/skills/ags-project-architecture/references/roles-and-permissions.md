@@ -78,7 +78,7 @@ For database work:
 
 - One component owns one responsibility: presentation, orchestration, domain validation or data access. It must not combine unrelated responsibilities.
 - A new screen is split only when a responsibility is stable and clearly identifiable. Keep existing state and repositories until extraction tests preserve behavior.
-- Extract before a file reaches the repository's practical size threshold or mixes unrelated workflows. Prefer 100–300 lines for UI orchestration and smaller for presentation sections.
+- Extract before a file exceeds 300 lines or mixes unrelated workflows (hard limit enforced by `sharedUiContract.test.ts`; non-test files under `src/`). Prefer 100–300 lines for UI orchestration and smaller for presentation sections.
 - Reuse existing primitives and domain contracts. Do not create a second implementation of a modal, field, button, feedback, loading state or repository method.
 - If official behavior is unclear, consult documentation before editing: React/TypeScript for component semantics, Supabase/RLS for server authorization, WCAG/WAI/Material for UX and accessibility, and WhatsApp official guidance for contact links.
 - If product behavior, ownership, role scope or user consequence is unclear, ask a concise clarification instead of choosing silently.
@@ -86,8 +86,8 @@ For database work:
 ## Screen responsibility progress
 
 - `CoachProfile` is split into identity, WhatsApp/avatar and branding sections.
-- `CoachProgramRoutine` uses `RoutineProgramConfig` for mode, date and cycle controls.
-- `PlatformEquipmentAdmin` uses `PlatformTenantsSection` for tenant form state.
+- `CoachProgramRoutine` orchestrates `RoutineProgramConfig`, `RoutineCycleRail`, `RoutineDayExercisesSection`, `RoutineExerciseComposer` and `RoutineProgramActions`; draft state lives in `useRoutineProgramDraft`/`useRoutineExerciseComposer` and validation/payload rules in `src/domain/routineProgramDraft.ts`.
+- `PlatformEquipmentAdmin` orchestrates the tenants, equipment, coaches and audit sections; their state and mutations live in `src/app/platform/usePlatform*` hooks sharing `usePlatformStatus`.
 - `StudentTrainingScreen` uses `TrainingSetFields` for exercise series controls.
 - `CoachStudentWorkoutHistory` uses `CoachWorkoutHistoryEntrySummary` for list-row presentation and `CoachWorkoutHistoryComments` for comment presentation. Review/detail stays in the owning workflow until an independent review component is justified.
 - Never retain the old JSX after moving it to a component. The parent must reference only the new implementation and dead branches must be removed in the same edit.
@@ -104,12 +104,10 @@ For database work:
 
 ## Repository responsibility pattern
 
-- Assignment draft/publication writes belong to a write service.
-- Student/coach execution reads and progress belong to execution/history services.
-- Workout comments belong to a comment service.
-- A repository facade may compose services for compatibility, but must not grow again into a mixed 500-plus-line implementation.
-- Screens and hooks depend on a single feature repository/interface. They must not call Supabase or storage directly.
-- Future features should add an owner-specific service instead of extending a generic routine/member repository with unrelated concerns.
+- `routineAssignmentRepository` is a compatibility facade. Assignment drafts/publication live in `routineAssignmentWriteService`; assignment reads in `routineAssignmentReadService`; student execution reads in `workoutExecutionReadService`; history lists in `workoutHistoryService`; coach review in `workoutExecutionReviewService`; performance writes in `workoutPerformanceWriteService`; comments in `workoutCommentService`.
+- A facade may compose services for compatibility but must not grow back into a mixed implementation.
+- Screens and hooks depend on the feature repository/interface. They must not call Supabase or storage directly.
+- Future features add an owner-specific service instead of extending a generic routine/member repository with unrelated concerns.
 
 ## Screen responsibility pattern
 

@@ -2,7 +2,7 @@
 
 ## Before Editing
 
-1. Identify the use case (`CU-00` through `CU-10`) and acceptance behavior. Current product priority is the personalized-training path: CU-01B invitations, CU-02 tenant-owned exercise data, the CU-03 cycle/progression extension, CU-04 actual workout recording, CU-04C coach workout review, then CU-04B biometrics and student progress. Group classes (proposed CU-10) are deferred.
+1. Identify the use case (`CU-00` through `CU-10`) and acceptance behavior in `product-context.md`. The current priority and next step are in `project-status.md`. Group classes (proposed CU-10) are deferred.
 2. Identify actor, tenant scope, permissions, affected screen, entities, and state transitions.
 3. Decide whether data is local, persisted, asynchronous, offline, or server-backed.
 4. Search existing components, hooks, domain functions, repository methods, types, and styles before creating anything.
@@ -12,20 +12,20 @@
 
 ## Implementation Order
 
-1. Add or update domain types and pure functions.
-2. Add repository contract and local implementation.
-3. Add persistence and payload validation when needed.
-4. Add a hook for shared state, subscriptions, or async workflow.
-5. Compose the feature screen.
-6. Add loading, success, empty, error, offline, and permission states.
-8. Wire navigation and feature flags after the feature works independently.
-9. Reuse existing components and visual tokens, then validate the role flow and responsive/accessibility states described in `ux-ui-practice.md`.
+1. Add or update domain types and pure functions (with unit tests).
+2. Add the repository/service contract and implementation (Supabase for persisted features).
+3. Add payload validation when needed.
+4. Add a hook for shared state, subscriptions or async workflow.
+5. Compose the feature screen from section components.
+6. Add loading, success, empty, error, offline and permission states.
+7. Wire navigation and feature flags after the feature works independently.
+8. Reuse existing components and visual tokens, then validate the role flow and the responsive/accessibility states described in `ux-ui-practice.md`.
 
-When a feature is being migrated from mocks to Supabase, retain an explicit mock adapter and add a Supabase adapter behind the same repository contract. Select exactly one source per run, preserve typed loading/error behavior, and test the use case against local Supabase before removing its mock path. Never hide a Supabase failure by returning mock data.
+Persisted features use exactly one explicit source (a typed Supabase repository) and never fall back to mocks on error; add a mock adapter only when a user-facing demo mode is an explicit requirement. When a legacy mock-backed feature migrates to Supabase, test the use case against local Supabase before deleting the mock path.
 
 For CU-02 and CU-03, trace the full exercise contract through library -> published assignment -> student routine/detail. Keep tenant equipment options as a tenant-scoped reference catalogue, editable only by authorized platform administration in CU-07 and selectable by coaches in CU-02. Do not implement machine composition, brand/model specifications, serial inventory or maintenance checklists in this slice. Preserve the video reference and every instructional field; keep assignment prescription overrides separate from catalog defaults and freeze the published content/version.
 
-For the newly requested CU-03/04/04C/04B scope, implement in this order: (1) migrate CU-03 to one unified `SINGLE_DAY`/`CYCLE` model. A selected `SINGLE_DAY` routine takes precedence for that date. `CYCLE` contains N ordinal slots with one routine and per-exercise integer progression per slot; each slot has at most `1 + additionalCycleRepeats` attempts and can be selected out of order. An incomplete close consumes that slot's attempt but does not advance progression; only completed executions progress it. (2) Persist executions only when the first exercise is marked complete with valid actual reps/load; Play and an incomplete exercise draft do not consume the daily start. Enforce one started execution per student/calendar date across both modes, same-day resume only, and immutable end-of-day closure. Derive progress from completed exercises / prescribed exercises. (3) Persist one actual reps/load/completion record per exercise regardless of prescribed set count, plus RIR/RPE per exercise separately from targets; use separate slider-style bars with visible bounds/current values. (4) Add CU-04C coach review using existing execution/performance records: first enforce coach + student + assignment ownership in RLS, then add a read-only dated list under student detail and an exercise-level prescription-versus-actual view with derived percentage, status, and truthful empty/incomplete states. Add a bidirectional plain-text comment thread attached to each exact workout execution, not to the reusable routine or cycle slot. Only the active assigned coach and the owning student in the same active tenant may list/create comments. Store author, timestamp, tenant, and execution reference; reject empty/oversized/HTML content, prevent cross-tenant reads/writes, and keep other authors' comments immutable. Display comments in chronological order in both coach and student workout views. Tell students their assigned coach can review the records. Keep the first view to list + selected-workout detail; defer charts, exports, and trend claims. Do not duplicate or mutate progress data. (5) Define the pending biometric form, metric catalogue/units, and coach-write/student-own-read permissions for the separate CU-04B flow. (6) Add pgTAP/RLS and domain tests for migration fidelity, both programming modes, single-day precedence, concurrent daily-start enforcement, closure, slot attempts/progression, exercise-derived progress, coach owner/assignment/tenant allow-deny reads, read-only behavior, student visibility disclosure, and valid biometric metric boundaries before screen work. The currently deployed execution RLS must be checked for assignment `coach_id`, not only the student's `coach_id`. (7) Surface unified coach programming, student routine choice/execution, actual-performance logging, coach workout review, then biometric/profile history. Keep prescriptions, actual exercise performance, and biometrics in separate records; retain legacy per-set rows only as history during transition.
+Delivered CU-03/04/04C order, kept as the reference sequence for similar slices: (1) unified `SINGLE_DAY`/`CYCLE` model with date precedence, slot attempts and per-slot progression; (2) executions persisted on the first completed set with one start per student per Bogotá day, same-day resume and end-of-day closure; (3) per-series actual reps/load plus RIR/RPE separate from prescriptions (migration 035); (4) CU-04C coach review (assignment-scoped RLS, migration 033, read-only dated list and detail) and per-execution comments (migrations 040–041); then (5) pending: the CU-04B biometric form, metric catalogue/units and permissions. For any similar slice, write pgTAP/RLS and domain tests before screen work (allow/deny per actor and tenant, concurrency of the daily start, closure, progression, read-only behavior) and keep prescriptions, actual performance and biometrics in separate records.
 
 ### CU-03 Implementation Tasks
 
@@ -50,11 +50,11 @@ Recommended CU-02 slice order: (1) separate exercise definition from prescriptio
 
 ## CU-07 Super-Admin Platform Implementation Plan
 
-Implement CU-07 incrementally; do not turn the first equipment module into a monolithic administration screen.
+Implement CU-07 incrementally; do not turn one module into a monolithic administration screen. Status (2026-12-01): phases 1, 2, 3 (retention cleanup pending) and 6 are delivered; phase 5 has branding/theme management delivered and feature flags deferred; phases 4, 7 and 8 are deferred (see `project-status.md`).
 
-### Phase 1 — Platform shell and shared primitives
+### Phase 1 — Platform shell and shared primitives (delivered)
 
-1. Replace the existing super-admin “panel in preparation” state with a dedicated `PlatformEquipmentAdmin` shell only after extracting reusable platform composition.
+1. The super-admin shell is `PlatformEquipmentAdmin` (hooks in `src/app/platform/`, sections in `src/screens/platform/sections/`); it hosts tenants, equipment, coaches and audit.
 2. Add shared platform components: tenant selector/search, tenant summary, status badge, resource table/list, create/edit form, archive/restore action, confirmation dialog, loading/empty/error/success states, and reload control.
 3. Keep the shell neutral and operational; it should not inherit tenant branding or coach/student navigation. Reuse `TenantLoadingIndicator`, zinc surfaces, brand primary tokens and the existing accessible focus/error patterns.
 4. Add platform navigation states such as `platformTenants`, `platformEquipment`, `platformThemes`, `platformFeatures`, `platformUsers`, `platformPlans` and `platformAudit` only when each slice is implemented.
@@ -117,11 +117,11 @@ Implement CU-07 incrementally; do not turn the first equipment module into a mon
 
 ### Reusable implementation boundaries
 
-- `src/domain/platform*.ts`: pure types and validation.
+- `src/domain/platform*.ts`: pure types and validation (platform types still live in `platformEquipmentRepository.ts`; moving them is tracked in `architecture-map.md`).
 - `src/data/platform*.ts`: typed Supabase repositories.
-- `src/app/platform/`: platform shell, navigation and tenant selection state.
-- `src/screens/platform/`: role composition only.
-- `src/components/platform/`: tenant selector, resource list/table, status badge, archive/restore confirmation, option manager, form shell and feedback states.
+- `src/app/platform/`: platform hooks (`usePlatformStatus`, `usePlatformTenants`, `usePlatformEquipment`, `usePlatformCoaches`, `usePlatformAudit`).
+- `src/screens/platform/`: role composition and sections only.
+- `src/components/`: shared primitives; add a platform-specific folder only if a component is reused across platform sections.
 - Supabase migrations: constraints, RLS, grants, RPCs and idempotent backfills.
 - pgTAP: super-admin allow/deny, tenant isolation, suspension, archive/restore and audit coverage.
 
@@ -129,11 +129,11 @@ Implement CU-07 incrementally; do not turn the first equipment module into a mon
 
 - Domain model: `src/domain/<entity>.ts`.
 - Fixtures: keep test data near its tests or in an explicitly named test-support module; add a production demo adapter only when a user-facing demo mode is a stated requirement.
-- Repository/service: `src/data/`.
-- Browser storage: `src/data/storage/`.
+- Repository/service: `src/data/` (one owner per feature; facades delegate to focused services).
+- Browser storage: only through a `src/data/` adapter, and only for small preferences or drafts.
 - Shared UI: `src/components/`.
-- Application shell/navigation/session/tenant bootstrap: `src/app/`.
-- Role-specific composition: `src/screens/student/` or `src/screens/coach/`.
+- Application shell/navigation/session/tenant bootstrap and feature hooks: `src/app/`.
+- Role-specific composition: `src/screens/<role>/`, with sections owned by one screen in a subfolder.
 - Repeated feature behavior: feature hook, selector, or domain function.
 - Feature-specific tests: keep them near the feature when a test setup exists.
 
@@ -155,6 +155,7 @@ Run from the directory containing `package.json`:
 npm run lint
 npm run typecheck
 npm run build
+npm test
 ```
 
 For behavior changes, manually verify role flows, navigation return paths, reload persistence, empty/error states, permissions, and phone/full preview modes.
@@ -165,4 +166,4 @@ For Production database changes: finish local migration and pgTAP validation fir
 
 ## Required Closeout Task
 
-Update `project-status.md` only when a work item changes the active objective, next step/blocker, verified release state, or material validation evidence. Do not rewrite it after routine edits. Keep use-case requirements in `product-context.md` and data/security contracts in `data-contracts.md`; verify PR, migration, and deployment state from GitHub, Supabase, and Vercel rather than treating copied prose as authoritative. Preserve useful dated manual evidence, and label it as manual rather than automated.
+Update `project-status.md` after any work item that changes the active objective, next step/blocker, verified release state or material validation evidence; skip it for pure formatting or no project-level delta. Do not let it grow into a changelog: archive dated evidence in `project-status-history.md`. Keep use-case requirements in `product-context.md` and data/security contracts in `data-contracts.md`; verify PR, migration and deployment state from GitHub, Supabase and Vercel rather than treating copied prose as authoritative. Label manual evidence as manual. Fix any document that contradicted the code you changed.
