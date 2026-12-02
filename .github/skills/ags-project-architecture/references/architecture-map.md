@@ -24,7 +24,7 @@ screens/ + components/  ->  app/ (hooks, shell, session, tenant)  ->  data/ (rep
 | Tenant bootstrap (CU-00) | `tenant.ts` | `tenantRepository` | `tenant/TenantProvider` | `LoginScreen` |
 | Auth/session (CU-01/01A) | `profile.ts`, `authorization.ts` | `authRepository`, `profileRepository`, `authErrors` | `session/AuthProvider` | `LoginScreen`, `PasswordRecoveryScreen` |
 | Invitations (CU-01B) | `coachMember.ts` | `invitationRepository`, `coachMemberRepository` | `useCoachMembers`, `useInvitationAcceptance` | `InvitationAcceptanceScreen`, `CoachStudents`, `InviteMemberModal` |
-| Exercise library (CU-02) | `exerciseDefinition.ts`, `youtubeVideo.ts` | `exerciseLibraryRepository` | `useExerciseLibrary` | `CoachExerciseLibrary` + `exercise-library/` |
+| Exercise library (CU-02) | `exerciseDefinition.ts`, `exerciseEquipment.ts` (canonical equipment codes/labels, gym option mapping), `youtubeVideo.ts` | `exerciseLibraryRepository` | `useExerciseLibrary` | `CoachExerciseLibrary` + `exercise-library/` |
 | Programming (CU-03) | `routineAssignment.ts`, `trainingCycle.ts`, `routineProgramDraft.ts` | `routineAssignmentRepository` (facade) -> `routineAssignmentReadService`, `routineAssignmentWriteService` | `useCoachRoutineAssignments`, `useRoutineProgramDraft`, `useRoutineExerciseComposer` | `CoachProgramRoutine` + `routine/` |
 | Student training (CU-04) | `workoutExecution.ts`, `localDate.ts` | `workoutExecutionReadService`, `workoutPerformanceWriteService`, `workoutExecutionRows` | `useStudentRoutineAssignment` | `StudentHome`, `StudentRoutines`, `StudentTrainingScreen` + `training/`, `StudentProgress` |
 | Coach review + comments (CU-04C) | `workoutExecution.ts` | `workoutHistoryService`, `workoutExecutionReviewService`, `workoutCommentService` | `useCoachStudentWorkoutHistory`, `useStudentProgress` | `CoachStudentWorkoutHistory` + `workout-history/`, `StudentDetail` |
@@ -41,6 +41,7 @@ screens/ + components/  ->  app/ (hooks, shell, session, tenant)  ->  data/ (rep
 - Pure rules that a screen needs (validation, payload building, derived progress) go to `domain/` with a unit test, as in `routineProgramDraft.ts` and `resolveExecutionProgress`.
 - Server errors are mapped to Spanish user messages inside the owning service (`assignmentError`, `executionError`); screens show `error.message` through `FeedbackMessage`.
 - Dates: the product calendar is `America/Bogota`; use `src/domain/localDate.ts`. Never label dates as UTC in the UI.
+- Exercise catalog and equipment: the shared catalog is changed only by migrations that upsert by `catalog_key` (see `data-contracts.md`). Equipment is stored as canonical codes from `public.equipment_catalog`; when adding a code, update migration SQL, `src/domain/exerciseEquipment.ts` and the backfill for existing gyms together (`exerciseCatalogMigration.test.ts` and `exercise_catalog_content.test.sql` fail otherwise). Show equipment with `formatEquipmentLabel(value, gymLabels)` so a gym's renamed option wins over the default label.
 - Static contract tests in `src/domain/sharedUiContract.test.ts` guard architecture rules (primitives, size limit, service split). Update them when a responsibility intentionally moves.
 
 ## Where to put new code

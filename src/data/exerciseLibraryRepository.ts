@@ -1,6 +1,8 @@
 import { requireSupabaseClient } from '@/data/supabase/client';
 import { toExerciseDefinition } from '@/domain/exerciseDefinition';
 import type { ExerciseDefinition, ExerciseDefinitionInput } from '@/domain/exerciseDefinition';
+import { toExerciseEquipmentOptions } from '@/domain/exerciseEquipment';
+import type { ExerciseEquipmentOption } from '@/domain/exerciseEquipment';
 
 const CATALOG_COLUMNS = [
   'id',
@@ -53,15 +55,18 @@ function requireClient() {
 }
 
 export const exerciseLibraryRepository = {
-  async listTenantEquipmentOptions(tenantId: string): Promise<string[]> {
+  async listTenantEquipmentOptions(tenantId: string): Promise<ExerciseEquipmentOption[]> {
     const { data, error } = await requireClient()
       .from('tenant_equipment_options')
-      .select('name')
+      .select('name, equipment_code')
       .eq('tenant_id', tenantId)
       .is('archived_at', null)
       .order('position');
     if (error) throw new Error('No se pudieron cargar los equipos configurados del gimnasio.');
-    return (data ?? []).map((option) => option.name);
+    return toExerciseEquipmentOptions((data ?? []).map((option) => ({
+      name: option.name,
+      equipmentCode: option.equipment_code,
+    })));
   },
 
   async listCatalog(): Promise<ExerciseDefinition[]> {

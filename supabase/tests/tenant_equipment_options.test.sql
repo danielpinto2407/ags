@@ -28,7 +28,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', 'e0100000-0000-4000-8000-000000000001', true);
 
 insert into public.tenant_equipment_options (tenant_id, name, position)
-values ('ea000000-0000-4000-8000-000000000001', 'Prensa local A', 10);
+values ('ea000000-0000-4000-8000-000000000001', 'Prensa local A', 25);
 
 select extensions.is(
   (select name from public.tenant_equipment_options
@@ -51,14 +51,14 @@ select extensions.is(
 select extensions.is(
   (select count(*)::integer from public.tenant_equipment_options
    where tenant_id = 'ea000000-0000-4000-8000-000000000002'),
-  9,
+  24,
   'other tenant receives its own backfilled options only'
 );
 
 select extensions.is(
   (select count(*)::integer from public.tenant_equipment_options
    where tenant_id = 'ea000000-0000-4000-8000-000000000001'),
-  10,
+  25,
   'tenant A retains the seed plus its custom option'
 );
 

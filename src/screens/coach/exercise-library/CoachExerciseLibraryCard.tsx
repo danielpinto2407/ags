@@ -5,13 +5,14 @@ import {
   exerciseDifficultyLabels,
   exerciseFocusLabels,
   exerciseMovementLabels,
-  formatEquipmentLabel,
   formatMuscleName,
 } from '@/domain/exerciseDefinition';
 import type { ExerciseDefinition } from '@/domain/exerciseDefinition';
+import { formatEquipmentLabel } from '@/domain/exerciseEquipment';
 
 interface CoachExerciseLibraryCardProps {
   exercise: ExerciseDefinition;
+  equipmentLabels: Record<string, string>;
   source: 'catalog' | 'gym';
   expanded: boolean;
   loading: boolean;
@@ -32,7 +33,7 @@ function originLabel(exercise: ExerciseDefinition, source: 'catalog' | 'gym') {
   return exercise.sourceCatalogExerciseId ? 'Copia del catálogo' : 'Del gimnasio';
 }
 
-export default function CoachExerciseLibraryCard({ exercise, source, expanded, loading, onToggle, onCopy, onEdit, onActiveChange }: CoachExerciseLibraryCardProps) {
+export default function CoachExerciseLibraryCard({ exercise, equipmentLabels, source, expanded, loading, onToggle, onCopy, onEdit, onActiveChange }: CoachExerciseLibraryCardProps) {
   const detailId = `exercise-detail-${exercise.id}`;
 
   return (
@@ -106,7 +107,7 @@ export default function CoachExerciseLibraryCard({ exercise, source, expanded, l
             {exercise.equipment.length > 0 && (
               <>
                 <dt className="text-zinc-500">Equipo</dt>
-                <dd className="text-zinc-300">{exercise.equipment.map(formatEquipmentLabel).join(', ')}</dd>
+                <dd className="text-zinc-300">{exercise.equipment.map((item) => formatEquipmentLabel(item, equipmentLabels)).join(', ')}</dd>
               </>
             )}
           </dl>

@@ -1,18 +1,7 @@
-export const EXERCISE_FOCUSES = ['GLUTES', 'UPPER_BODY', 'CORE', 'FULL_BODY'] as const;
-export type ExerciseFocus = (typeof EXERCISE_FOCUSES)[number];
+import type { ExerciseEquipment } from '@/domain/exerciseEquipment';
 
-export const EXERCISE_EQUIPMENT = [
-  'DUMBBELLS',
-  'BARBELL',
-  'MACHINE',
-  'CABLE',
-  'BANDS',
-  'BODYWEIGHT',
-  'BENCH',
-  'KETTLEBELL',
-  'OTHER',
-] as const;
-export type ExerciseEquipment = string;
+export const EXERCISE_FOCUSES = ['GLUTES', 'LOWER_BODY', 'UPPER_BODY', 'CORE', 'FULL_BODY'] as const;
+export type ExerciseFocus = (typeof EXERCISE_FOCUSES)[number];
 
 export const EXERCISE_MOVEMENT_PATTERNS = [
   'SQUAT',
@@ -27,6 +16,13 @@ export const EXERCISE_MOVEMENT_PATTERNS = [
   'CORE_STABILITY',
   'CARRY',
   'LOCOMOTION',
+  'KNEE_EXTENSION',
+  'KNEE_FLEXION',
+  'ADDUCTION',
+  'PLANTAR_FLEXION',
+  'ELBOW_FLEXION',
+  'ELBOW_EXTENSION',
+  'SHOULDER_EXTENSION',
   'OTHER',
 ] as const;
 export type ExerciseMovementPattern = (typeof EXERCISE_MOVEMENT_PATTERNS)[number];
@@ -147,26 +143,11 @@ export function toExerciseDefinitionInput(value: ExerciseDefinition): ExerciseDe
 
 export const exerciseFocusLabels: Record<ExerciseFocus, string> = {
   GLUTES: 'Glúteos',
+  LOWER_BODY: 'Tren inferior',
   UPPER_BODY: 'Tren superior',
   CORE: 'Core',
   FULL_BODY: 'Cuerpo completo',
 };
-
-export const exerciseEquipmentLabels: Record<string, string> = {
-  DUMBBELLS: 'Mancuernas',
-  BARBELL: 'Barra',
-  MACHINE: 'Máquina',
-  CABLE: 'Polea',
-  BANDS: 'Bandas',
-  BODYWEIGHT: 'Peso corporal',
-  BENCH: 'Banco',
-  KETTLEBELL: 'Kettlebell',
-  OTHER: 'Otro',
-};
-
-export function formatEquipmentLabel(value: string): string {
-  return exerciseEquipmentLabels[value] ?? value;
-}
 
 export const exerciseMovementLabels: Record<ExerciseMovementPattern, string> = {
   SQUAT: 'Sentadilla',
@@ -181,6 +162,13 @@ export const exerciseMovementLabels: Record<ExerciseMovementPattern, string> = {
   CORE_STABILITY: 'Estabilidad del core',
   CARRY: 'Transporte',
   LOCOMOTION: 'Locomoción',
+  KNEE_EXTENSION: 'Extensión de rodilla',
+  KNEE_FLEXION: 'Flexión de rodilla',
+  ADDUCTION: 'Aducción',
+  PLANTAR_FLEXION: 'Elevación de talones',
+  ELBOW_FLEXION: 'Flexión de codo',
+  ELBOW_EXTENSION: 'Extensión de codo',
+  SHOULDER_EXTENSION: 'Extensión de hombro',
   OTHER: 'Otro patrón',
 };
 
@@ -191,23 +179,41 @@ export const exerciseDifficultyLabels: Record<ExerciseDefinitionDifficulty, stri
 };
 
 const muscleLabels: Record<string, string> = {
+  'adductor magnus': 'Aductor mayor',
   'anterior deltoid': 'Deltoides anterior',
   deltoid: 'Deltoides',
   biceps: 'Bíceps',
+  brachialis: 'Braquial',
+  brachioradialis: 'Braquiorradial',
   calves: 'Pantorrillas',
   core: 'Core',
   'erector spinae': 'Erectores espinales',
   forearms: 'Antebrazos',
+  gastrocnemius: 'Gastrocnemio',
   'gluteus maximus': 'Glúteo mayor',
   'gluteus medius': 'Glúteo medio',
   'gluteus minimus': 'Glúteo menor',
+  gracilis: 'Grácil',
   hamstrings: 'Isquiotibiales',
+  'hip adductors': 'Aductores de cadera',
   'hip flexors': 'Flexores de cadera',
+  infraspinatus: 'Infraespinoso',
+  'lateral deltoid': 'Deltoides lateral',
   'latissimus dorsi': 'Dorsal ancho',
+  'lower trapezius': 'Trapecio inferior',
   obliques: 'Oblicuos',
   'pectoralis major': 'Pectoral mayor',
+  pectineus: 'Pectíneo',
+  'posterior deltoid': 'Deltoides posterior',
   quadriceps: 'Cuádriceps',
+  rhomboids: 'Romboides',
+  'serratus anterior': 'Serrato anterior',
+  soleus: 'Sóleo',
   'middle trapezius': 'Trapecio medio',
+  'tensor fasciae latae': 'Tensor de la fascia lata',
+  'teres major': 'Redondo mayor',
+  'teres minor': 'Redondo menor',
+  'upper back': 'Espalda alta',
   'upper trapezius': 'Trapecio superior',
   triceps: 'Tríceps',
 };

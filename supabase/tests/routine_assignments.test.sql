@@ -106,7 +106,7 @@ select extensions.lives_ok(
 );
 select extensions.is(
   (select exercise_snapshot ->> 'name' from public.routine_assignment_items where assignment_id = 'c3000000-0000-4000-8000-000000000001'),
-  'Hip thrust con barra',
+  'Empuje de cadera con barra',
   'database snapshots the authoritative catalog definition instead of client-supplied content'
 );
 select extensions.is(
@@ -209,7 +209,7 @@ select extensions.is(
    join public.routine_assignments as assignment on assignment.id = item.assignment_id
    where assignment.student_id = 'c1000000-0000-4000-8000-000000000003'
      and assignment.scheduled_for = date '2026-11-17'),
-  'Hip thrust con barra',
+  'Empuje de cadera con barra',
   'save RPC snapshots the selected catalog exercise from the database'
 );
 select extensions.is(

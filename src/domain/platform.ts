@@ -66,4 +66,6 @@ export interface TenantEquipmentOption {
   name: string;
   position: number;
   archivedAt: string | null;
+  // Set for options linked to the general exercise catalog; renaming keeps the link.
+  equipmentCode: string | null;
 }

@@ -47,9 +47,10 @@ select extensions.is(
 
 select extensions.is(
   (select count(*)::integer from public.tenant_equipment_options
-   where tenant_id = (select id from public.tenants where subdomain = 'new-gym')),
-  9,
-  'new tenant receives default equipment options'
+   where tenant_id = (select id from public.tenants where subdomain = 'new-gym')
+     and equipment_code is not null),
+  24,
+  'new tenant receives every catalog equipment option with its code'
 );
 
 select extensions.is(

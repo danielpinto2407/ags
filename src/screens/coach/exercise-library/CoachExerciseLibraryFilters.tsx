@@ -3,16 +3,17 @@ import SelectModalField from '@/components/SelectModalField';
 import {
   EXERCISE_FOCUSES,
   exerciseDifficultyLabels,
-  exerciseEquipmentLabels,
   exerciseFocusLabels,
   type ExerciseDefinitionDifficulty,
   type ExerciseFocus,
 } from '@/domain/exerciseDefinition';
+import type { ExerciseEquipmentOption } from '@/domain/exerciseEquipment';
 
 interface CoachExerciseLibraryFiltersProps {
   query: string;
   focusFilter: 'ALL' | ExerciseFocus;
   equipmentFilter: string;
+  equipmentOptions: ExerciseEquipmentOption[];
   difficultyFilter: 'ALL' | ExerciseDefinitionDifficulty;
   onQueryChange: (value: string) => void;
   onFocusFilterChange: (value: 'ALL' | ExerciseFocus) => void;
@@ -24,6 +25,7 @@ export default function CoachExerciseLibraryFilters({
   query,
   focusFilter,
   equipmentFilter,
+  equipmentOptions,
   difficultyFilter,
   onQueryChange,
   onFocusFilterChange,
@@ -59,7 +61,7 @@ export default function CoachExerciseLibraryFilters({
             className="mt-1.5"
             modalTitle="Filtrar por equipo"
             onChange={onEquipmentFilterChange}
-            options={[{ value: 'ALL', label: 'Todos los equipos' }, ...Object.entries(exerciseEquipmentLabels).map(([value, label]) => ({ value, label }))]}
+            options={[{ value: 'ALL', label: 'Todos los equipos' }, ...equipmentOptions]}
             value={equipmentFilter}
           />
         </label>

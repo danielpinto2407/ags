@@ -3,22 +3,19 @@ import { Check } from 'lucide-react';
 import ModalShell from '@/components/ModalShell';
 import AppButton from '@/components/AppButton';
 import ExerciseDefinitionFields from '@/components/exercise-library/ExerciseDefinitionFields';
-import {
-  EXERCISE_EQUIPMENT,
-  exerciseEquipmentLabels,
-  toExerciseDefinitionInput,
-} from '@/domain/exerciseDefinition';
+import { toExerciseDefinitionInput } from '@/domain/exerciseDefinition';
 import type {
   ExerciseDefinition,
   ExerciseDefinitionInput,
-  ExerciseEquipment,
 } from '@/domain/exerciseDefinition';
+import { canonicalEquipmentOptions, formatEquipmentLabel } from '@/domain/exerciseEquipment';
+import type { ExerciseEquipment, ExerciseEquipmentOption } from '@/domain/exerciseEquipment';
 
 interface CreateExerciseModalProps {
   onClose: () => void;
   onSave: (exercise: ExerciseDefinitionInput) => Promise<void>;
   exercise?: ExerciseDefinition;
-  equipmentOptions?: string[];
+  equipmentOptions?: ExerciseEquipmentOption[];
 }
 
 const DEFAULT_EXERCISE: ExerciseDefinitionInput = {
@@ -35,12 +32,14 @@ const DEFAULT_EXERCISE: ExerciseDefinitionInput = {
 };
 
 export default function CreateExerciseModal({ onClose, onSave, exercise, equipmentOptions }: CreateExerciseModalProps) {
-  const equipmentByLabel = new Map<string, string>();
-  EXERCISE_EQUIPMENT.forEach((equipment) => equipmentByLabel.set(exerciseEquipmentLabels[equipment], equipment));
-  (equipmentOptions ?? []).forEach((option) => {
-    if (!equipmentByLabel.has(option)) equipmentByLabel.set(option, option);
-  });
-  const availableEquipment = Array.from(equipmentByLabel.values());
+  const gymOptions = equipmentOptions && equipmentOptions.length > 0 ? equipmentOptions : canonicalEquipmentOptions;
+  // Equipment the gym archived after this exercise was saved stays visible so it can be unchecked.
+  const availableEquipment: ExerciseEquipmentOption[] = [
+    ...gymOptions,
+    ...(exercise?.equipment ?? [])
+      .filter((value) => !gymOptions.some((option) => option.value === value))
+      .map((value) => ({ value, label: formatEquipmentLabel(value) })),
+  ];
   const [form, setForm] = useState<ExerciseDefinitionInput>(() => (
     exercise ? toExerciseDefinitionInput(exercise) : DEFAULT_EXERCISE
   ));

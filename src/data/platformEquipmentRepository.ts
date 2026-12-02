@@ -1,7 +1,7 @@
 import { requireSupabaseClient } from '@/data/supabase/client';
 import type { TenantEquipmentOption } from '@/domain/platform';
 
-const OPTION_COLUMNS = 'id, tenant_id, name, position, archived_at';
+const OPTION_COLUMNS = 'id, tenant_id, name, position, archived_at, equipment_code';
 const MAX_OPTION_NAME_LENGTH = 80;
 
 interface EquipmentOptionRow {
@@ -10,6 +10,7 @@ interface EquipmentOptionRow {
   name: string;
   position: number;
   archived_at: string | null;
+  equipment_code: string | null;
 }
 
 function toEquipmentOption(row: EquipmentOptionRow): TenantEquipmentOption {
@@ -19,6 +20,7 @@ function toEquipmentOption(row: EquipmentOptionRow): TenantEquipmentOption {
     name: row.name,
     position: row.position,
     archivedAt: row.archived_at,
+    equipmentCode: row.equipment_code,
   };
 }
 

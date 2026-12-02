@@ -6,23 +6,22 @@ import {
   EXERCISE_FOCUSES,
   EXERCISE_MOVEMENT_PATTERNS,
   exerciseDifficultyLabels,
-  exerciseEquipmentLabels,
   exerciseFocusLabels,
   exerciseMovementLabels,
 } from '@/domain/exerciseDefinition';
 import type {
   ExerciseDefinitionDifficulty,
   ExerciseDefinitionInput,
-  ExerciseEquipment,
   ExerciseFocus,
   ExerciseMovementPattern,
 } from '@/domain/exerciseDefinition';
+import type { ExerciseEquipment, ExerciseEquipmentOption } from '@/domain/exerciseEquipment';
 
 interface ExerciseDefinitionFieldsProps {
   form: ExerciseDefinitionInput;
   primaryMuscles: string;
   secondaryMuscles: string;
-  availableEquipment: string[];
+  availableEquipment: ExerciseEquipmentOption[];
   onUpdate: <K extends keyof ExerciseDefinitionInput>(key: K, value: ExerciseDefinitionInput[K]) => void;
   onPrimaryMusclesChange: (value: string) => void;
   onSecondaryMusclesChange: (value: string) => void;
@@ -73,12 +72,12 @@ export default function ExerciseDefinitionFields({
       <fieldset className="mb-4">
         <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--tenant-muted)' }}>Equipo <span className="text-brand-400">*</span></legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {availableEquipment.map((equipment) => (
+          {availableEquipment.map(({ value: equipment, label }) => (
             <label key={equipment} className="flex min-h-10 items-center gap-2 rounded-xl border px-3 text-xs transition-colors" style={form.equipment.includes(equipment)
               ? { borderColor: 'var(--tenant-primary)', backgroundColor: 'var(--tenant-soft-accent)', color: 'var(--tenant-primary)' }
               : { borderColor: 'var(--tenant-border)', backgroundColor: 'var(--tenant-surface)', color: 'var(--tenant-muted)' }}>
               <input checked={form.equipment.includes(equipment)} className="accent-brand-500" onChange={() => onToggleEquipment(equipment)} type="checkbox" />
-              {exerciseEquipmentLabels[equipment] ?? equipment}
+              {label}
             </label>
           ))}
         </div>

@@ -110,6 +110,11 @@ export default function PlatformEquipmentSection({
                 <button aria-label={`Guardar ${option.name}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-zinc-800 text-brand-300 hover:bg-brand-950/40 disabled:opacity-50" disabled={savingId === option.id || draftNames[option.id] === option.name} onClick={() => onRename(option)} type="button">
                   <Save size={14} />
                 </button>
+                {option.equipmentCode && (
+                  <span className="shrink-0 rounded-full border border-sky-800/60 px-2 py-0.5 text-[11px] font-semibold text-sky-300" title="Equipo usado por el catálogo general. Puedes renombrarlo sin afectar los ejercicios.">
+                    Catálogo
+                  </span>
+                )}
                 <StatusToggle
                   itemName={option.name}
                   active={!option.archivedAt}

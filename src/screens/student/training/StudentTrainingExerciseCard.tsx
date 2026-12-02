@@ -1,7 +1,8 @@
 import { LoaderCircle, Save } from 'lucide-react';
 import ExerciseVideoPreview from '@/components/ExerciseVideoPreview';
 import TrainingSetFields from '@/screens/student/training/TrainingSetFields';
-import { exerciseFocusLabels, exerciseMovementLabels, formatEquipmentLabel } from '@/domain/exerciseDefinition';
+import { exerciseFocusLabels, exerciseMovementLabels } from '@/domain/exerciseDefinition';
+import { formatEquipmentLabel } from '@/domain/exerciseEquipment';
 import type { RoutineAssignmentItem } from '@/domain/routineAssignment';
 import type { ActualExercisePerformance, ActualSetPerformance } from '@/domain/workoutExecution';
 

@@ -22,8 +22,9 @@ For CU-00, use `src/domain/tenant.ts` for typed payloads and validators, `src/da
 - Tenant theme fields use validated controlled values and neutral fallbacks. Platform writes must preserve unrelated theme keys and not inject arbitrary CSS.
 - Feature/capability flags are persisted tenant state and evaluated server-side as well as UI-side. They do not override profile authorization, tenant status or active membership. The simplest implemented model should keep fixed base roles and store a validated capability package or explicit overrides per tenant.
 - Tenant capability changes are super-admin-only, tenant-scoped, audited and non-destructive. Changing a capability must remove it from navigation/UI and deny the corresponding RPC/RLS read or mutation; it must not rewrite historical records or inferred achievements.
-- Tenant equipment options are per-tenant reference rows: stable ID, display name, position, active/archive state and timestamps. The global catalog is not a machine inventory and does not model brand, model, serial, composition or maintenance.
-- Exercise equipment values remain backward-compatible. Historical exercise snapshots keep their selected display/equipment keys; renaming or archiving an option cannot rewrite prior routines or executions.
+- Tenant equipment options are per-tenant reference rows: stable ID, display name, position, active/archive state, timestamps and an optional `equipment_code`. The global catalog is not a machine inventory and does not model brand, model, serial, composition or maintenance.
+- `public.equipment_catalog` (migration 069) owns the 24 canonical equipment codes (`DUMBBELLS` … `REVERSE_HYPER`, `OTHER`) with their default Spanish names; `src/domain/exerciseEquipment.ts` mirrors codes, labels and order (guarded by `exerciseCatalogMigration.test.ts`). Every gym has one option per code (backfilled by 069, seeded for new gyms by `private.seed_default_tenant_equipment_options`). The code is immutable for clients (column grants allow only `name`, `position`, `archived_at`), so a gym can rename "Barra" without breaking catalog exercises. Options without a code are gym-specific custom equipment and are stored in exercises by name.
+- Exercise equipment values are canonical codes; custom gym equipment uses the option name. Historical exercise snapshots keep their stored values; renaming or archiving an option cannot rewrite prior routines or executions. `exercise_catalog.equipment` is validated against `equipment_catalog` by trigger.
 - Super-admin writes use `tenant_equipment_options` RLS and should be implemented through typed repository methods or RPCs with clear validation. Future platform entities use the same repository/policy pattern rather than ad hoc direct tables.
 - Audit records are append-oriented: actor profile, tenant when applicable, action, target, timestamp and safe metadata. Secrets, raw CSS, passwords and tokens are not audit payload fields.
 - pgTAP must cover super-admin allow/deny, coach/member denial, cross-tenant reads/writes, suspended tenant behavior, duplicate names, position ordering, archive/restore and audit actor/tenant scope.
@@ -194,7 +195,7 @@ RLS must allow only an active owning coach to create/correct records for their s
 
 Treat the shared catalog and gym library as separate sources with separate permissions:
 
-- `exercise_catalog`: curated cross-tenant reference records. Active authenticated users may read records needed for the library and their assigned-workout experience. Client roles receive no insert/update/delete grants. Initial records are seeded with stable IDs and original AGS-authored descriptions; seed upserts must not overwrite curator-edited content.
+- `exercise_catalog`: curated cross-tenant reference records owned by migrations (070 loads the reviewed 115-exercise list; `supabase/seed.sql` no longer seeds catalog rows). Active authenticated users may read records needed for the library and their assigned-workout experience. Client roles receive no insert/update/delete grants. `catalog_key` is the stable identity across environments; keys that existed before 070 keep their original id and new keys use `md5('ags-exercise-catalog:' || catalog_key)::uuid`, so local and Production ids match. To change the catalog, write a new migration that upserts by `catalog_key`, deletes removed rows only when unreferenced (archive them when a routine uses them) and deletes or detaches gym copies of removed rows.
 - `tenant_exercises`: gym-owned records. Every row has a non-null `tenant_id`; only an active authorized coach in that active tenant may create, read, update, archive, or restore its records. Members do not receive library management access.
 - A copy from catalog to gym inserts a new `tenant_exercises` record, copies the source definition as it exists at copy time, and stores `source_catalog_exercise_id` for provenance. It is an independent snapshot, not a live relation. Never update the catalog as a side effect of editing a copy.
 
@@ -206,12 +207,12 @@ The reusable exercise definition should be independent from workout prescription
 interface ExerciseDefinition {
 	id: string;
 	name: string;
-	focus: 'glutes' | 'upper_body' | 'core' | 'full_body';
+	focus: 'GLUTES' | 'LOWER_BODY' | 'UPPER_BODY' | 'CORE' | 'FULL_BODY';
 	primaryMuscles: string[];
 	secondaryMuscles: string[];
-	equipment: string[];
-	movementPattern: string;
-	difficulty: 'Principiante' | 'Intermedio' | 'Avanzado';
+	equipment: string[]; // canonical codes from equipment_catalog, or a gym custom option name
+	movementPattern: string; // includes specific isolation patterns (KNEE_EXTENSION, ELBOW_FLEXION, …)
+	difficulty: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
 	instructions: string;
 	tips: string;
 	videoUrl?: string;

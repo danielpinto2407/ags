@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { exerciseLibraryRepository } from '@/data/exerciseLibraryRepository';
 import type { ExerciseDefinition, ExerciseDefinitionInput } from '@/domain/exerciseDefinition';
+import type { ExerciseEquipmentOption } from '@/domain/exerciseEquipment';
+
+type EquipmentOptions = ExerciseEquipmentOption[];
 
 export type ExerciseLibraryState =
-  | { status: 'loading'; catalog: ExerciseDefinition[]; tenantExercises: ExerciseDefinition[]; equipmentOptions: string[] }
-  | { status: 'error'; catalog: ExerciseDefinition[]; tenantExercises: ExerciseDefinition[]; equipmentOptions: string[]; message: string }
-  | { status: 'loaded'; catalog: ExerciseDefinition[]; tenantExercises: ExerciseDefinition[]; equipmentOptions: string[] };
+  | { status: 'loading'; catalog: ExerciseDefinition[]; tenantExercises: ExerciseDefinition[]; equipmentOptions: EquipmentOptions }
+  | { status: 'error'; catalog: ExerciseDefinition[]; tenantExercises: ExerciseDefinition[]; equipmentOptions: EquipmentOptions; message: string }
+  | { status: 'loaded'; catalog: ExerciseDefinition[]; tenantExercises: ExerciseDefinition[]; equipmentOptions: EquipmentOptions };
 
 export function useExerciseLibrary(tenantId: string, coachId: string) {
   const [state, setState] = useState<ExerciseLibraryState>({

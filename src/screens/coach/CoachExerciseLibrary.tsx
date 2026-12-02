@@ -11,8 +11,9 @@ import CoachExerciseLibraryFilters from '@/screens/coach/exercise-library/CoachE
 import { useExerciseLibrary } from '@/app/useExerciseLibrary';
 import { useIncrementalList } from '@/app/useIncrementalList';
 import type { Profile } from '@/domain/profile';
-import { formatEquipmentLabel, formatMuscleName } from '@/domain/exerciseDefinition';
+import { formatMuscleName } from '@/domain/exerciseDefinition';
 import type { ExerciseDefinition, ExerciseDefinitionDifficulty, ExerciseDefinitionInput, ExerciseFocus } from '@/domain/exerciseDefinition';
+import { canonicalEquipmentOptions, formatEquipmentLabel, toEquipmentLabelMap } from '@/domain/exerciseEquipment';
 
 interface CoachExerciseLibraryProps {
   profile: Profile;
@@ -34,6 +35,9 @@ export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryPr
   const [notice, setNotice] = useState<string | null>(null);
 
   const exercises = source === 'catalog' ? library.state.catalog : library.state.tenantExercises;
+  const gymEquipmentOptions = library.state.equipmentOptions;
+  const equipmentOptions = gymEquipmentOptions.length > 0 ? gymEquipmentOptions : canonicalEquipmentOptions;
+  const equipmentLabels = useMemo(() => toEquipmentLabelMap(equipmentOptions), [equipmentOptions]);
   const filteredExercises = useMemo(() => exercises.filter((exercise) => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     const searchable = [
@@ -42,13 +46,14 @@ export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryPr
       ...exercise.secondaryMuscles,
       ...exercise.primaryMuscles.map(formatMuscleName),
       ...exercise.secondaryMuscles.map(formatMuscleName),
-      ...exercise.equipment.map(formatEquipmentLabel),
+      ...exercise.equipment.map((item) => formatEquipmentLabel(item, equipmentLabels)),
+      ...exercise.equipment.map((item) => formatEquipmentLabel(item)),
     ].join(' ').toLocaleLowerCase();
     return searchable.includes(normalizedQuery)
       && (focusFilter === 'ALL' || exercise.focus === focusFilter)
-        && (equipmentFilter === 'ALL' || exercise.equipment.includes(equipmentFilter as ExerciseDefinition['equipment'][number]))
+        && (equipmentFilter === 'ALL' || exercise.equipment.includes(equipmentFilter))
         && (difficultyFilter === 'ALL' || exercise.difficulty === difficultyFilter);
-      }), [difficultyFilter, equipmentFilter, exercises, focusFilter, query]);
+      }), [difficultyFilter, equipmentFilter, equipmentLabels, exercises, focusFilter, query]);
 
   const pagedExercises = useIncrementalList(filteredExercises, `${source}|${query}|${focusFilter}|${equipmentFilter}|${difficultyFilter}`);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -139,6 +144,7 @@ export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryPr
         query={query}
         focusFilter={focusFilter}
         equipmentFilter={equipmentFilter}
+        equipmentOptions={equipmentOptions}
         difficultyFilter={difficultyFilter}
         onQueryChange={setQuery}
         onFocusFilterChange={setFocusFilter}
@@ -168,6 +174,7 @@ export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryPr
               <CoachExerciseLibraryCard
                 key={exercise.id}
                 exercise={exercise}
+                equipmentLabels={equipmentLabels}
                 source={source}
                 expanded={expandedId === exercise.id}
                 loading={loading}
@@ -207,7 +214,7 @@ export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryPr
       {showCreateModal && (
         <CreateExerciseModal
           exercise={editorExercise ?? undefined}
-          equipmentOptions={library.state.status === 'loaded' ? library.state.equipmentOptions : []}
+          equipmentOptions={equipmentOptions}
           onClose={() => { setShowCreateModal(false); setEditorExercise(null); }}
           onSave={saveExercise}
         />

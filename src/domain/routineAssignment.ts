@@ -5,10 +5,10 @@ import {
 } from '@/domain/exerciseDefinition';
 import type {
   ExerciseDefinitionDifficulty,
-  ExerciseEquipment,
   ExerciseFocus,
   ExerciseMovementPattern,
 } from '@/domain/exerciseDefinition';
+import type { ExerciseEquipment } from '@/domain/exerciseEquipment';
 
 export type RoutineAssignmentStatus = 'DRAFT' | 'PUBLISHED';
 export type RoutineExerciseSource = 'catalog' | 'tenant';
