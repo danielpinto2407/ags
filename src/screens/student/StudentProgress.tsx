@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, ChartNoAxesColumnIncreasing, ChevronDown, Send } from 'lucide-react';
 import Header from '@/components/Header';
-import { routineAssignmentRepository } from '@/data/routineAssignmentRepository';
-import type { StudentRoutineHistoryEntry, WorkoutComment } from '@/domain/workoutExecution';
+import { useStudentProgress } from '@/app/useStudentProgress';
 import { formatLocalDate, formatTimestampDate } from '@/domain/localDate';
 import type { Profile } from '@/domain/profile';
 import type { Screen } from '@/types';
@@ -14,11 +12,6 @@ interface StudentProgressProps {
   onNavigate: (screen: Screen) => void;
 }
 
-type StudentProgressState =
-  | { status: 'loading'; entries: StudentRoutineHistoryEntry[] }
-  | { status: 'error'; entries: StudentRoutineHistoryEntry[]; message: string }
-  | { status: 'loaded'; entries: StudentRoutineHistoryEntry[] };
-
 const executionStatusLabels = {
   IN_PROGRESS: 'En curso',
   COMPLETED: 'Completada',
@@ -26,76 +19,16 @@ const executionStatusLabels = {
 } as const;
 
 export default function StudentProgress({ profile, onNavigate }: StudentProgressProps) {
-  const [state, setState] = useState<StudentProgressState>({ status: 'loading', entries: [] });
-  const [reloadKey, setReloadKey] = useState(0);
-  const [commentsByExecution, setCommentsByExecution] = useState<Record<string, WorkoutComment[]>>({});
-  const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
-  const [sendingComments, setSendingComments] = useState<Record<string, boolean>>({});
-  const [commentErrors, setCommentErrors] = useState<Record<string, string>>({});
-  const loadedEntries = state.status === 'loaded' ? state.entries : null;
-
-  useEffect(() => {
-    let cancelled = false;
-    setState((current) => ({ status: 'loading', entries: current.entries }));
-
-    if (!profile.tenant_id) {
-      setState({ status: 'error', entries: [], message: 'No se encontró el gimnasio de tu cuenta.' });
-      return () => { cancelled = true; };
-    }
-
-    routineAssignmentRepository.listRecentHistory(profile.id, profile.tenant_id)
-      .then((entries) => {
-        if (!cancelled) setState({ status: 'loaded', entries });
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setState({
-            status: 'error',
-            entries: [],
-            message: error instanceof Error ? error.message : 'No se pudo cargar tu historial.',
-          });
-        }
-      });
-
-    return () => { cancelled = true; };
-  }, [profile.id, profile.tenant_id, reloadKey]);
-
-  useEffect(() => {
-    if (!loadedEntries || !profile.tenant_id) return;
-    let cancelled = false;
-    void Promise.all(loadedEntries.map(async (entry) => {
-      const comments = await routineAssignmentRepository.listWorkoutComments(entry.id, profile.tenant_id as string);
-      return [entry.id, comments] as const;
-    }))
-      .then((entries) => {
-        if (!cancelled) setCommentsByExecution(Object.fromEntries(entries));
-      })
-      .catch(() => {
-        if (!cancelled) setCommentsByExecution({});
-      });
-    return () => { cancelled = true; };
-  }, [loadedEntries, profile.tenant_id]);
-
-  const sendComment = async (executionId: string) => {
-    if (!profile.tenant_id) return;
-    setSendingComments((current) => ({ ...current, [executionId]: true }));
-    setCommentErrors((current) => ({ ...current, [executionId]: '' }));
-    try {
-      const comment = await routineAssignmentRepository.createWorkoutComment(executionId, profile.tenant_id, commentDrafts[executionId] ?? '');
-      setCommentsByExecution((current) => ({
-        ...current,
-        [executionId]: [...(current[executionId] ?? []), comment],
-      }));
-      setCommentDrafts((current) => ({ ...current, [executionId]: '' }));
-    } catch (error) {
-      setCommentErrors((current) => ({
-        ...current,
-        [executionId]: error instanceof Error ? error.message : 'No se pudo publicar el comentario.',
-      }));
-    } finally {
-      setSendingComments((current) => ({ ...current, [executionId]: false }));
-    }
-  };
+  const {
+    state,
+    reload,
+    commentsByExecution,
+    commentDrafts,
+    sendingComments,
+    commentErrors,
+    setCommentDraft,
+    sendComment,
+  } = useStudentProgress(profile);
 
   return (
     <div className="space-y-4">
@@ -108,7 +41,7 @@ export default function StudentProgress({ profile, onNavigate }: StudentProgress
       {state.status === 'error' && (
         <div className="rounded-2xl border border-rose-900/60 bg-rose-950/20 p-4" role="alert">
           <p className="text-sm text-rose-300">{state.message}</p>
-          <button className="mt-2 text-xs font-semibold text-rose-200 underline underline-offset-2" onClick={() => setReloadKey((key) => key + 1)} type="button">
+          <button className="mt-2 text-xs font-semibold text-rose-200 underline underline-offset-2" onClick={reload} type="button">
             Reintentar
           </button>
         </div>
@@ -186,7 +119,7 @@ export default function StudentProgress({ profile, onNavigate }: StudentProgress
                         aria-label="Responder comentario"
                         className="min-h-20 flex-1 resize-none rounded-lg border border-brand-800/70 bg-zinc-950 px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-brand-500 focus:outline-none"
                         maxLength={2000}
-                        onChange={(event) => setCommentDrafts((current) => ({ ...current, [entry.id]: event.target.value }))}
+                        onChange={(event) => setCommentDraft(entry.id, event.target.value)}
                         placeholder="Escribe una respuesta"
                         value={commentDrafts[entry.id] ?? ''}
                       />

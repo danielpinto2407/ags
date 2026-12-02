@@ -1,14 +1,9 @@
-import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import LoadingState from '@/components/LoadingState';
-import { routineAssignmentRepository } from '@/data/routineAssignmentRepository';
+import { useCoachStudentWorkoutHistory } from '@/app/useCoachStudentWorkoutHistory';
 import type { CoachMember } from '@/domain/coachMember';
 import CoachWorkoutHistoryEntrySummary from '@/screens/coach/workout-history/CoachWorkoutHistoryEntrySummary';
 import CoachWorkoutHistoryDetail from '@/screens/coach/workout-history/CoachWorkoutHistoryDetail';
-import type {
-  CoachRoutineExecutionReview,
-  CoachRoutineExecutionSummary,
-} from '@/domain/workoutExecution';
 
 interface CoachStudentWorkoutHistoryProps {
   coachId: string;
@@ -16,111 +11,20 @@ interface CoachStudentWorkoutHistoryProps {
   member: CoachMember;
 }
 
-type HistoryState =
-  | { status: 'loading'; entries: CoachRoutineExecutionSummary[] }
-  | { status: 'error'; entries: CoachRoutineExecutionSummary[]; message: string }
-  | { status: 'loaded'; entries: CoachRoutineExecutionSummary[] };
-
-type ReviewState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'loaded'; review: CoachRoutineExecutionReview };
-
 export default function CoachStudentWorkoutHistory({ coachId, tenantId, member }: CoachStudentWorkoutHistoryProps) {
-  const [historyState, setHistoryState] = useState<HistoryState>({ status: 'loading', entries: [] });
-  const [reloadKey, setReloadKey] = useState(0);
-  const [selectedExecutionId, setSelectedExecutionId] = useState<string | null>(null);
-  const [reviewState, setReviewState] = useState<ReviewState>({ status: 'idle' });
-  const [reviewReloadKey, setReviewReloadKey] = useState(0);
-  const [commentDraft, setCommentDraft] = useState('');
-  const [commentSending, setCommentSending] = useState(false);
-  const [commentError, setCommentError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setHistoryState((current) => ({ status: 'loading', entries: current.entries }));
-
-    if (!tenantId || member.status !== 'ACTIVE') {
-      setHistoryState({ status: 'loaded', entries: [] });
-      setSelectedExecutionId(null);
-      setReviewState({ status: 'idle' });
-      return () => { cancelled = true; };
-    }
-
-    routineAssignmentRepository.listCoachStudentExecutionHistory(member.id, tenantId, coachId)
-      .then((entries) => {
-        if (!cancelled) setHistoryState({ status: 'loaded', entries });
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setHistoryState({
-            status: 'error',
-            entries: [],
-            message: error instanceof Error ? error.message : 'No se pudo cargar el historial de entrenamientos.',
-          });
-        }
-      });
-
-    return () => { cancelled = true; };
-  }, [coachId, member.id, member.status, reloadKey, tenantId]);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!selectedExecutionId || !tenantId || member.status !== 'ACTIVE') {
-      setReviewState({ status: 'idle' });
-      return () => { cancelled = true; };
-    }
-
-    setReviewState({ status: 'loading' });
-    routineAssignmentRepository.getCoachStudentExecutionReview(
-      member.id,
-      tenantId,
-      coachId,
-      selectedExecutionId
-    )
-      .then((review) => {
-        if (cancelled) return;
-        if (!review) {
-          setReviewState({ status: 'error', message: 'Este entrenamiento ya no está disponible.' });
-          return;
-        }
-        setReviewState({ status: 'loaded', review });
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setReviewState({
-            status: 'error',
-            message: error instanceof Error ? error.message : 'No se pudo cargar el detalle del entrenamiento.',
-          });
-        }
-      });
-
-    return () => { cancelled = true; };
-  }, [coachId, member.id, member.status, reviewReloadKey, selectedExecutionId, tenantId]);
-
-  const toggleExecution = (executionId: string) => {
-    setSelectedExecutionId((current) => current === executionId ? null : executionId);
-    setCommentDraft('');
-    setCommentError(null);
-  };
-
-  const sendComment = async (executionId: string) => {
-    if (!tenantId) return;
-    setCommentSending(true);
-    setCommentError(null);
-    try {
-      const comment = await routineAssignmentRepository.createWorkoutComment(executionId, tenantId, commentDraft);
-      setReviewState((current) => current.status === 'loaded'
-        ? { ...current, review: { ...current.review, comments: [...current.review.comments, comment] } }
-        : current);
-      setCommentDraft('');
-    } catch (error) {
-      setCommentError(error instanceof Error ? error.message : 'No se pudo publicar el comentario.');
-    } finally {
-      setCommentSending(false);
-    }
-  };
+  const {
+    historyState,
+    reloadHistory,
+    selectedExecutionId,
+    toggleExecution,
+    reviewState,
+    retryReview,
+    commentDraft,
+    setCommentDraft,
+    commentSending,
+    commentError,
+    sendComment,
+  } = useCoachStudentWorkoutHistory({ coachId, tenantId, memberId: member.id, memberActive: member.status === 'ACTIVE' });
 
   return (
     <section aria-labelledby="student-workout-history-heading" className="space-y-3">
@@ -141,7 +45,7 @@ export default function CoachStudentWorkoutHistory({ coachId, tenantId, member }
           <button
             aria-label="Volver a cargar entrenamientos"
             className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-rose-200 hover:bg-rose-950/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400"
-            onClick={() => setReloadKey((key) => key + 1)}
+            onClick={reloadHistory}
             type="button"
           >
             <RefreshCw aria-hidden="true" size={16} />
@@ -174,7 +78,7 @@ export default function CoachStudentWorkoutHistory({ coachId, tenantId, member }
                         commentDraft={commentDraft}
                         commentSending={commentSending}
                         commentError={commentError}
-                        onRetry={() => setReviewReloadKey((key) => key + 1)}
+                        onRetry={retryReview}
                         onCommentDraftChange={setCommentDraft}
                         onCommentSend={() => sendComment(entry.id)}
                       />

@@ -3,7 +3,6 @@ import AppButton from '@/components/AppButton';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import ProfileImagePicker from '@/components/ProfileImagePicker';
 import ColombianPhoneField from '@/components/ColombianPhoneField';
-import { profileRepository } from '@/data/profileRepository';
 
 interface CoachWhatsappSettingsProps {
   tenantId: string;
@@ -14,6 +13,7 @@ interface CoachWhatsappSettingsProps {
   savingNumber: boolean;
   numberFeedback: { type: 'error' | 'success'; message: string } | null;
   avatarPath: string | null;
+  avatarUrl: string | null;
   avatarLoading: boolean;
   avatarRemoving: boolean;
   avatarError: string | null;
@@ -61,7 +61,7 @@ export default function CoachWhatsappSettings(props: CoachWhatsappSettingsProps)
           <ProfileImagePicker
             alt="Avatar de contacto del gimnasio"
             fallback={<Users aria-hidden="true" size={27} />}
-            imageUrl={profileRepository.getPublicMediaUrl(props.avatarPath)}
+            imageUrl={props.avatarUrl}
             label={props.avatarPath ? 'Cambiar avatar' : 'Subir avatar'}
             onUpload={props.onUploadAvatar}
             pngOnly

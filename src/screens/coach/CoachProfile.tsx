@@ -206,6 +206,7 @@ export default function CoachProfile({ profile, onLogout }: CoachProfileProps) {
           savingNumber={savingWhatsapp}
           numberFeedback={whatsappFeedback}
           avatarPath={whatsappAvatarPath}
+          avatarUrl={profileRepository.getPublicMediaUrl(whatsappAvatarPath)}
           avatarLoading={avatarLoading}
           avatarRemoving={avatarRemoving}
           avatarError={avatarError}

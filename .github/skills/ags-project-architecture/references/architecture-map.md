@@ -23,13 +23,13 @@ screens/ + components/  ->  app/ (hooks, shell, session, tenant)  ->  data/ (rep
 |---|---|---|---|---|
 | Tenant bootstrap (CU-00) | `tenant.ts` | `tenantRepository` | `tenant/TenantProvider` | `LoginScreen` |
 | Auth/session (CU-01/01A) | `profile.ts`, `authorization.ts` | `authRepository`, `profileRepository`, `authErrors` | `session/AuthProvider` | `LoginScreen`, `PasswordRecoveryScreen` |
-| Invitations (CU-01B) | `coachMember.ts` | `invitationRepository`, `coachMemberRepository` | `useCoachMembers` | `InvitationAcceptanceScreen`, `CoachStudents`, `InviteMemberModal` |
+| Invitations (CU-01B) | `coachMember.ts` | `invitationRepository`, `coachMemberRepository` | `useCoachMembers`, `useInvitationAcceptance` | `InvitationAcceptanceScreen`, `CoachStudents`, `InviteMemberModal` |
 | Exercise library (CU-02) | `exerciseDefinition.ts`, `youtubeVideo.ts` | `exerciseLibraryRepository` | `useExerciseLibrary` | `CoachExerciseLibrary` + `exercise-library/` |
 | Programming (CU-03) | `routineAssignment.ts`, `trainingCycle.ts`, `routineProgramDraft.ts` | `routineAssignmentRepository` (facade) -> `routineAssignmentReadService`, `routineAssignmentWriteService` | `useCoachRoutineAssignments`, `useRoutineProgramDraft`, `useRoutineExerciseComposer` | `CoachProgramRoutine` + `routine/` |
 | Student training (CU-04) | `workoutExecution.ts`, `localDate.ts` | `workoutExecutionReadService`, `workoutPerformanceWriteService`, `workoutExecutionRows` | `useStudentRoutineAssignment` | `StudentHome`, `StudentRoutines`, `StudentTrainingScreen` + `training/`, `StudentProgress` |
-| Coach review + comments (CU-04C) | `workoutExecution.ts` | `workoutHistoryService`, `workoutExecutionReviewService`, `workoutCommentService` | (none yet; see Known debt) | `CoachStudentWorkoutHistory` + `workout-history/`, `StudentDetail` |
+| Coach review + comments (CU-04C) | `workoutExecution.ts` | `workoutHistoryService`, `workoutExecutionReviewService`, `workoutCommentService` | `useCoachStudentWorkoutHistory`, `useStudentProgress` | `CoachStudentWorkoutHistory` + `workout-history/`, `StudentDetail` |
 | Platform admin (CU-07) | `tenant.ts` | `platformEquipmentRepository` | `platform/usePlatform*` | `PlatformEquipmentAdmin` + `sections/` |
-| Profiles/branding | `profile.ts`, `tenant.ts` | `profileRepository` | `tenant/` | `CoachProfile` + `profile/`, `StudentProfile` |
+| Profiles/branding | `profile.ts`, `tenant.ts` | `profileRepository` | `tenant/`, `useStudentProfile` | `CoachProfile` + `profile/`, `StudentProfile` |
 
 ## Conventions
 
@@ -66,7 +66,7 @@ Do not add generic `utils/`, `helpers/` or `services/` folders.
 
 Keep this list short; remove items when fixed.
 
-- Screens that call repositories directly instead of a hook: `StudentProgress`, `CoachStudentWorkoutHistory`, `StudentProfile`, `CoachProfile`, `InvitationAcceptanceScreen`, and the extracted section `CoachWhatsappSettings`. Move the async state to hooks (for example `useWorkoutHistory`, `useStudentProgress`, `useProfileSettings`) when touching them.
+- `CoachProfile` still calls `profileRepository` directly (logo, branding, description, WhatsApp). Move its mutations to a `useCoachProfileSettings` hook; `sharedUiContract.test.ts` fails if any other screen imports a repository, and the exception list there shrinks to empty when this is done.
 - Platform types (`PlatformTenant`, `CoachProfile`, `PlatformAuditEvent`, …) live in `platformEquipmentRepository.ts` and are imported by sections; move them to `src/domain/platform.ts`.
 - `src/components/ExerciseDetailModal.tsx` has no importer (CU-05 candidate): wire it up or delete it.
 - `utcDateInputValue` (`localDate.ts`) and `validateCycleProgram` (`trainingCycle.ts`) are exercised only by tests; adopt them in the app (the draft validation duplicates part of `validateCycleProgram`) or remove them.

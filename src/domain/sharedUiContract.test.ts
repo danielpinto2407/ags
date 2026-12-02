@@ -128,6 +128,15 @@ describe('shared UI contract', () => {
     expect(app).toContain('<ScreenBoundary');
   });
 
+  it('keeps screens free of direct repository imports except the documented exception', () => {
+    const repositoryImport = /^import\s+(?!type\b)[^;]*from\s+'@\/data\//m;
+    const violations = sourceFiles(resolve(process.cwd(), 'src/screens'))
+      .filter((path) => repositoryImport.test(readFileSync(path, 'utf8')))
+      .map((path) => path.replace(/\\/g, '/').replace(/^.*\/src\//, 'src/'));
+    // CoachProfile still owns its profile mutations; move them to a hook before adding more here.
+    expect(violations).toEqual(['src/screens/coach/CoachProfile.tsx']);
+  });
+
   it('keeps every source file at or below 300 lines', () => {
     const oversized = sourceFiles(resolve(process.cwd(), 'src'))
       .filter((path) => !/\.test\.tsx?$/.test(path))

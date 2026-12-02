@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
 import { LogOut, Heart, UserRound } from 'lucide-react';
 import Header from '@/components/Header';
-import { profileRepository } from '@/data/profileRepository';
+import { useStudentProfile } from '@/app/useStudentProfile';
 import ProfileImagePicker from '@/components/ProfileImagePicker';
 import type { Profile } from '@/domain/profile';
 
@@ -11,39 +10,7 @@ interface StudentProfileProps {
 }
 
 export default function StudentProfile({ profile, onLogout }: StudentProfileProps) {
-  const [coachName, setCoachName] = useState<string | null>(null);
-  const [coachInfoStatus, setCoachInfoStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
-  const [avatarUrl, setAvatarUrl] = useState(() => profileRepository.getPublicMediaUrl(profile.avatar_path));
-
-  useEffect(() => {
-    setAvatarUrl(profileRepository.getPublicMediaUrl(profile.avatar_path));
-  }, [profile.avatar_path]);
-
-  const uploadStudentPhoto = async (file: File) => {
-    const nextAvatarUrl = await profileRepository.uploadStudentAvatar(file, profile);
-    setAvatarUrl(nextAvatarUrl);
-    return nextAvatarUrl;
-  };
-  useEffect(() => {
-    let cancelled = false;
-    if (profile.role !== 'user_personalized') {
-      setCoachInfoStatus('loaded');
-      return () => { cancelled = true; };
-    }
-
-    setCoachInfoStatus('loading');
-    profileRepository.getOwnCoachName()
-      .then((name) => {
-        if (cancelled) return;
-        setCoachName(name);
-        setCoachInfoStatus('loaded');
-      })
-      .catch(() => {
-        if (!cancelled) setCoachInfoStatus('error');
-      });
-
-    return () => { cancelled = true; };
-  }, [profile.id, profile.role]);
+  const { coachName, coachInfoStatus, avatarUrl, uploadStudentPhoto } = useStudentProfile(profile);
 
   return (
     <div className="space-y-3 pb-1">
