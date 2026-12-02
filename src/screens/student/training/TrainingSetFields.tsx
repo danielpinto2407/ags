@@ -77,6 +77,7 @@ export default function TrainingSetFields({ exerciseName, set, terminalLocked, c
             max="10"
             min="1"
             onChange={(event) => onUpdate((current) => ({ ...current, rir: Number(event.target.value) }))}
+            onPointerUp={(event) => { if (set.rir === null) { const rir = Number(event.currentTarget.value); onUpdate((current) => ({ ...current, rir })); } }}
             type="range"
             value={set.rir ?? 1}
           />
@@ -90,6 +91,7 @@ export default function TrainingSetFields({ exerciseName, set, terminalLocked, c
             max="100"
             min="0"
             onChange={(event) => onUpdate((current) => ({ ...current, rpePercent: Number(event.target.value) }))}
+            onPointerUp={(event) => { if (set.rpePercent === null) { const rpePercent = Number(event.currentTarget.value); onUpdate((current) => ({ ...current, rpePercent })); } }}
             step="5"
             type="range"
             value={set.rpePercent ?? 0}

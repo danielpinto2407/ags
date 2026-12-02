@@ -197,6 +197,7 @@ export default function StudentTrainingScreen({ profile, target, onBack }: Stude
               canRegister={canRegister}
               saving={savingItemId === item.id}
               executionStatus={execution?.status ?? null}
+              savedCompleted={(execution?.performances[item.id]?.sets.filter(({ completed }) => completed).length ?? 0) >= item.prescribedSets}
               onUpdateSet={(setNumber, update) => updateSet(item.id, setNumber, update)}
               onRegister={() => void registerExercise(item)}
             />

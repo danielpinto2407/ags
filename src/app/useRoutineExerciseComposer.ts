@@ -36,6 +36,7 @@ export function useRoutineExerciseComposer(
       repetitionsIncrement: '0',
       loadIncrement: '0',
       baseLoad: '',
+      coachInstructions: '',
     }));
   };
 

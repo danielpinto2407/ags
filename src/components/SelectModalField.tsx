@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, Search } from 'lucide-react';
 import ModalShell from '@/components/ModalShell';
+import { filterSelectOptions, SELECT_SEARCH_THRESHOLD } from '@/components/selectModalSearch';
 
 export interface SelectModalOption {
   value: string;
@@ -32,13 +33,17 @@ export default function SelectModalField({
 }: SelectModalFieldProps) {
   const [open, setOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(0);
+  const [query, setQuery] = useState('');
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const optionsRef = useRef(options);
   const typeaheadRef = useRef('');
   const selectedOption = options.find((option) => option.value === value);
-  optionsRef.current = options;
+  const searchable = options.length > SELECT_SEARCH_THRESHOLD;
+  const visibleOptions = searchable ? filterSelectOptions(options, query) : options;
+  const optionsRef = useRef(visibleOptions);
+  optionsRef.current = visibleOptions;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -67,7 +72,7 @@ export default function SelectModalField({
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || document.activeElement === searchRef.current) return;
     const enabledOptions = optionsRef.current.map((option, index) => (!option.disabled ? index : -1)).filter((index) => index >= 0);
     const nextIndex = enabledOptions.includes(focusedIndex) ? focusedIndex : enabledOptions[0];
     if (nextIndex !== undefined) optionRefs.current[nextIndex]?.focus();
@@ -81,7 +86,7 @@ export default function SelectModalField({
   };
 
   const handleListboxKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const enabledOptions = options.map((option, index) => (!option.disabled ? index : -1)).filter((index) => index >= 0);
+    const enabledOptions = visibleOptions.map((option, index) => (!option.disabled ? index : -1)).filter((index) => index >= 0);
     if (enabledOptions.length === 0) return;
     const currentPosition = Math.max(0, enabledOptions.indexOf(focusedIndex));
     let nextIndex: number | undefined;
@@ -94,7 +99,7 @@ export default function SelectModalField({
       typeaheadRef.current += event.key.toLocaleLowerCase();
       const start = currentPosition + 1;
       const orderedOptions = [...enabledOptions.slice(start), ...enabledOptions.slice(0, start)];
-      nextIndex = orderedOptions.find((index) => options[index].label.toLocaleLowerCase().startsWith(typeaheadRef.current));
+      nextIndex = orderedOptions.find((index) => visibleOptions[index].label.toLocaleLowerCase().startsWith(typeaheadRef.current));
       window.setTimeout(() => { typeaheadRef.current = ''; }, 500);
     } else return;
 
@@ -104,7 +109,7 @@ export default function SelectModalField({
 
   const handleDialogKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key !== 'Tab' || !dialogRef.current) return;
-    const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled])'))
+    const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), input'))
       .filter((element) => element.tabIndex >= 0);
     if (focusable.length === 0) return;
     const first = focusable[0];
@@ -135,6 +140,7 @@ export default function SelectModalField({
           const selectedIndex = options.findIndex((option) => option.value === value && !option.disabled);
           const firstEnabledIndex = options.findIndex((option) => !option.disabled);
           setFocusedIndex(selectedIndex >= 0 ? selectedIndex : Math.max(0, firstEnabledIndex));
+          setQuery('');
           setOpen(true);
         }}
         ref={triggerRef}
@@ -149,15 +155,37 @@ export default function SelectModalField({
       {open && (
         <ModalShell
           title={modalTitle}
-          subtitle={`${options.length} opciones`}
+          subtitle={searchable && query.trim() ? `${visibleOptions.length} de ${options.length} opciones` : `${options.length} opciones`}
           closeLabel="Cerrar selector"
           onClose={() => setOpen(false)}
           size="lg"
           contentRef={dialogRef}
           onKeyDown={handleDialogKeyDown}
         >
-            <div className="max-h-[calc(min(78vh,620px)-68px)] overscroll-contain overflow-y-auto p-2" onKeyDown={handleListboxKeyDown} role="listbox" aria-label={ariaLabel}>
-              {options.map((option, index) => {
+            {searchable && (
+              <div className="relative border-b px-3 py-2" style={{ borderColor: 'var(--tenant-border)' }}>
+                <Search aria-hidden="true" className="pointer-events-none absolute left-6 top-1/2 -translate-y-1/2" size={15} style={{ color: 'var(--tenant-muted)' }} />
+                <input
+                  aria-label={`Buscar en ${modalTitle}`}
+                  autoComplete="off"
+                  className="min-h-10 w-full rounded-xl border py-2 pl-9 pr-3 text-sm focus-visible:outline focus-visible:outline-2"
+                  onChange={(event) => { setQuery(event.target.value); setFocusedIndex(0); }}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'ArrowDown') return;
+                    event.preventDefault();
+                    const first = visibleOptions.findIndex((option) => !option.disabled);
+                    if (first >= 0) { setFocusedIndex(first); optionRefs.current[first]?.focus(); }
+                  }}
+                  placeholder="Buscar por nombre o músculo"
+                  ref={searchRef}
+                  style={{ backgroundColor: 'var(--tenant-surface)', borderColor: 'var(--tenant-border)', color: 'var(--tenant-text)', outlineColor: 'var(--tenant-primary)' }}
+                  type="search"
+                  value={query}
+                />
+              </div>
+            )}
+            <div className={`${searchable ? 'max-h-[calc(min(78vh,620px)-124px)]' : 'max-h-[calc(min(78vh,620px)-68px)]'} overscroll-contain overflow-y-auto p-2`} onKeyDown={handleListboxKeyDown} role="listbox" aria-label={ariaLabel}>
+              {visibleOptions.map((option, index) => {
                 const selected = option.value === value;
                 return (
                   <button
@@ -188,6 +216,7 @@ export default function SelectModalField({
                 );
               })}
               {options.length === 0 && <p className="px-3 py-8 text-center text-xs" style={{ color: 'var(--tenant-muted)' }}>No hay opciones disponibles.</p>}
+              {options.length > 0 && visibleOptions.length === 0 && <p className="px-3 py-8 text-center text-xs" role="status" style={{ color: 'var(--tenant-muted)' }}>Sin resultados para “{query.trim()}”.</p>}
             </div>
         </ModalShell>
       )}

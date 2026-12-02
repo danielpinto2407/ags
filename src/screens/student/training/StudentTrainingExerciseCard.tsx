@@ -19,6 +19,7 @@ interface StudentTrainingExerciseCardProps {
   canRegister: boolean;
   saving: boolean;
   executionStatus: 'IN_PROGRESS' | 'COMPLETED' | 'CLOSED_INCOMPLETE' | null;
+  savedCompleted: boolean;
   onUpdateSet: (setNumber: number, update: (set: ActualSetPerformance) => ActualSetPerformance) => void;
   onRegister: () => void;
 }
@@ -30,6 +31,7 @@ export default function StudentTrainingExerciseCard({
   canRegister,
   saving,
   executionStatus,
+  savedCompleted,
   onUpdateSet,
   onRegister,
 }: StudentTrainingExerciseCardProps) {
@@ -122,7 +124,7 @@ export default function StudentTrainingExerciseCard({
               type="button"
             >
               {saving ? <LoaderCircle aria-hidden="true" className="animate-spin" size={17} /> : <Save aria-hidden="true" size={17} />}
-              {saving ? 'Guardando…' : executionStatus === 'COMPLETED' || executionStatus === 'CLOSED_INCOMPLETE' || itemCompleted ? 'Guardar corrección' : 'Guardar series'}
+              {saving ? 'Guardando…' : executionStatus === 'COMPLETED' || executionStatus === 'CLOSED_INCOMPLETE' || savedCompleted ? 'Guardar corrección' : 'Guardar series'}
             </button>
           )}
         </div>
