@@ -1,11 +1,10 @@
-import { supabaseClient } from '@/data/supabase/client';
+import { requireSupabaseClient } from '@/data/supabase/client';
 import { toCoachMember } from '@/domain/coachMember';
 import type { CoachMember } from '@/domain/coachMember';
 
 export const coachMemberRepository = {
   async listInvitedByCoach(): Promise<CoachMember[]> {
-    const client = supabaseClient;
-    if (!client) throw new Error('Supabase no está configurado.');
+    const client = requireSupabaseClient();
 
     const { data, error } = await client.rpc('list_coach_personalized_members');
 
@@ -23,9 +22,7 @@ export const coachMemberRepository = {
   },
 
   async setInvitedMemberStatus(memberId: string, status: 'ACTIVE' | 'INACTIVE'): Promise<void> {
-    if (!supabaseClient) throw new Error('Supabase no está configurado.');
-
-    const { data, error } = await supabaseClient.functions.invoke('set-personalized-member-status', {
+    const { data, error } = await requireSupabaseClient().functions.invoke('set-personalized-member-status', {
       body: { member_id: memberId, status },
     });
 

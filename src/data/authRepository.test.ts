@@ -8,6 +8,7 @@ const authMethods = vi.hoisted(() => ({
 vi.mock('@/data/supabase/client', () => ({
   isSupabaseConfigured: true,
   supabaseClient: { auth: authMethods },
+  requireSupabaseClient: () => ({ auth: authMethods }),
 }));
 
 import { authRepository } from '@/data/authRepository';

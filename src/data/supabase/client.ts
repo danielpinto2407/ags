@@ -17,3 +17,8 @@ export const supabaseClient = isSupabaseConfigured
       },
     })
   : null;
+
+export function requireSupabaseClient(message = 'Supabase no está configurado.') {
+  if (!supabaseClient) throw new Error(message);
+  return supabaseClient;
+}

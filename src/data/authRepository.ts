@@ -1,16 +1,11 @@
 import type { AuthChangeEvent, Session, User } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabaseClient } from '@/data/supabase/client';
+import { isSupabaseConfigured, requireSupabaseClient } from '@/data/supabase/client';
 import { toSignInErrorMessage } from '@/data/authErrors';
 import { isProfile, type Profile } from '@/domain/profile';
 
 export interface AuthSnapshot {
   session: Session | null;
   user: User | null;
-}
-
-function requireSupabaseClient() {
-  if (!supabaseClient) throw new Error('Supabase no está configurado para esta aplicación.');
-  return supabaseClient;
 }
 
 export const authRepository = {

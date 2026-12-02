@@ -1,12 +1,10 @@
 import { tenantFromResolverRow, type Tenant } from '@/domain/tenant';
-import { isSupabaseConfigured, supabaseClient } from '@/data/supabase/client';
+import { requireSupabaseClient } from '@/data/supabase/client';
 
 export async function resolveTenantBySubdomain(subdomain: string): Promise<Tenant | null> {
-  if (!isSupabaseConfigured || !supabaseClient) {
-    throw new Error('Supabase no está configurado. Copia .env.example a .env.local y completa la clave publishable local.');
-  }
+  const client = requireSupabaseClient('Supabase no está configurado. Copia .env.example a .env.local y completa la clave publishable local.');
 
-  const { data, error } = await supabaseClient.rpc('resolve_tenant_by_subdomain', {
+  const { data, error } = await client.rpc('resolve_tenant_by_subdomain', {
     p_subdomain: subdomain,
   });
 

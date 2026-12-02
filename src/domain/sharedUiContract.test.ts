@@ -108,6 +108,13 @@ describe('shared UI contract', () => {
     expect(repository).not.toContain('supabaseClient');
   });
 
+  it('keeps the Supabase configuration guard in one place', () => {
+    const violations = sourceFiles(resolve(process.cwd(), 'src/data'))
+      .filter((path) => !/supabase[\\/]client\.ts$/.test(path) && !/\.test\.ts$/.test(path))
+      .filter((path) => /if\s*\(\s*!\s*supabaseClient\s*\)/.test(readFileSync(path, 'utf8')));
+    expect(violations).toEqual([]);
+  });
+
   it('keeps every source file at or below 300 lines', () => {
     const oversized = sourceFiles(resolve(process.cwd(), 'src'))
       .filter((path) => !/\.test\.tsx?$/.test(path))

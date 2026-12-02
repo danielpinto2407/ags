@@ -1,4 +1,4 @@
-import { supabaseClient } from '@/data/supabase/client';
+import { requireSupabaseClient as requireClient } from '@/data/supabase/client';
 
 export interface PlatformTenant {
   id: string;
@@ -64,11 +64,6 @@ export interface TenantEquipmentOption {
   name: string;
   position: number;
   archivedAt: string | null;
-}
-
-function requireClient() {
-  if (!supabaseClient) throw new Error('Supabase no está configurado.');
-  return supabaseClient;
 }
 
 export const platformEquipmentRepository = {

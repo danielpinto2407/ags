@@ -1,4 +1,4 @@
-import { supabaseClient } from '@/data/supabase/client';
+import { requireSupabaseClient as requireClient, supabaseClient } from '@/data/supabase/client';
 import type { Profile } from '@/domain/profile';
 
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
@@ -14,11 +14,6 @@ function requireImageExtension(file: File): string {
     throw new Error('Elige una imagen JPG, PNG o WebP de 5 MB o menos.');
   }
   return extension;
-}
-
-function requireClient() {
-  if (!supabaseClient) throw new Error('Supabase no está configurado.');
-  return supabaseClient;
 }
 
 export const profileRepository = {
@@ -150,9 +145,7 @@ export const profileRepository = {
   },
 
   async getOwnCoachName(): Promise<string | null> {
-    if (!supabaseClient) throw new Error('Supabase no está configurado.');
-
-    const { data, error } = await supabaseClient.rpc('get_own_coach_name');
+    const { data, error } = await requireClient().rpc('get_own_coach_name');
     if (error) throw new Error('No se pudo cargar la información del coach.');
     if (data === null) return null;
     if (typeof data !== 'string') throw new Error('El nombre del coach recibido no es válido.');

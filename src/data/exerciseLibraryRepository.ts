@@ -1,4 +1,4 @@
-import { supabaseClient } from '@/data/supabase/client';
+import { requireSupabaseClient } from '@/data/supabase/client';
 import { toExerciseDefinition } from '@/domain/exerciseDefinition';
 import type { ExerciseDefinition, ExerciseDefinitionInput } from '@/domain/exerciseDefinition';
 
@@ -49,10 +49,7 @@ const toDatabaseInput = (input: ExerciseDefinitionInput) => ({
 });
 
 function requireClient() {
-  if (!supabaseClient) {
-    throw new Error('Supabase no está configurado. No se mostrarán ejercicios de demostración.');
-  }
-  return supabaseClient;
+  return requireSupabaseClient('Supabase no está configurado. No se mostrarán ejercicios de demostración.');
 }
 
 export const exerciseLibraryRepository = {

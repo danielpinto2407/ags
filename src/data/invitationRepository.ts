@@ -1,4 +1,4 @@
-import { supabaseClient } from '@/data/supabase/client';
+import { requireSupabaseClient } from '@/data/supabase/client';
 
 export type InvitationDeliveryStatus = 'sent' | 'resent';
 
@@ -43,11 +43,6 @@ const ACCEPTANCE_MESSAGES: Record<string, string> = {
 
 function acceptanceErrorMessage(code: string): string {
   return ACCEPTANCE_MESSAGES[code] ?? invitationErrorMessage(code, 'No se pudo activar tu acceso. Inténtalo nuevamente.');
-}
-
-function requireSupabaseClient() {
-  if (!supabaseClient) throw new Error('Supabase no está configurado.');
-  return supabaseClient;
 }
 
 export const invitationRepository = {

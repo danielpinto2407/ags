@@ -1,5 +1,3 @@
-import { supabaseClient } from '@/data/supabase/client';
-
 export const ASSIGNMENT_COLUMNS = [
   'id', 'tenant_id', 'coach_id', 'student_id', 'program_mode', 'scheduled_for',
   'additional_cycle_repeats', 'cycle_day_count', 'title', 'status', 'published_at',
@@ -17,7 +15,4 @@ export const ASSIGNMENT_DAY_COLUMNS = [
   'id', 'assignment_id', 'tenant_id', 'position', 'title',
 ].join(', ');
 
-export function requireRoutineClient() {
-  if (!supabaseClient) throw new Error('Supabase no está configurado.');
-  return supabaseClient;
-}
+export { requireSupabaseClient as requireRoutineClient } from '@/data/supabase/client';
