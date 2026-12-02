@@ -14,12 +14,12 @@ import PlatformEquipmentSection from '@/screens/platform/sections/PlatformEquipm
 import PlatformCoachesSection from '@/screens/platform/sections/PlatformCoachesSection';
 import PlatformAuditSection from '@/screens/platform/sections/PlatformAuditSection';
 
-interface PlatformEquipmentAdminProps {
+interface PlatformAdminProps {
   profile: Profile;
   onLogout: () => void;
 }
 
-export default function PlatformEquipmentAdmin({ profile, onLogout }: PlatformEquipmentAdminProps) {
+export default function PlatformAdmin({ profile, onLogout }: PlatformAdminProps) {
   const [activeSection, setActiveSection] = useState<PlatformSection>('tenants');
   const status = usePlatformStatus();
   const tenantsState = usePlatformTenants(status);

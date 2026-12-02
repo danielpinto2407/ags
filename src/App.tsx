@@ -12,7 +12,7 @@ import { useAuth } from '@/app/session/authContext';
 import { DEFAULT_TENANT_THEME, PLATFORM_TENANT_THEME, getTenantThemeCssVariables } from '@/domain/tenant';
 
 const PLATFORM_THEME = PLATFORM_TENANT_THEME;
-const PlatformEquipmentAdmin = lazy(() => import('@/screens/platform/PlatformEquipmentAdmin'));
+const PlatformAdmin = lazy(() => import('@/screens/platform/PlatformAdmin'));
 
 const tenantThemeStyle = (theme: typeof DEFAULT_TENANT_THEME): CSSProperties => (
   getTenantThemeCssVariables(theme) as CSSProperties
@@ -188,7 +188,7 @@ export default function App() {
   if (authState.status === 'authenticated' && authState.profile.role === 'super_admin') {
     return (
       <ScreenBoundary loadingMessage="Cargando panel de plataforma…">
-        <PlatformEquipmentAdmin profile={authState.profile} onLogout={signOut} />
+        <PlatformAdmin profile={authState.profile} onLogout={signOut} />
       </ScreenBoundary>
     );
   }

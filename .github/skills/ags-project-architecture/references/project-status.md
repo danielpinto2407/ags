@@ -37,7 +37,7 @@ Complete and validate the personalized-training path: coach invitation -> member
 - **Tenant capability administration (CU-07/CU-08):** deferred until core stabilization and basic audit are complete; keep fixed base roles, validated per-tenant capabilities, effective-permission RPC/RLS checks, capability audit records and pgTAP/browser cross-tenant tests (UI gating alone is insufficient).
 - **Post-publication editing (CU-03):** planned, not implemented (see `data-contracts.md`).
 - **CU-04B biometrics:** pending client definition.
-- **Technical backlog:** the remaining debt (rename `PlatformEquipmentAdmin`, narrow test-only domain exports, add automated browser tests) is tracked under "Known debt" in `architecture-map.md`.
+- **Technical backlog:** the remaining debt (narrow test-only domain exports when touching them, add automated browser tests) is tracked under "Known debt" in `architecture-map.md`.
 
 ## Preservation And Safety
 

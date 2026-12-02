@@ -3,7 +3,7 @@ import { getProductRole, isTenantProfileRole, type ProfileRole, type ProfileStat
 
 export type { ProfileRole, ProfileStatus, ProductRole } from '@/domain/authorization';
 
-export const COLOMBIA_PHONE_PREFIX = '57';
+const COLOMBIA_PHONE_PREFIX = '57';
 
 export function isColombianMobileNumber(value: string): boolean {
   return /^3[0-9]{9}$/.test(value);

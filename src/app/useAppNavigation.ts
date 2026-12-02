@@ -67,4 +67,3 @@ export function useAppNavigation(role: Role | null) {
 }
 
 export type AppNavigation = ReturnType<typeof useAppNavigation>;
-export type SelectedCoachMember = CoachMember | null;

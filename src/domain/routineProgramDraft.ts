@@ -54,7 +54,7 @@ export interface SelectedExercise {
 
 const isNonNegativeInteger = (value: number) => Number.isSafeInteger(value) && value >= 0;
 
-export function snapshotExercise(exercise: ExerciseDefinition): RoutineExerciseSnapshot {
+function snapshotExercise(exercise: ExerciseDefinition): RoutineExerciseSnapshot {
   return {
     id: exercise.id,
     name: exercise.name,

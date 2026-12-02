@@ -54,7 +54,7 @@ Implement CU-07 incrementally; do not turn one module into a monolithic administ
 
 ### Phase 1 — Platform shell and shared primitives (delivered)
 
-1. The super-admin shell is `PlatformEquipmentAdmin` (hooks in `src/app/platform/`, sections in `src/screens/platform/sections/`); it hosts tenants, equipment, coaches and audit.
+1. The super-admin shell is `PlatformAdmin` (hooks in `src/app/platform/`, sections in `src/screens/platform/sections/`); it hosts tenants, equipment, coaches and audit.
 2. Add shared platform components: tenant selector/search, tenant summary, status badge, resource table/list, create/edit form, archive/restore action, confirmation dialog, loading/empty/error/success states, and reload control.
 3. Keep the shell neutral and operational; it should not inherit tenant branding or coach/student navigation. Reuse `TenantLoadingIndicator`, zinc surfaces, brand primary tokens and the existing accessible focus/error patterns.
 4. Add platform navigation states such as `platformTenants`, `platformEquipment`, `platformThemes`, `platformFeatures`, `platformUsers`, `platformPlans` and `platformAudit` only when each slice is implemented.

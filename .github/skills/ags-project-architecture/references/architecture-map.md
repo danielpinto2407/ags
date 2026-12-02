@@ -28,7 +28,7 @@ screens/ + components/  ->  app/ (hooks, shell, session, tenant)  ->  data/ (rep
 | Programming (CU-03) | `routineAssignment.ts`, `trainingCycle.ts`, `routineProgramDraft.ts` | `routineAssignmentRepository` (facade) -> `routineAssignmentReadService`, `routineAssignmentWriteService` | `useCoachRoutineAssignments`, `useRoutineProgramDraft`, `useRoutineExerciseComposer` | `CoachProgramRoutine` + `routine/` |
 | Student training (CU-04) | `workoutExecution.ts`, `localDate.ts` | `workoutExecutionReadService`, `workoutPerformanceWriteService`, `workoutExecutionRows` | `useStudentRoutineAssignment` | `StudentHome`, `StudentRoutines`, `StudentTrainingScreen` + `training/`, `StudentProgress` |
 | Coach review + comments (CU-04C) | `workoutExecution.ts` | `workoutHistoryService`, `workoutExecutionReviewService`, `workoutCommentService` | `useCoachStudentWorkoutHistory`, `useStudentProgress` | `CoachStudentWorkoutHistory` + `workout-history/`, `StudentDetail` |
-| Platform admin (CU-07) | `platform.ts`, `tenant.ts` | `platformTenantRepository`, `platformCoachRepository`, `platformAuditRepository`, `platformEquipmentRepository` (one per responsibility, no facade) | `platform/usePlatform*` | `PlatformEquipmentAdmin` + `sections/` |
+| Platform admin (CU-07) | `platform.ts`, `tenant.ts` | `platformTenantRepository`, `platformCoachRepository`, `platformAuditRepository`, `platformEquipmentRepository` (one per responsibility, no facade) | `platform/usePlatform*` | `PlatformAdmin` + `sections/` |
 | Profiles/branding | `profile.ts`, `tenant.ts`, `coachBranding.ts` | `profileRepository` | `tenant/`, `useStudentProfile`, `useCoachWhatsappSettings`, `useCoachGymBranding` | `CoachProfile` + `profile/`, `StudentProfile` |
 
 ## Conventions
@@ -66,6 +66,5 @@ Do not add generic `utils/`, `helpers/` or `services/` folders.
 
 Keep this list short; remove items when fixed.
 
-- `PlatformEquipmentAdmin` now hosts all platform sections; consider renaming it to `PlatformAdmin` (the file, the lazy import in `App.tsx` and the contract tests that name it).
-- Several domain exports are public only for tests or internal use (for example the `routineAssignment.ts` and `tenant.ts` guards); narrow them when touching those files.
+- Several domain exports are public only for tests or internal use (for example the `isTenant*` guards and `calculateSetProgress`/`calculateRoutineProgress`); they stay exported while tests import them. Unexport an internal helper when nothing else needs it.
 - No automated component or end-to-end tests exist; a Playwright smoke suite against the fixture accounts would replace the manual browser checks.

@@ -87,7 +87,7 @@ For database work:
 
 - `CoachProfile` is split into identity, WhatsApp/avatar and branding sections; its state and mutations live in `useCoachWhatsappSettings` and `useCoachGymBranding`, and palette rules in `src/domain/coachBranding.ts`.
 - `CoachProgramRoutine` orchestrates `RoutineProgramConfig`, `RoutineCycleRail`, `RoutineDayExercisesSection`, `RoutineExerciseComposer` and `RoutineProgramActions`; draft state lives in `useRoutineProgramDraft`/`useRoutineExerciseComposer` and validation/payload rules in `src/domain/routineProgramDraft.ts`.
-- `PlatformEquipmentAdmin` orchestrates the tenants, equipment, coaches and audit sections; their state and mutations live in `src/app/platform/usePlatform*` hooks sharing `usePlatformStatus`.
+- `PlatformAdmin` orchestrates the tenants, equipment, coaches and audit sections; their state and mutations live in `src/app/platform/usePlatform*` hooks sharing `usePlatformStatus`.
 - `StudentTrainingScreen` uses `TrainingSetFields` for exercise series controls.
 - `CoachStudentWorkoutHistory` uses `CoachWorkoutHistoryEntrySummary` for list-row presentation and `CoachWorkoutHistoryComments` for comment presentation. Review/detail stays in the owning workflow until an independent review component is justified.
 - Never retain the old JSX after moving it to a component. The parent must reference only the new implementation and dead branches must be removed in the same edit.

@@ -124,7 +124,7 @@ describe('shared UI contract', () => {
     expect(renderer).not.toMatch(roleScreenImport);
     expect(app).not.toMatch(roleScreenImport);
     expect(renderer).toContain("lazy(() => import('@/screens/coach/CoachProgramRoutine'))");
-    expect(app).toContain("lazy(() => import('@/screens/platform/PlatformEquipmentAdmin'))");
+    expect(app).toContain("lazy(() => import('@/screens/platform/PlatformAdmin'))");
     expect(renderer).toContain('<ScreenBoundary');
     expect(app).toContain('<ScreenBoundary');
   });
@@ -176,9 +176,9 @@ describe('shared UI contract', () => {
     expect(existsSync(resolve(process.cwd(), 'src/screens/coach/workout-history/CoachWorkoutHistoryDetail.tsx'))).toBe(true);
     expect(readProjectFile('src/screens/coach/CoachProfile.tsx').length).toBeLessThan(20000);
     expect(readProjectFile('src/screens/coach/CoachProgramRoutine.tsx')).toContain('RoutineProgramConfig');
-    expect(readProjectFile('src/screens/platform/PlatformEquipmentAdmin.tsx')).toContain('PlatformTenantsSection');
-    expect(readProjectFile('src/screens/platform/PlatformEquipmentAdmin.tsx')).toContain('PlatformEquipmentSection');
-    expect(readProjectFile('src/screens/platform/PlatformEquipmentAdmin.tsx')).toContain('PlatformCoachesSection');
+    expect(readProjectFile('src/screens/platform/PlatformAdmin.tsx')).toContain('PlatformTenantsSection');
+    expect(readProjectFile('src/screens/platform/PlatformAdmin.tsx')).toContain('PlatformEquipmentSection');
+    expect(readProjectFile('src/screens/platform/PlatformAdmin.tsx')).toContain('PlatformCoachesSection');
     expect(readProjectFile('src/screens/student/StudentTrainingScreen.tsx')).toContain('StudentTrainingHeader');
     expect(readProjectFile('src/screens/student/StudentTrainingScreen.tsx')).toContain('StudentTrainingExerciseCard');
     expect(readProjectFile('src/screens/student/training/StudentTrainingExerciseCard.tsx')).toContain('TrainingSetFields');

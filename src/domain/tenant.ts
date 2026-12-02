@@ -13,7 +13,7 @@ function relativeLuminance(hexColor: string): number {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-export function getContrastingTextColor(hexColor: string): string {
+function getContrastingTextColor(hexColor: string): string {
   const background = relativeLuminance(hexColor);
   const whiteContrast = 1.05 / (background + 0.05);
   const darkContrast = (background + 0.05) / (0.06 + 0.05);
