@@ -4,10 +4,12 @@ import EmptyState from '@/components/EmptyState';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import Header from '@/components/Header';
 import LoadingState from '@/components/LoadingState';
+import LoadMoreFooter from '@/components/LoadMoreFooter';
 import CreateExerciseModal from '@/components/CreateExerciseModal';
 import CoachExerciseLibraryCard from '@/screens/coach/exercise-library/CoachExerciseLibraryCard';
 import CoachExerciseLibraryFilters from '@/screens/coach/exercise-library/CoachExerciseLibraryFilters';
 import { useExerciseLibrary } from '@/app/useExerciseLibrary';
+import { useIncrementalList } from '@/app/useIncrementalList';
 import type { Profile } from '@/domain/profile';
 import { formatEquipmentLabel, formatMuscleName } from '@/domain/exerciseDefinition';
 import type { ExerciseDefinition, ExerciseDefinitionDifficulty, ExerciseDefinitionInput, ExerciseFocus } from '@/domain/exerciseDefinition';
@@ -47,6 +49,10 @@ export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryPr
         && (equipmentFilter === 'ALL' || exercise.equipment.includes(equipmentFilter as ExerciseDefinition['equipment'][number]))
         && (difficultyFilter === 'ALL' || exercise.difficulty === difficultyFilter);
       }), [difficultyFilter, equipmentFilter, exercises, focusFilter, query]);
+
+  const pagedExercises = useIncrementalList(filteredExercises, `${source}|${query}|${focusFilter}|${equipmentFilter}|${difficultyFilter}`);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const filtersActive = query !== '' || focusFilter !== 'ALL' || equipmentFilter !== 'ALL' || difficultyFilter !== 'ALL';
 
   const runAction = async (action: () => Promise<void>, successMessage: string) => {
     setActionError(null);
@@ -156,25 +162,34 @@ export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryPr
       )}
 
       {!loading && !loadError && filteredExercises.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {filteredExercises.map((exercise) => (
-            <CoachExerciseLibraryCard
-              key={exercise.id}
-              exercise={exercise}
-              source={source}
-              loading={loading}
-              onCopy={() => void runAction(() => library.copy(exercise), 'Copia creada en Mi gimnasio.')}
-              onEdit={() => { setEditorExercise(exercise); setShowCreateModal(true); }}
-              onActiveChange={(active) => setExerciseActive(exercise, active)}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-2">
+            {pagedExercises.visible.map((exercise) => (
+              <CoachExerciseLibraryCard
+                key={exercise.id}
+                exercise={exercise}
+                source={source}
+                expanded={expandedId === exercise.id}
+                loading={loading}
+                onToggle={() => setExpandedId((current) => current === exercise.id ? null : exercise.id)}
+                onCopy={() => void runAction(() => library.copy(exercise), 'Copia creada en Mi gimnasio.')}
+                onEdit={() => { setEditorExercise(exercise); setShowCreateModal(true); }}
+                onActiveChange={(active) => setExerciseActive(exercise, active)}
+              />
+            ))}
+          </div>
+          <LoadMoreFooter
+            hasMore={pagedExercises.hasMore}
+            onLoadMore={pagedExercises.showMore}
+            summary={`Mostrando ${pagedExercises.visible.length} de ${pagedExercises.total} ejercicios${filtersActive ? ' filtrados' : ''}`}
+          />
+        </>
       )}
 
       {!loading && !loadError && filteredExercises.length === 0 && (
         <EmptyState
           icon={Dumbbell}
-          title={query || focusFilter !== 'ALL' || equipmentFilter !== 'ALL' || difficultyFilter !== 'ALL' ? 'No hay resultados' : source === 'catalog' ? 'El catálogo está vacío' : 'Aún no hay ejercicios del gimnasio'}
+          title={filtersActive ? 'No hay resultados' : source === 'catalog' ? 'El catálogo está vacío' : 'Aún no hay ejercicios del gimnasio'}
           description={source === 'gym' && !query ? 'Crea un ejercicio o copia uno del catálogo general.' : 'Prueba otros filtros o términos de búsqueda.'}
         />
       )}

@@ -3,10 +3,12 @@ import { Search, Plus, RefreshCw, Users } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
 import Header from '@/components/Header';
 import LoadingState from '@/components/LoadingState';
+import LoadMoreFooter from '@/components/LoadMoreFooter';
 import InviteMemberModal from '@/components/InviteMemberModal';
 import AppInput from '@/components/AppInput';
 import CoachMemberCard from '@/components/CoachMemberCard';
 import { useCoachMembers } from '@/app/useCoachMembers';
+import { useIncrementalList } from '@/app/useIncrementalList';
 import type { CoachMember, CoachMemberStatus } from '@/domain/coachMember';
 
 interface CoachStudentsProps {
@@ -25,6 +27,7 @@ export default function CoachStudents({ coachId, onStudentSelect }: CoachStudent
     const matchesFilter = filter === 'all' || member.status === filter;
     return matchesQuery && matchesFilter;
   });
+  const pagedMembers = useIncrementalList(filtered, `${query}|${filter}`);
 
   const filterTabs: { key: typeof filter; label: string; count: number }[] = [
     { key: 'all', label: 'Todas', count: members.length },
@@ -86,9 +89,19 @@ export default function CoachStudents({ coachId, onStudentSelect }: CoachStudent
               description="Las alumnas aparecerán aquí cuando acepten tu invitación."
             />
           )}
-        {filtered.map((member) => (
+        {pagedMembers.visible.map((member) => (
           <CoachMemberCard key={member.id} member={member} onSelect={onStudentSelect} onStatusChange={setMemberStatus} />
         ))}
+        {state.status === 'loaded' && members.length > 0 && filtered.length === 0 && (
+          <EmptyState icon={Users} title="No hay resultados" description="Prueba otro nombre o cambia el filtro." />
+        )}
+        {filtered.length > 0 && (
+          <LoadMoreFooter
+            hasMore={pagedMembers.hasMore}
+            onLoadMore={pagedMembers.showMore}
+            summary={`Mostrando ${pagedMembers.visible.length} de ${pagedMembers.total} alumnas`}
+          />
+        )}
       </div>
 
       {/* Add Student */}

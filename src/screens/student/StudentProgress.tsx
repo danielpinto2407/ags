@@ -6,6 +6,7 @@ import type { Profile } from '@/domain/profile';
 import type { Screen } from '@/types';
 import EmptyState from '@/components/EmptyState';
 import LoadingState from '@/components/LoadingState';
+import LoadMoreFooter from '@/components/LoadMoreFooter';
 
 interface StudentProgressProps {
   profile: Profile;
@@ -22,6 +23,9 @@ export default function StudentProgress({ profile, onNavigate }: StudentProgress
   const {
     state,
     reload,
+    loadMore,
+    loadingMore,
+    loadMoreError,
     commentsByExecution,
     commentDrafts,
     sendingComments,
@@ -138,6 +142,15 @@ export default function StudentProgress({ profile, onNavigate }: StudentProgress
               </article>
             </li>
           ))}
+          <li>
+            <LoadMoreFooter
+              error={loadMoreError}
+              hasMore={state.hasMore}
+              loading={loadingMore}
+              onLoadMore={() => void loadMore()}
+              summary={`Mostrando ${state.entries.length} ${state.entries.length === 1 ? 'entrenamiento' : 'entrenamientos'}${state.hasMore ? '' : ' (todos)'}`}
+            />
+          </li>
         </ol>
       )}
     </div>

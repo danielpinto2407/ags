@@ -8,6 +8,7 @@ import type {
   CoachRoutineExecutionReview,
   CoachRoutineExecutionSummary,
   CycleSlotHistory,
+  HistoryPage,
   StudentRoutineHistoryEntry,
   StudentRoutineExecutionSnapshot,
   WorkoutComment,
@@ -56,17 +57,17 @@ export const routineAssignmentRepository = {
     return workoutExecutionReadService.getCycleSlotHistory(studentId, tenantId, assignments);
   },
 
-  listRecentHistory(studentId: string, tenantId: string, limit = 30): Promise<StudentRoutineHistoryEntry[]> {
-    return workoutHistoryService.listRecentHistory(studentId, tenantId, limit);
+  listRecentHistory(studentId: string, tenantId: string, offset = 0): Promise<HistoryPage<StudentRoutineHistoryEntry>> {
+    return workoutHistoryService.listRecentHistory(studentId, tenantId, offset);
   },
 
   listCoachStudentExecutionHistory(
     studentId: string,
     tenantId: string,
     coachId: string,
-    limit = 30
-  ): Promise<CoachRoutineExecutionSummary[]> {
-    return workoutHistoryService.listCoachStudentExecutionHistory(studentId, tenantId, coachId, limit);
+    offset = 0
+  ): Promise<HistoryPage<CoachRoutineExecutionSummary>> {
+    return workoutHistoryService.listCoachStudentExecutionHistory(studentId, tenantId, coachId, offset);
   },
 
   getCoachStudentExecutionReview(

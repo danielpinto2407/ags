@@ -213,4 +213,19 @@ describe('shared UI contract', () => {
     expect(statusToggle).toContain('ConfirmModal');
     expect(confirmModal).toContain('ModalShell');
   });
+
+  it('paginates growing lists with the shared load-more pattern', () => {
+    const history = readProjectFile('src/data/workoutHistoryService.ts');
+    const screens = {
+      library: readProjectFile('src/screens/coach/CoachExerciseLibrary.tsx'),
+      students: readProjectFile('src/screens/coach/CoachStudents.tsx'),
+      studentHistory: readProjectFile('src/screens/coach/CoachStudentWorkoutHistory.tsx'),
+      progress: readProjectFile('src/screens/student/StudentProgress.tsx'),
+    };
+
+    expect(history).toContain('.range(safeOffset, safeOffset + safeLimit)');
+    expect(history).not.toContain('.limit(');
+    for (const source of Object.values(screens)) expect(source).toContain('LoadMoreFooter');
+    expect(readProjectFile('src/screens/coach/exercise-library/CoachExerciseLibraryCard.tsx')).toContain('aria-expanded={expanded}');
+  });
 });

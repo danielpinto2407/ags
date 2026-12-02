@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react';
 import { routineAssignmentRepository } from '@/data/routineAssignmentRepository';
-import type {
-  CoachRoutineExecutionReview,
-  CoachRoutineExecutionSummary,
-} from '@/domain/workoutExecution';
-
-export type CoachHistoryState =
-  | { status: 'loading'; entries: CoachRoutineExecutionSummary[] }
-  | { status: 'error'; entries: CoachRoutineExecutionSummary[]; message: string }
-  | { status: 'loaded'; entries: CoachRoutineExecutionSummary[] };
+import { usePagedHistory } from '@/app/usePagedHistory';
+import type { CoachRoutineExecutionReview } from '@/domain/workoutExecution';
 
 export type CoachReviewState =
   | { status: 'idle' }
@@ -24,42 +17,19 @@ interface WorkoutHistoryTarget {
 }
 
 export function useCoachStudentWorkoutHistory({ coachId, tenantId, memberId, memberActive }: WorkoutHistoryTarget) {
-  const [historyState, setHistoryState] = useState<CoachHistoryState>({ status: 'loading', entries: [] });
-  const [reloadKey, setReloadKey] = useState(0);
+  const history = usePagedHistory(
+    tenantId && memberActive
+      ? (offset) => routineAssignmentRepository.listCoachStudentExecutionHistory(memberId, tenantId, coachId, offset)
+      : null,
+    `${coachId}:${memberId}:${tenantId ?? ''}:${memberActive}`,
+    'No se pudo cargar el historial de entrenamientos.'
+  );
   const [selectedExecutionId, setSelectedExecutionId] = useState<string | null>(null);
   const [reviewState, setReviewState] = useState<CoachReviewState>({ status: 'idle' });
   const [reviewReloadKey, setReviewReloadKey] = useState(0);
   const [commentDraft, setCommentDraft] = useState('');
   const [commentSending, setCommentSending] = useState(false);
   const [commentError, setCommentError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setHistoryState((current) => ({ status: 'loading', entries: current.entries }));
-
-    if (!tenantId || !memberActive) {
-      setHistoryState({ status: 'loaded', entries: [] });
-      setSelectedExecutionId(null);
-      setReviewState({ status: 'idle' });
-      return () => { cancelled = true; };
-    }
-
-    routineAssignmentRepository.listCoachStudentExecutionHistory(memberId, tenantId, coachId)
-      .then((entries) => {
-        if (!cancelled) setHistoryState({ status: 'loaded', entries });
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setHistoryState({
-            status: 'error',
-            entries: [],
-            message: error instanceof Error ? error.message : 'No se pudo cargar el historial de entrenamientos.',
-          });
-        }
-      });
-
-    return () => { cancelled = true; };
-  }, [coachId, memberId, memberActive, reloadKey, tenantId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -114,8 +84,11 @@ export function useCoachStudentWorkoutHistory({ coachId, tenantId, memberId, mem
   };
 
   return {
-    historyState,
-    reloadHistory: () => setReloadKey((key) => key + 1),
+    historyState: history.state,
+    reloadHistory: history.reload,
+    loadMoreHistory: history.loadMore,
+    loadingMoreHistory: history.loadingMore,
+    loadMoreHistoryError: history.loadMoreError,
     selectedExecutionId,
     toggleExecution,
     reviewState,

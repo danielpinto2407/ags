@@ -1,30 +1,39 @@
 import type {
   CoachRoutineExecutionSummary,
+  HistoryPage,
   StudentRoutineHistoryEntry,
 } from '@/domain/workoutExecution';
 import { resolveExecutionProgress } from '@/domain/workoutExecution';
 import { requireRoutineClient } from '@/data/routineAssignmentData';
 
+const HISTORY_PAGE_SIZE = 20;
+
 async function listExecutionHistory(
   studentId: string,
   tenantId: string,
+  offset: number,
   limit: number,
   errorMessage: string,
   coachId?: string
-): Promise<StudentRoutineHistoryEntry[]> {
+): Promise<HistoryPage<StudentRoutineHistoryEntry>> {
   const client = requireRoutineClient();
   const safeLimit = Math.max(1, Math.min(50, Math.trunc(limit)));
-  const { data: executionRows, error: executionError } = await client
+  const safeOffset = Math.max(0, Math.trunc(offset));
+  // One extra row tells whether another page exists without a separate count query.
+  const { data: fetchedRows, error: executionError } = await client
     .from('routine_executions')
     .select('id, assignment_id, cycle_day_id, execution_date, slot_attempt, status, started_at')
     .eq('tenant_id', tenantId)
     .eq('student_id', studentId)
     .order('execution_date', { ascending: false })
     .order('started_at', { ascending: false })
-    .limit(safeLimit);
+    .order('id', { ascending: false })
+    .range(safeOffset, safeOffset + safeLimit);
 
   if (executionError) throw new Error(errorMessage);
-  if (!executionRows?.length) return [];
+  if (!fetchedRows?.length) return { entries: [], hasMore: false };
+  const hasMore = fetchedRows.length > safeLimit;
+  const executionRows = fetchedRows.slice(0, safeLimit);
 
   const assignmentIds = [...new Set(executionRows.map(({ assignment_id }) => assignment_id))];
   const cycleDayIds = [...new Set(executionRows.map(({ cycle_day_id }) => cycle_day_id))];
@@ -100,7 +109,7 @@ async function listExecutionHistory(
     }
   }
 
-  return executionRows.map((execution) => {
+  const entries = executionRows.map((execution) => {
     const assignment = assignmentsById.get(execution.assignment_id);
     const cycleDay = daysById.get(execution.cycle_day_id);
     if (!assignment || !cycleDay) throw new Error('Una sesión del historial ya no está disponible.');
@@ -135,13 +144,15 @@ async function listExecutionHistory(
       ...progress,
     };
   });
+  return { entries, hasMore };
 }
 
 export const workoutHistoryService = {
-  listRecentHistory(studentId: string, tenantId: string, limit = 30): Promise<StudentRoutineHistoryEntry[]> {
+  listRecentHistory(studentId: string, tenantId: string, offset = 0, limit = HISTORY_PAGE_SIZE): Promise<HistoryPage<StudentRoutineHistoryEntry>> {
     return listExecutionHistory(
       studentId,
       tenantId,
+      offset,
       limit,
       'No se pudo cargar tu historial de entrenamientos.'
     );
@@ -151,11 +162,13 @@ export const workoutHistoryService = {
     studentId: string,
     tenantId: string,
     coachId: string,
-    limit = 30
-  ): Promise<CoachRoutineExecutionSummary[]> {
+    offset = 0,
+    limit = HISTORY_PAGE_SIZE
+  ): Promise<HistoryPage<CoachRoutineExecutionSummary>> {
     return listExecutionHistory(
       studentId,
       tenantId,
+      offset,
       limit,
       'No se pudo cargar el historial de entrenamientos de esta alumna.',
       coachId

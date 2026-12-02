@@ -76,6 +76,11 @@ export interface StudentRoutineHistoryEntry {
 
 export type CoachRoutineExecutionSummary = StudentRoutineHistoryEntry;
 
+export interface HistoryPage<T> {
+  entries: T[];
+  hasMore: boolean;
+}
+
 export interface CoachRoutineExerciseReview {
   id: string;
   position: number;

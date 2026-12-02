@@ -1,5 +1,6 @@
 import { RefreshCw } from 'lucide-react';
 import LoadingState from '@/components/LoadingState';
+import LoadMoreFooter from '@/components/LoadMoreFooter';
 import { useCoachStudentWorkoutHistory } from '@/app/useCoachStudentWorkoutHistory';
 import type { CoachMember } from '@/domain/coachMember';
 import CoachWorkoutHistoryEntrySummary from '@/screens/coach/workout-history/CoachWorkoutHistoryEntrySummary';
@@ -15,6 +16,9 @@ export default function CoachStudentWorkoutHistory({ coachId, tenantId, member }
   const {
     historyState,
     reloadHistory,
+    loadMoreHistory,
+    loadingMoreHistory,
+    loadMoreHistoryError,
     selectedExecutionId,
     toggleExecution,
     reviewState,
@@ -88,6 +92,15 @@ export default function CoachStudentWorkoutHistory({ coachId, tenantId, member }
               </li>
             );
           })}
+          <li>
+            <LoadMoreFooter
+              error={loadMoreHistoryError}
+              hasMore={historyState.hasMore}
+              loading={loadingMoreHistory}
+              onLoadMore={() => void loadMoreHistory()}
+              summary={`Mostrando ${historyState.entries.length} ${historyState.entries.length === 1 ? 'entrenamiento' : 'entrenamientos'}${historyState.hasMore ? '' : ' (todos)'}`}
+            />
+          </li>
         </ol>
       )}
     </section>
