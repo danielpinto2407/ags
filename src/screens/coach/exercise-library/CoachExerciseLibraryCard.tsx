@@ -51,10 +51,10 @@ export default function CoachExerciseLibraryCard({ exercise, equipmentLabels, so
           </span>
           <span className="min-w-0 flex-1">
             <span className="block break-words font-display text-sm font-bold leading-snug text-white">{exercise.name}</span>
-            <span className="mt-0.5 block truncate text-xs text-zinc-400">
-              {exercise.primaryMuscles.map(formatMuscleName).join(', ')}
-              {' · '}
-              <span className={difficultyColors[exercise.difficulty]}>{exerciseDifficultyLabels[exercise.difficulty]}</span>
+            <span className="mt-0.5 flex items-baseline gap-1 text-xs text-zinc-400">
+              <span className="min-w-0 truncate">{exercise.primaryMuscles.map(formatMuscleName).join(', ')}</span>
+              <span aria-hidden="true" className="shrink-0">·</span>
+              <span className={`shrink-0 ${difficultyColors[exercise.difficulty]}`}>{exerciseDifficultyLabels[exercise.difficulty]}</span>
             </span>
           </span>
           <ChevronDown aria-hidden="true" className={`shrink-0 text-zinc-500 transition-transform ${expanded ? 'rotate-180' : ''}`} size={16} />
