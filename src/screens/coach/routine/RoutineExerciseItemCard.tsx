@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
+import { formatMuscleName } from '@/domain/exerciseDefinition';
 import type { RoutineExerciseSnapshot } from '@/domain/routineAssignment';
 
 interface RoutineExerciseItem {
@@ -55,7 +56,7 @@ export default function RoutineExerciseItemCard({
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-semibold text-zinc-100">{index + 1}. {item.exercise.name}</h3>
-          <p className="mt-0.5 text-[10px] text-zinc-500">{item.exercise.primaryMuscles.join(', ')}</p>
+          <p className="mt-0.5 text-[10px] text-zinc-500">{item.exercise.primaryMuscles.map(formatMuscleName).join(', ')}</p>
           <p className="mt-1 text-[11px] text-zinc-400">
             {programMode === 'CYCLE'
               ? `${item.prescribedSets} × ${item.baseRepetitions ?? 'Reps base pendiente'} · ${item.baseLoad === null ? 'Peso corporal' : `${item.baseLoad} ${item.loadUnit ?? 'kg'}`} · +${item.repetitionsIncrement ?? 0} reps / +${item.loadIncrement ?? 0} ${item.loadUnit ?? 'kg'}`

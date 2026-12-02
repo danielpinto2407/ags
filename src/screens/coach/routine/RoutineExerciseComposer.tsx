@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import SelectModalField from '@/components/SelectModalField';
+import { formatMuscleName } from '@/domain/exerciseDefinition';
 import type { RoutineProgramMode } from '@/domain/routineAssignment';
 import type { ExerciseDraftFields, SelectedExercise } from '@/domain/routineProgramDraft';
 
@@ -41,7 +42,7 @@ export default function RoutineExerciseComposer({
           options={availableExercises.map(({ source, exercise }) => ({
             value: `${source}:${exercise.id}`,
             label: exercise.name,
-            description: `${source === 'catalog' ? 'Catálogo general' : 'Mi gimnasio'} · ${exercise.primaryMuscles.join(', ')}`,
+            description: `${source === 'catalog' ? 'Catálogo general' : 'Mi gimnasio'} · ${exercise.primaryMuscles.map(formatMuscleName).join(', ')}`,
           }))}
           placeholder={libraryStatus === 'loading' ? 'Cargando biblioteca…' : 'Selecciona del catálogo o del gimnasio'}
           value={selectedExerciseKey}
