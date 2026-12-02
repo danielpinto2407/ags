@@ -44,7 +44,7 @@ Reglas RLS esperadas: <quién lee/escribe qué, aislamiento entre tenants>
 - Producción: <sin escrituras | requiere mi aprobación explícita>
 
 ## 7. Validación y cierre
-Pruebas esperadas: <Vitest/pgTAP/navegador local con usuarios temporales>
+Pruebas esperadas: <Vitest/pgTAP/navegador local con las cuentas fixture de local-test-accounts.md>
 Cierre: lint + typecheck + build + tests; actualizar project-status.md si el cambio es material;
 reportar archivos cambiados, evidencia, riesgo residual y siguiente paso. No hacer commit/push/deploy sin que lo pida.
 ```
