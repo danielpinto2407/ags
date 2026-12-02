@@ -101,6 +101,19 @@ describe('shared UI contract', () => {
     const repository = readProjectFile('src/data/routineAssignmentRepository.ts');
     expect(repository).toContain('routineAssignmentWriteService');
     expect(repository).toContain('workoutCommentService');
+    for (const service of ['routineAssignmentReadService', 'workoutExecutionReadService', 'workoutHistoryService', 'workoutExecutionReviewService', 'workoutPerformanceWriteService']) {
+      expect(existsSync(resolve(process.cwd(), `src/data/${service}.ts`))).toBe(true);
+      expect(repository).toContain(service);
+    }
+    expect(repository).not.toContain('supabaseClient');
+  });
+
+  it('keeps every source file at or below 300 lines', () => {
+    const oversized = sourceFiles(resolve(process.cwd(), 'src'))
+      .filter((path) => !/\.test\.tsx?$/.test(path))
+      .filter((path) => readFileSync(path, 'utf8').split(/\r?\n/).length > 300)
+      .map((path) => path.replace(process.cwd(), ''));
+    expect(oversized).toEqual([]);
   });
 
   it('keeps coach profile settings split by responsibility', () => {

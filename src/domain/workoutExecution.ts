@@ -181,6 +181,31 @@ export function calculateSetProgress(completedSets: number, prescribedSets: numb
   return (completedSets / prescribedSets) * 100;
 }
 
+export interface ExecutionProgress {
+  progressUnit: 'sets' | 'exercises';
+  completedUnits: number;
+  prescribedUnits: number;
+  progressPercent: number;
+}
+
+export function resolveExecutionProgress(counts: {
+  hasSeriesRecords: boolean;
+  completedExercises: number;
+  prescribedExercises: number;
+  completedSets: number;
+  prescribedSets: number;
+}): ExecutionProgress {
+  const progressUnit = counts.hasSeriesRecords ? 'sets' as const : 'exercises' as const;
+  const completedUnits = counts.hasSeriesRecords ? counts.completedSets : counts.completedExercises;
+  const prescribedUnits = counts.hasSeriesRecords ? counts.prescribedSets : counts.prescribedExercises;
+  const progressPercent = prescribedUnits > 0
+    ? progressUnit === 'sets'
+      ? calculateSetProgress(completedUnits, prescribedUnits)
+      : calculateRoutineProgress(completedUnits, prescribedUnits)
+    : 0;
+  return { progressUnit, completedUnits, prescribedUnits, progressPercent };
+}
+
 export function calculateRoutineProgress(completedExercises: number, prescribedExercises: number): number {
   if (!Number.isSafeInteger(prescribedExercises) || prescribedExercises < 1) {
     throw new Error('Los ejercicios prescritos deben ser un entero positivo.');

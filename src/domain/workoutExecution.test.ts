@@ -5,6 +5,7 @@ import {
   createEmptyExercisePerformance,
   getCompletedExerciseCount,
   getCompletedSetCount,
+  resolveExecutionProgress,
   validateActualExercisePerformance,
   type ActualExercisePerformance,
 } from '@/domain/workoutExecution';
@@ -79,5 +80,16 @@ describe('actual workout performance', () => {
   it('rejects duplicate or invalid series numbers', () => {
     expect(() => validateActualExercisePerformance({ ...performance, sets: [{ ...performance.sets[0], setNumber: 1 }, { ...performance.sets[1], setNumber: 1 }] }, true)).toThrow('número de serie');
     expect(() => createEmptyExercisePerformance('item-1', 0)).toThrow('entero positivo');
+  });
+
+  it('resolves progress by sets when series records exist and by exercises otherwise', () => {
+    const counts = { completedExercises: 1, prescribedExercises: 4, completedSets: 3, prescribedSets: 6 };
+    expect(resolveExecutionProgress({ ...counts, hasSeriesRecords: true })).toEqual({
+      progressUnit: 'sets', completedUnits: 3, prescribedUnits: 6, progressPercent: 50,
+    });
+    expect(resolveExecutionProgress({ ...counts, hasSeriesRecords: false })).toEqual({
+      progressUnit: 'exercises', completedUnits: 1, prescribedUnits: 4, progressPercent: 25,
+    });
+    expect(resolveExecutionProgress({ hasSeriesRecords: true, completedExercises: 0, prescribedExercises: 0, completedSets: 0, prescribedSets: 0 }).progressPercent).toBe(0);
   });
 });
