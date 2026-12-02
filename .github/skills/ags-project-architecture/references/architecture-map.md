@@ -35,6 +35,7 @@ screens/ + components/  ->  app/ (hooks, shell, session, tenant)  ->  data/ (rep
 
 - Supabase access: use `requireSupabaseClient()` from `src/data/supabase/client.ts` (optional custom message); never re-implement the "not configured" guard (enforced by `sharedUiContract.test.ts`). `routineAssignmentData.ts` re-exports it as `requireRoutineClient` for the routine services.
 - Repository facades keep a stable public API; implementation lives in services named by responsibility (`*ReadService`, `*WriteService`, `*HistoryService`, `*ReviewService`). Shared client access in the routine services goes through `routineAssignmentData.ts`.
+- Role screens load lazily: `ScreenRenderer` and `App` use `React.lazy` inside `src/components/ScreenBoundary.tsx` (shared "Cargando…" state plus a retry path if a chunk fails to download; enforced by `sharedUiContract.test.ts`). Do not import role screens statically there; the initial bundle dropped from ~531 kB to ~320 kB. A failed chunk stays failed until a reload, which is what the retry button does.
 - Mutations and loading/error state live in hooks or repositories, never in presentational components.
 - Pure rules that a screen needs (validation, payload building, derived progress) go to `domain/` with a unit test, as in `routineProgramDraft.ts` and `resolveExecutionProgress`.
 - Server errors are mapped to Spanish user messages inside the owning service (`assignmentError`, `executionError`); screens show `error.message` through `FeedbackMessage`.
@@ -70,5 +71,4 @@ Keep this list short; remove items when fixed.
 - `src/components/ExerciseDetailModal.tsx` has no importer (CU-05 candidate): wire it up or delete it.
 - `utcDateInputValue` (`localDate.ts`) and `validateCycleProgram` (`trainingCycle.ts`) are exercised only by tests; adopt them in the app (the draft validation duplicates part of `validateCycleProgram`) or remove them.
 - `platformEquipmentRepository.ts` (255 lines) mixes tenants, equipment, coaches and audit; split it before adding platform features. `PlatformEquipmentAdmin` now hosts all platform sections; consider renaming it to `PlatformAdmin`.
-- The production bundle is a single chunk of ~530 kB; lazy-load role screens in `ScreenRenderer`.
 - Several domain exports are public only for tests or internal use; narrow them when touching those files.

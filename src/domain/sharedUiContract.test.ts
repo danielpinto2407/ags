@@ -115,6 +115,19 @@ describe('shared UI contract', () => {
     expect(violations).toEqual([]);
   });
 
+  it('loads role screens lazily behind the shared screen boundary', () => {
+    const roleScreenImport = /^import\s+\w+\s+from\s+'@\/screens\/(student|coach|platform)\//m;
+    const renderer = readProjectFile('src/app/ScreenRenderer.tsx');
+    const app = readProjectFile('src/App.tsx');
+
+    expect(renderer).not.toMatch(roleScreenImport);
+    expect(app).not.toMatch(roleScreenImport);
+    expect(renderer).toContain("lazy(() => import('@/screens/coach/CoachProgramRoutine'))");
+    expect(app).toContain("lazy(() => import('@/screens/platform/PlatformEquipmentAdmin'))");
+    expect(renderer).toContain('<ScreenBoundary');
+    expect(app).toContain('<ScreenBoundary');
+  });
+
   it('keeps every source file at or below 300 lines', () => {
     const oversized = sourceFiles(resolve(process.cwd(), 'src'))
       .filter((path) => !/\.test\.tsx?$/.test(path))

@@ -1,10 +1,10 @@
-import { useEffect, type CSSProperties, type ReactNode } from 'react';
+import { lazy, useEffect, type CSSProperties, type ReactNode } from 'react';
 import LoginScreen from '@/screens/LoginScreen';
 import AppShell from '@/app/AppShell';
 import ScreenRenderer from '@/app/ScreenRenderer';
 import InvitationAcceptanceScreen from '@/screens/InvitationAcceptanceScreen';
 import PasswordRecoveryScreen from '@/screens/PasswordRecoveryScreen';
-import PlatformEquipmentAdmin from '@/screens/platform/PlatformEquipmentAdmin';
+import ScreenBoundary from '@/components/ScreenBoundary';
 import TenantLoadingIndicator from '@/components/TenantLoadingIndicator';
 import { useTenantContext } from '@/app/tenant/tenantContext';
 import { useAppNavigation } from '@/app/useAppNavigation';
@@ -12,6 +12,7 @@ import { useAuth } from '@/app/session/authContext';
 import { DEFAULT_TENANT_THEME, PLATFORM_TENANT_THEME, getTenantThemeCssVariables } from '@/domain/tenant';
 
 const PLATFORM_THEME = PLATFORM_TENANT_THEME;
+const PlatformEquipmentAdmin = lazy(() => import('@/screens/platform/PlatformEquipmentAdmin'));
 
 const tenantThemeStyle = (theme: typeof DEFAULT_TENANT_THEME): CSSProperties => (
   getTenantThemeCssVariables(theme) as CSSProperties
@@ -185,7 +186,11 @@ export default function App() {
   }
 
   if (authState.status === 'authenticated' && authState.profile.role === 'super_admin') {
-    return <PlatformEquipmentAdmin profile={authState.profile} onLogout={signOut} />;
+    return (
+      <ScreenBoundary loadingMessage="Cargando panel de plataforma…">
+        <PlatformEquipmentAdmin profile={authState.profile} onLogout={signOut} />
+      </ScreenBoundary>
+    );
   }
 
   if (isPlatform && authState.status === 'authenticated') {

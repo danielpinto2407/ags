@@ -11,6 +11,7 @@ Complete and validate the personalized-training path: coach invitation -> member
 ## Current Focus
 
 - **Current work:** points 1–3 are closed and deployed. Point 4A (coach invitation lifecycle) and the Bogotá execution-day fix are published and active in Production.
+- **Local, not pushed (2026-12-01):** commits after `d63e710` centralize the Supabase configuration guard (`requireSupabaseClient`) and load role screens lazily (`ScreenBoundary`, initial bundle ~531 kB → ~320 kB, gzip 146.7 → 96.0 kB). Evidence: lint, typecheck, build and Vitest 125/125; local browser check of coach, student and super_admin navigation, the loading state with a delayed chunk, and the retry/error state with an aborted chunk. Not exercised: Production.
 - **Pushed and deployed (2026-12-01):** `origin/main` is at `d63e710`; GitHub reports Vercel status `success` ("Deployment has completed") and `https://ags-roan-iota.vercel.app/` and `/platform` return HTTP 200. The commits contain the modularity refactor, documentation cleanup and two fixes: comment dates use the Bogotá calendar day (`formatTimestampDate`) and the platform audit list ignores stale responses. Evidence before push: lint, typecheck, build and Vitest 123/123; local browser smoke for the coach routine editor (single day and cycle), student per-series logging, coach review/comments and every platform section; the audit race was reproduced with the old hook and gone with the fix. Production browser behavior of this release was not exercised. No DB changes. A local-only "Smoke Tmp Gym" tenant and an inactive temporary super_admin remain because audit events are append-only.
 - **Next step:** in Production (authenticated session), smoke-test this release: coach routine editor, student logging, coach review/comments and the platform sections. Then verify resend/expiry/replay and one real Gmail acceptance, confirm audit events and filters with an authorized super-admin, and validate cross-role denial. Add automatic 365-day audit-event cleanup; keep DNS and tenant capability administration deferred. Continue the technical backlog in `architecture-map.md` ("Known debt").
 - **Guardrail:** do not create, publish or complete Production training data for testing without explicit confirmation.
@@ -35,7 +36,7 @@ Complete and validate the personalized-training path: coach invitation -> member
 - **Tenant capability administration (CU-07/CU-08):** deferred until core stabilization and basic audit are complete; keep fixed base roles, validated per-tenant capabilities, effective-permission RPC/RLS checks, capability audit records and pgTAP/browser cross-tenant tests (UI gating alone is insufficient).
 - **Post-publication editing (CU-03):** planned, not implemented (see `data-contracts.md`).
 - **CU-04B biometrics:** pending client definition.
-- **Technical backlog:** dead code, repeated guards, direct repository calls from screens and bundle size are tracked under "Known debt" in `architecture-map.md`.
+- **Technical backlog:** dead code, direct repository calls from screens and the platform repository split are tracked under "Known debt" in `architecture-map.md`.
 
 ## Preservation And Safety
 

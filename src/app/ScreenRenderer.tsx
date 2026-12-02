@@ -1,17 +1,20 @@
+import { lazy, type ReactElement } from 'react';
 import type { AppNavigation } from './useAppNavigation';
 import type { Profile } from '@/domain/profile';
-import StudentHome from '@/screens/student/StudentHome';
-import StudentRoutines from '@/screens/student/StudentRoutines';
-import StudentProgress from '@/screens/student/StudentProgress';
-import StudentProfile from '@/screens/student/StudentProfile';
-import StudentTrainingScreen from '@/screens/student/StudentTrainingScreen';
-import CoachDashboard from '@/screens/coach/CoachDashboard';
-import CoachStudents from '@/screens/coach/CoachStudents';
-import StudentDetail from '@/screens/coach/StudentDetail';
-import CoachProgramRoutine from '@/screens/coach/CoachProgramRoutine';
-import CoachExerciseLibrary from '@/screens/coach/CoachExerciseLibrary';
-import CoachProfile from '@/screens/coach/CoachProfile';
+import ScreenBoundary from '@/components/ScreenBoundary';
 import { hasRoleCapability } from '@/domain/authorization';
+
+const StudentHome = lazy(() => import('@/screens/student/StudentHome'));
+const StudentRoutines = lazy(() => import('@/screens/student/StudentRoutines'));
+const StudentProgress = lazy(() => import('@/screens/student/StudentProgress'));
+const StudentProfile = lazy(() => import('@/screens/student/StudentProfile'));
+const StudentTrainingScreen = lazy(() => import('@/screens/student/StudentTrainingScreen'));
+const CoachDashboard = lazy(() => import('@/screens/coach/CoachDashboard'));
+const CoachStudents = lazy(() => import('@/screens/coach/CoachStudents'));
+const StudentDetail = lazy(() => import('@/screens/coach/StudentDetail'));
+const CoachProgramRoutine = lazy(() => import('@/screens/coach/CoachProgramRoutine'));
+const CoachExerciseLibrary = lazy(() => import('@/screens/coach/CoachExerciseLibrary'));
+const CoachProfile = lazy(() => import('@/screens/coach/CoachProfile'));
 
 interface ScreenRendererProps {
   navigation: AppNavigation;
@@ -19,7 +22,7 @@ interface ScreenRendererProps {
   onLogout: () => void;
 }
 
-export default function ScreenRenderer({ navigation, profile, onLogout }: ScreenRendererProps) {
+function renderScreen({ navigation, profile, onLogout }: ScreenRendererProps): ReactElement | null {
   const { role, screen, selectedMember, selectedRoutine, handleNavigate, handleOpenTraining, handleTrainingBack, handleStudentSelect, handleStudentBack } = navigation;
 
   if (!role) return null;
@@ -65,3 +68,8 @@ export default function ScreenRenderer({ navigation, profile, onLogout }: Screen
   }
 }
 
+export default function ScreenRenderer(props: ScreenRendererProps) {
+  const { role, screen } = props.navigation;
+  // The key resets the error boundary when the user navigates away from a screen that failed to load.
+  return <ScreenBoundary key={`${role}:${screen}`}>{renderScreen(props)}</ScreenBoundary>;
+}
