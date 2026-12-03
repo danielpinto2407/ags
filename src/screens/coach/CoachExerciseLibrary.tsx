@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Dumbbell, Plus, RefreshCw } from 'lucide-react';
+import { Dumbbell, Plus } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import Header from '@/components/Header';
@@ -90,9 +90,7 @@ export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryPr
     return (
       <div className="space-y-4">
         <Header title="Biblioteca" subtitle="No pudimos abrir la biblioteca de tu gimnasio" />
-        <p className="rounded-xl border border-rose-900/60 bg-rose-950/20 p-4 text-sm text-rose-300" role="alert">
-          Vuelve a iniciar sesión para consultar los ejercicios de tu gimnasio.
-        </p>
+        <FeedbackMessage kind="error" message="Vuelve a iniciar sesión para consultar los ejercicios de tu gimnasio." />
       </div>
     );
   }
@@ -152,14 +150,7 @@ export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryPr
         onDifficultyFilterChange={setDifficultyFilter}
       />
 
-      {loadError && (
-        <div className="flex items-center justify-between gap-3">
-          <FeedbackMessage kind="error" message={loadError} />
-          <button aria-label="Reintentar carga" className="rounded-lg p-2 text-rose-300 hover:bg-rose-950/50" onClick={library.reload} type="button">
-            <RefreshCw size={15} />
-          </button>
-        </div>
-      )}
+      {loadError && <FeedbackMessage kind="error" message={loadError} onRetry={library.reload} />}
       {actionError && <FeedbackMessage kind="error" message={actionError} />}
       {notice && <FeedbackMessage kind="success" message={notice} />}
 

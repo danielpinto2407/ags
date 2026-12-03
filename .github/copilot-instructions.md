@@ -48,7 +48,7 @@ Una tarea que mezcla niveles (por ejemplo un feature con migración RLS) se reco
 ## Reuse and UI
 
 - Search existing components, hooks, domain functions, repository methods and types before creating any. Never create a second implementation of an existing primitive.
-- Mandatory primitives: `ModalShell` (all dialogs), `ConfirmModal` (destructive), `StatusToggle` (reversible active/archived/suspended), `FeedbackMessage`, `AppButton`, `EmptyState` (Lucide icon + title), `LoadingState` (`TenantLoadingIndicator` is only the spinner), `AppInput`, `AppTextarea`, `AppSelect` (compact native sets), `SelectModalField` (listable sets), `PasswordField`.
+- Mandatory primitives: `ModalShell` (all dialogs), `ConfirmModal` (destructive), `StatusToggle` (reversible active/archived/suspended), `FeedbackMessage` (every error/notice; pass `onRetry` for reloadable errors instead of a custom "Reintentar"), `AppButton`, `EmptyState` (Lucide icon + title; never a bare dashed `<p>`), `LoadingState` (`TenantLoadingIndicator` is only the spinner), `AppInput`, `AppTextarea`, `AppSelect` (compact native sets), `SelectModalField` (listable sets), `PasswordField`.
 - No `window.confirm`/`alert` or custom overlay markup. Modals close via X/backdrop/Escape and inherit tenant/platform theme variables.
 - Every async UI has loading, loaded/empty, success and error states.
 - Lists that can grow: compact rows with in-place expandable detail, plus "Cargar más" with a "Mostrando X de Y" counter via `useIncrementalList` (client lists), `usePagedHistory` (server pages) and `LoadMoreFooter`. Never truncate a list with a silent `.limit()`; details in `ux-ui-practice.md`.

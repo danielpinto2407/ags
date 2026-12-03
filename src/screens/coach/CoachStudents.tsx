@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Search, Plus, RefreshCw, Users } from 'lucide-react';
+import { Search, Plus, Users } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
+import FeedbackMessage from '@/components/FeedbackMessage';
 import Header from '@/components/Header';
 import LoadingState from '@/components/LoadingState';
 import LoadMoreFooter from '@/components/LoadMoreFooter';
@@ -39,14 +40,7 @@ export default function CoachStudents({ coachId, onStudentSelect }: CoachStudent
     <div className="space-y-4">
       <Header title="Mis Alumnas" subtitle={state.status === 'loading' ? 'Cargando alumnas' : `${members.length} alumnas`} />
 
-      {state.status === 'error' && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-900/60 bg-rose-950/20 p-3" role="alert">
-          <p className="text-sm text-rose-300">{state.message}</p>
-          <button aria-label="Reintentar carga" className="rounded-lg p-2 text-rose-300 hover:bg-rose-950/50" onClick={reload} type="button">
-            <RefreshCw size={16} />
-          </button>
-        </div>
-      )}
+      {state.status === 'error' && <FeedbackMessage kind="error" message={state.message} onRetry={reload} />}
 
       {/* Search */}
       <div className="relative">

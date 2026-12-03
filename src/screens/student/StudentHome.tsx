@@ -27,12 +27,7 @@ export default function StudentHome({ onNavigate, profile }: StudentHomeProps) {
         <LoadingState compact message="Cargando programación de hoy…" />
       )}
 
-      {state.status === 'error' && (
-        <div>
-          <FeedbackMessage kind="error" message={state.message} />
-          <button className="mt-2 text-xs font-semibold text-rose-200 underline underline-offset-2" onClick={reload} type="button">Reintentar</button>
-        </div>
-      )}
+      {state.status === 'error' && <FeedbackMessage kind="error" message={state.message} onRetry={reload} />}
 
       {state.status === 'loaded' && (
         <section className="workout-card overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">

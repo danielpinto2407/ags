@@ -1,5 +1,6 @@
 import { ArrowRight, UserRound } from 'lucide-react';
 import PasswordField from '@/components/PasswordField';
+import FeedbackMessage from '@/components/FeedbackMessage';
 import { useInvitationAcceptance } from '@/app/useInvitationAcceptance';
 import AppInput from '@/components/AppInput';
 import ColombianPhoneField from '@/components/ColombianPhoneField';
@@ -92,7 +93,7 @@ export default function InvitationAcceptanceScreen({
             )}
           </div>
 
-          {error && <p className="text-sm text-rose-400" role="alert">{error}</p>}
+          {error && <FeedbackMessage kind="error" message={error} />}
 
           <button
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-3 text-sm font-bold text-white hover:bg-brand-action-hover disabled:cursor-wait disabled:opacity-60"

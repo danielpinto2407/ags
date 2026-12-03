@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Header from '@/components/Header';
 import EmptyState from '@/components/EmptyState';
 import LoadingState from '@/components/LoadingState';
+import FeedbackMessage from '@/components/FeedbackMessage';
 import { useStudentRoutineAssignment } from '@/app/useStudentRoutineAssignment';
 import { formatLocalDate, shiftUtcDate, studentExecutionDateInputValue, utcWeekInputValues } from '@/domain/localDate';
 import { getCurrentCycleIteration, getCycleIterationCount, isCycleSlotAvailable } from '@/domain/trainingCycle';
@@ -134,12 +135,7 @@ export default function StudentRoutines({ profile, initialDate, onStartTraining 
         <LoadingState message="Cargando entrenamientos…" />
       )}
 
-      {state.status === 'error' && (
-        <div className="rounded-2xl border border-rose-900/60 bg-rose-950/20 p-4" role="alert">
-          <p className="text-sm text-rose-200">{state.message}</p>
-          <button className="mt-2 text-xs font-semibold text-rose-100 underline underline-offset-2" onClick={reload} type="button">Intentar de nuevo</button>
-        </div>
-      )}
+      {state.status === 'error' && <FeedbackMessage kind="error" message={state.message} onRetry={reload} />}
 
       {state.status === 'loaded' && assignments.length === 0 && (
         <EmptyState
@@ -191,9 +187,7 @@ export default function StudentRoutines({ profile, initialDate, onStartTraining 
                 </button>
               </article>
             ) : (
-              <p className="rounded-xl border border-dashed border-zinc-800 px-4 py-3 text-xs text-zinc-400">
-                Aún no has empezado un entrenamiento en esta fecha.
-              </p>
+              <EmptyState compact icon={Dumbbell} title="Aún no has empezado un entrenamiento en esta fecha." />
             )}
           </section>
 
@@ -247,8 +241,10 @@ export default function StudentRoutines({ profile, initialDate, onStartTraining 
             })}
 
             {pendingChoices.length === 0 && (
-              <p className="rounded-xl border border-dashed border-zinc-800 px-4 py-3 text-xs text-zinc-400">
-                {!isSelectedDateToday
+              <EmptyState
+                compact
+                icon={CircleCheck}
+                title={!isSelectedDateToday
                   ? 'No hay otros entrenamientos disponibles para esta fecha.'
                   : state.execution
                     ? hasAnyCycle
@@ -257,7 +253,7 @@ export default function StudentRoutines({ profile, initialDate, onStartTraining 
                     : hasAnyCycle
                       ? 'Ya completaste todos los entrenamientos disponibles.'
                       : 'No hay otro entrenamiento disponible para hoy.'}
-              </p>
+              />
             )}
           </section>
         </>

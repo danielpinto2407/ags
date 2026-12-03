@@ -137,6 +137,19 @@ describe('shared UI contract', () => {
     expect(violations).toEqual([]);
   });
 
+  it('renders error boxes and standalone empty text only through the shared primitives', () => {
+    const handWrittenError = /border-rose-900\/60 bg-rose-950\/20/;
+    const handWrittenEmpty = /<p className="[^"]*border-dashed[^"]*"/;
+    const violations = sourceFiles(resolve(process.cwd(), 'src'))
+      .filter((path) => !/\.test\.tsx?$/.test(path) && !/components[\\/]FeedbackMessage\.tsx$/.test(path))
+      .filter((path) => {
+        const source = readFileSync(path, 'utf8');
+        return handWrittenError.test(source) || handWrittenEmpty.test(source);
+      })
+      .map((path) => path.replace(/\\/g, '/').replace(/^.*\/src\//, 'src/'));
+    expect(violations).toEqual([]);
+  });
+
   it('does not call the retired date-bound routine RPCs', () => {
     const retired = /save_routine_assignment_draft|publish_routine_assignment|save_routine_exercise_performance(?!_v2)/;
     const violations = sourceFiles(resolve(process.cwd(), 'src'))

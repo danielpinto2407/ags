@@ -7,6 +7,7 @@ import type { Screen } from '@/types';
 import EmptyState from '@/components/EmptyState';
 import LoadingState from '@/components/LoadingState';
 import LoadMoreFooter from '@/components/LoadMoreFooter';
+import FeedbackMessage from '@/components/FeedbackMessage';
 import WorkoutCommentsPanel from '@/components/WorkoutCommentsPanel';
 
 interface StudentProgressProps {
@@ -43,14 +44,7 @@ export default function StudentProgress({ profile, onNavigate }: StudentProgress
         <LoadingState message="Cargando tu historial…" />
       )}
 
-      {state.status === 'error' && (
-        <div className="rounded-2xl border border-rose-900/60 bg-rose-950/20 p-4" role="alert">
-          <p className="text-sm text-rose-300">{state.message}</p>
-          <button className="mt-2 text-xs font-semibold text-rose-200 underline underline-offset-2" onClick={reload} type="button">
-            Reintentar
-          </button>
-        </div>
-      )}
+      {state.status === 'error' && <FeedbackMessage kind="error" message={state.message} onRetry={reload} />}
 
       {state.status === 'loaded' && state.entries.length === 0 && (
         <div className="max-w-lg">

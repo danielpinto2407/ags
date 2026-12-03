@@ -1,4 +1,5 @@
 import LoadingState from '@/components/LoadingState';
+import FeedbackMessage from '@/components/FeedbackMessage';
 import WorkoutCommentsPanel from '@/components/WorkoutCommentsPanel';
 import type { CoachRoutineExecutionReview } from '@/domain/workoutExecution';
 
@@ -29,12 +30,7 @@ export default function CoachWorkoutHistoryDetail({
 }: CoachWorkoutHistoryDetailProps) {
   if (status === 'loading') return <LoadingState compact message="Cargando detalle…" />;
   if (status === 'error') {
-    return (
-      <div className="flex items-center justify-between gap-3 py-2" role="alert">
-        <p className="text-sm text-rose-200">{message}</p>
-        <button className="min-h-10 shrink-0 rounded-lg border border-rose-900/60 px-3 text-xs font-semibold text-rose-100 hover:bg-rose-950/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400" onClick={onRetry} type="button">Reintentar</button>
-      </div>
-    );
+    return <FeedbackMessage kind="error" message={message ?? ''} onRetry={onRetry} />;
   }
   if (status !== 'loaded' || !review || review.id !== executionId) return null;
 

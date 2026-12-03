@@ -1,4 +1,6 @@
-import { RefreshCw } from 'lucide-react';
+import { ChartNoAxesColumnIncreasing, UserX } from 'lucide-react';
+import EmptyState from '@/components/EmptyState';
+import FeedbackMessage from '@/components/FeedbackMessage';
 import LoadingState from '@/components/LoadingState';
 import LoadMoreFooter from '@/components/LoadMoreFooter';
 import { useCoachStudentWorkoutHistory } from '@/app/useCoachStudentWorkoutHistory';
@@ -38,27 +40,13 @@ export default function CoachStudentWorkoutHistory({ coachId, tenantId, member }
       </div>
 
       {member.status !== 'ACTIVE' ? (
-        <p className="rounded-xl border border-dashed border-zinc-800 px-4 py-3 text-sm text-zinc-400">
-          El historial no está disponible mientras la cuenta de la alumna esté inactiva.
-        </p>
+        <EmptyState compact icon={UserX} title="El historial no está disponible mientras la cuenta de la alumna esté inactiva." />
       ) : historyState.status === 'loading' && historyState.entries.length === 0 ? (
         <LoadingState compact message="Cargando entrenamientos…" />
       ) : historyState.status === 'error' ? (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-900/60 bg-rose-950/20 p-3" role="alert">
-          <p className="text-sm text-rose-200">{historyState.message}</p>
-          <button
-            aria-label="Volver a cargar entrenamientos"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-rose-200 hover:bg-rose-950/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400"
-            onClick={reloadHistory}
-            type="button"
-          >
-            <RefreshCw aria-hidden="true" size={16} />
-          </button>
-        </div>
+        <FeedbackMessage kind="error" message={historyState.message} onRetry={reloadHistory} />
       ) : historyState.entries.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-zinc-800 px-4 py-3 text-sm text-zinc-400">
-          Aún no hay entrenamientos registrados para esta alumna.
-        </p>
+        <EmptyState compact icon={ChartNoAxesColumnIncreasing} title="Aún no hay entrenamientos registrados para esta alumna." />
       ) : (
         <ol aria-label="Entrenamientos registrados" className="space-y-2">
           {historyState.entries.map((entry) => {

@@ -67,9 +67,7 @@ export default function CoachProgramRoutine({ profile }: CoachProgramRoutineProp
     return (
       <div className="space-y-4">
         <Header title="Programar Rutina" subtitle="No pudimos abrir tu espacio de entrenamiento" />
-        <p className="rounded-xl border border-rose-900/60 bg-rose-950/20 p-4 text-sm text-rose-300" role="alert">
-          Vuelve a iniciar sesión para cargar el espacio de tu gimnasio.
-        </p>
+        <FeedbackMessage kind="error" message="Vuelve a iniciar sesión para cargar el espacio de tu gimnasio." />
       </div>
     );
   }
@@ -147,9 +145,9 @@ export default function CoachProgramRoutine({ profile }: CoachProgramRoutineProp
     <div className="space-y-4">
       <Header title="Programar Rutina" subtitle="Asigna una fecha o crea un ciclo de entrenamiento" />
 
-      {membersQuery.state.status === 'error' && <p className="rounded-xl border border-rose-900/60 bg-rose-950/20 p-3 text-xs text-rose-300" role="alert">{membersQuery.state.message}</p>}
-      {library.state.status === 'error' && <p className="rounded-xl border border-rose-900/60 bg-rose-950/20 p-3 text-xs text-rose-300" role="alert">{library.state.message}</p>}
-      {assignmentsQuery.state.status === 'error' && <p className="rounded-xl border border-rose-900/60 bg-rose-950/20 p-3 text-xs text-rose-300" role="alert">{assignmentsQuery.state.message}</p>}
+      {membersQuery.state.status === 'error' && <FeedbackMessage kind="error" message={membersQuery.state.message} onRetry={membersQuery.reload} />}
+      {library.state.status === 'error' && <FeedbackMessage kind="error" message={library.state.message} onRetry={library.reload} />}
+      {assignmentsQuery.state.status === 'error' && <FeedbackMessage kind="error" message={assignmentsQuery.state.message} onRetry={assignmentsQuery.reload} />}
 
       <RoutineProgramConfig
         activeMembers={activeMembers}

@@ -205,8 +205,8 @@ export default function StudentTrainingScreen({ profile, target, onBack }: Stude
         })}
       </section>
 
-      {actionError && <p className="rounded-xl border border-rose-900/60 bg-rose-950/20 p-3 text-sm text-rose-200" role="alert">{actionError}</p>}
-      {notice && <p className="rounded-xl border border-brand-800 bg-brand-950 p-3 text-sm text-brand-100" role="status">{notice}</p>}
+      {actionError && <FeedbackMessage kind="error" message={actionError} />}
+      {notice && <FeedbackMessage kind="info" message={notice} />}
     </div>
   );
 }

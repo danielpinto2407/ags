@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Check } from 'lucide-react';
 import ModalShell from '@/components/ModalShell';
 import AppButton from '@/components/AppButton';
+import FeedbackMessage from '@/components/FeedbackMessage';
 import ExerciseDefinitionFields from '@/components/exercise-library/ExerciseDefinitionFields';
 import { toExerciseDefinitionInput } from '@/domain/exerciseDefinition';
 import type {
@@ -151,7 +152,7 @@ export default function CreateExerciseModal({ onClose, onSave, exercise, equipme
           onUpdate={update}
         />
 
-        {error && <p className="mb-4 rounded-xl border border-rose-900/60 bg-rose-950/20 p-3 text-xs text-rose-300" role="alert">{error}</p>}
+        {error && <FeedbackMessage className="mb-4" kind="error" message={error} />}
 
         {/* Actions */}
         <div className="flex gap-3">
