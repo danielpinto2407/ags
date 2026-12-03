@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  EXECUTION_STATUS_LABELS,
   calculateSetProgress,
   calculateRoutineProgress,
   createEmptyExercisePerformance,
+  formatExecutionCounts,
+  formatProgressAriaLabel,
+  formatProgressCounts,
+  formatWorkoutCountSummary,
   getCompletedExerciseCount,
   getCompletedSetCount,
   resolveExecutionProgress,
@@ -91,5 +96,18 @@ describe('actual workout performance', () => {
       progressUnit: 'exercises', completedUnits: 1, prescribedUnits: 4, progressPercent: 25,
     });
     expect(resolveExecutionProgress({ hasSeriesRecords: true, completedExercises: 0, prescribedExercises: 0, completedSets: 0, prescribedSets: 0 }).progressPercent).toBe(0);
+  });
+
+  it('describes progress for every role with the same wording', () => {
+    expect(EXECUTION_STATUS_LABELS).toEqual({ IN_PROGRESS: 'En curso', COMPLETED: 'Completado', CLOSED_INCOMPLETE: 'Incompleto' });
+    expect(formatProgressCounts('sets', 3, 6)).toBe('3 de 6 series');
+    expect(formatProgressCounts('sets', 1, 1)).toBe('1 de 1 serie');
+    expect(formatProgressCounts('exercises', 0, 4)).toBe('0 de 4 ejercicios');
+    const counts = { completedExercises: 1, prescribedExercises: 4, completedSets: 3, prescribedSets: 6 };
+    expect(formatExecutionCounts({ ...counts, progressUnit: 'sets' })).toBe('3 de 6 series');
+    expect(formatExecutionCounts({ ...counts, progressUnit: 'exercises' })).toBe('1 de 4 ejercicios');
+    expect(formatProgressAriaLabel('sets', 49.6)).toBe('50% de series completados');
+    expect(formatWorkoutCountSummary(1, true)).toBe('Mostrando 1 entrenamiento');
+    expect(formatWorkoutCountSummary(21, false)).toBe('Mostrando 21 entrenamientos (todos)');
   });
 });

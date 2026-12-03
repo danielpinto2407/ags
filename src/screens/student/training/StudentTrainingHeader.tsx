@@ -1,11 +1,13 @@
 import { ArrowLeft } from 'lucide-react';
+import ExecutionProgressBar from '@/components/ExecutionProgressBar';
 import StudentWhatsappContact from '@/components/StudentWhatsappContact';
 import { formatLocalDate } from '@/domain/localDate';
+import { formatExecutionCounts, type ProgressUnit, type RoutineExecutionStatus } from '@/domain/workoutExecution';
 
 interface TrainingExecutionSummary {
-  status: 'IN_PROGRESS' | 'COMPLETED' | 'CLOSED_INCOMPLETE';
+  status: RoutineExecutionStatus;
   progressPercent: number;
-  progressUnit: 'sets' | 'exercises';
+  progressUnit: ProgressUnit;
   completedSets: number;
   prescribedSets: number;
   completedExercises: number;
@@ -64,15 +66,9 @@ export default function StudentTrainingHeader({
               </p>
               <p className="mt-1 text-lg font-bold text-white">{Math.round(execution.progressPercent)}%</p>
             </div>
-            <span className="text-xs text-zinc-400">
-              {execution.progressUnit === 'sets'
-                ? `${execution.completedSets} de ${execution.prescribedSets} series`
-                : `${execution.completedExercises} de ${execution.prescribedExercises} ejercicios`}
-            </span>
+            <span className="text-xs text-zinc-400">{formatExecutionCounts(execution)}</span>
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-zinc-800">
-            <div className="h-full rounded-full bg-brand-500 transition-[width]" style={{ width: `${execution.progressPercent}%` }} />
-          </div>
+          <ExecutionProgressBar className="mt-3 h-2 rounded-full bg-zinc-800" percent={execution.progressPercent} unit={execution.progressUnit} />
         </section>
       )}
 

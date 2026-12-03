@@ -1,12 +1,8 @@
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import ExecutionProgressBar from '@/components/ExecutionProgressBar';
 import type { CoachRoutineExecutionSummary } from '@/domain/workoutExecution';
+import { EXECUTION_STATUS_LABELS, formatProgressCounts } from '@/domain/workoutExecution';
 import { formatLocalDate } from '@/domain/localDate';
-
-const executionStatusLabels = {
-  IN_PROGRESS: 'En curso',
-  COMPLETED: 'Completado',
-  CLOSED_INCOMPLETE: 'Incompleto',
-} as const;
 
 interface CoachWorkoutHistoryEntrySummaryProps {
   entry: CoachRoutineExecutionSummary;
@@ -33,28 +29,21 @@ export default function CoachWorkoutHistoryEntrySummary({ entry, isSelected, onT
           <span className="mt-0.5 block text-xs text-zinc-400">
             {formatLocalDate(entry.executionDate)}
             {entry.slotAttempt !== null ? ` · Ciclo ${entry.slotAttempt}` : ''}
-            {' · '}{executionStatusLabels[entry.status]}
+            {' · '}{EXECUTION_STATUS_LABELS[entry.status]}
           </span>
         </span>
         <span className="shrink-0 text-right">
           <span className="block text-sm font-bold text-brand-200">{Math.round(entry.progressPercent)}%</span>
           <span className="block text-[10px] text-zinc-300">
-            {entry.progressUnit === 'sets'
-              ? `${entry.completedUnits}/${entry.prescribedUnits} series`
-              : `${entry.completedUnits}/${entry.prescribedUnits} ejercicios`}
+            {formatProgressCounts(entry.progressUnit, entry.completedUnits, entry.prescribedUnits)}
           </span>
         </span>
       </button>
-      <span
-        aria-label={`${Math.round(entry.progressPercent)}% de ${entry.progressUnit === 'sets' ? 'series' : 'ejercicios'} completados`}
-        aria-valuemax={100}
-        aria-valuemin={0}
-        aria-valuenow={Math.round(entry.progressPercent)}
-        className={`block h-1 w-full ${isSelected ? 'bg-zinc-700' : 'bg-zinc-800'}`}
-        role="progressbar"
-      >
-        <span className="block h-full bg-brand-500" style={{ width: `${entry.progressPercent}%` }} />
-      </span>
+      <ExecutionProgressBar
+        className={`h-1 w-full ${isSelected ? 'bg-zinc-700' : 'bg-zinc-800'}`}
+        percent={entry.progressPercent}
+        unit={entry.progressUnit}
+      />
     </>
   );
 }

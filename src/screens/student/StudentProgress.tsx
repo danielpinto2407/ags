@@ -2,9 +2,11 @@ import { ArrowRight, CalendarDays, ChartNoAxesColumnIncreasing } from 'lucide-re
 import Header from '@/components/Header';
 import { useStudentProgress } from '@/app/useStudentProgress';
 import { formatLocalDate } from '@/domain/localDate';
+import { EXECUTION_STATUS_LABELS, formatProgressCounts, formatWorkoutCountSummary } from '@/domain/workoutExecution';
 import type { Profile } from '@/domain/profile';
 import type { Screen } from '@/types';
 import EmptyState from '@/components/EmptyState';
+import ExecutionProgressBar from '@/components/ExecutionProgressBar';
 import LoadingState from '@/components/LoadingState';
 import LoadMoreFooter from '@/components/LoadMoreFooter';
 import FeedbackMessage from '@/components/FeedbackMessage';
@@ -14,12 +16,6 @@ interface StudentProgressProps {
   profile: Profile;
   onNavigate: (screen: Screen) => void;
 }
-
-const executionStatusLabels = {
-  IN_PROGRESS: 'En curso',
-  COMPLETED: 'Completada',
-  CLOSED_INCOMPLETE: 'Incompleta',
-} as const;
 
 export default function StudentProgress({ profile, onNavigate }: StudentProgressProps) {
   const {
@@ -76,21 +72,15 @@ export default function StudentProgress({ profile, onNavigate }: StudentProgress
                     {entry.cycleDayTitle && entry.slotAttempt !== null && <p className="mt-0.5 text-xs text-zinc-400">{entry.cycleDayTitle} · Ciclo {entry.slotAttempt}</p>}
                   </div>
                   <span className="shrink-0 rounded-full border border-zinc-700 px-2 py-1 text-[9px] font-semibold text-zinc-300">
-                    {executionStatusLabels[entry.status]}
+                    {EXECUTION_STATUS_LABELS[entry.status]}
                   </span>
                 </div>
                 <div className="mt-4">
                   <div className="flex items-center justify-between gap-3 text-xs">
-                    <span className="text-zinc-400">
-                      {entry.completedUnits} de {entry.prescribedUnits} {entry.progressUnit === 'sets'
-                        ? entry.prescribedUnits === 1 ? 'serie' : 'series'
-                        : entry.prescribedUnits === 1 ? 'ejercicio' : 'ejercicios'}
-                    </span>
+                    <span className="text-zinc-400">{formatProgressCounts(entry.progressUnit, entry.completedUnits, entry.prescribedUnits)}</span>
                     <span className="font-semibold text-brand-300">{Math.round(entry.progressPercent)}%</span>
                   </div>
-                  <div aria-label={`${Math.round(entry.progressPercent)}% completado`} aria-valuemax={100} aria-valuemin={0} aria-valuenow={Math.round(entry.progressPercent)} className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-800" role="progressbar">
-                    <div className="h-full rounded-full bg-brand-500" style={{ width: `${entry.progressPercent}%` }} />
-                  </div>
+                  <ExecutionProgressBar className="mt-2 h-1.5 rounded-full bg-zinc-800" percent={entry.progressPercent} unit={entry.progressUnit} />
                 </div>
                 <WorkoutCommentsPanel
                   comments={commentsByExecution[entry.id] ?? []}
@@ -111,7 +101,7 @@ export default function StudentProgress({ profile, onNavigate }: StudentProgress
               hasMore={state.hasMore}
               loading={loadingMore}
               onLoadMore={() => void loadMore()}
-              summary={`Mostrando ${state.entries.length} ${state.entries.length === 1 ? 'entrenamiento' : 'entrenamientos'}${state.hasMore ? '' : ' (todos)'}`}
+              summary={formatWorkoutCountSummary(state.entries.length, state.hasMore)}
             />
           </li>
         </ol>

@@ -150,6 +150,15 @@ describe('shared UI contract', () => {
     expect(violations).toEqual([]);
   });
 
+  it('keeps execution status wording, progress counts and the progress bar in one place', () => {
+    const duplicates = /executionStatusLabels|role="progressbar"|'Hecho'|Completada'|Incompleta'/;
+    const violations = sourceFiles(resolve(process.cwd(), 'src'))
+      .filter((path) => !/\.test\.tsx?$/.test(path) && !/components[\\/]ExecutionProgressBar\.tsx$/.test(path))
+      .filter((path) => duplicates.test(readFileSync(path, 'utf8')))
+      .map((path) => path.replace(/\\/g, '/').replace(/^.*\/src\//, 'src/'));
+    expect(violations).toEqual([]);
+  });
+
   it('does not call the retired date-bound routine RPCs', () => {
     const retired = /save_routine_assignment_draft|publish_routine_assignment|save_routine_exercise_performance(?!_v2)/;
     const violations = sourceFiles(resolve(process.cwd(), 'src'))

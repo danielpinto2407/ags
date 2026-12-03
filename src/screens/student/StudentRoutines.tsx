@@ -6,6 +6,7 @@ import LoadingState from '@/components/LoadingState';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import { useStudentRoutineAssignment } from '@/app/useStudentRoutineAssignment';
 import { formatLocalDate, shiftUtcDate, studentExecutionDateInputValue, utcWeekInputValues } from '@/domain/localDate';
+import { EXECUTION_STATUS_LABELS, formatExecutionCounts } from '@/domain/workoutExecution';
 import { getCurrentCycleIteration, getCycleIterationCount, isCycleSlotAvailable } from '@/domain/trainingCycle';
 import type { Profile } from '@/domain/profile';
 import type { RoutineAssignment, RoutineAssignmentDay } from '@/domain/routineAssignment';
@@ -154,7 +155,7 @@ export default function StudentRoutines({ profile, initialDate, onStartTraining 
               </h2>
               {executionChoice && state.execution && (
                 <span className="shrink-0 rounded-full border border-brand-800 bg-brand-950 px-2 py-1 text-[9px] font-semibold text-brand-100">
-                  {state.execution.status === 'COMPLETED' ? 'Hecho' : state.execution.status === 'IN_PROGRESS' ? 'En curso' : 'Incompleto'}
+                  {EXECUTION_STATUS_LABELS[state.execution.status]}
                 </span>
               )}
             </div>
@@ -174,11 +175,7 @@ export default function StudentRoutines({ profile, initialDate, onStartTraining 
                   </div>
                   <span className="shrink-0 text-right">
                     <span className="block text-xs font-bold text-brand-200">{Math.round(state.execution.progressPercent)}%</span>
-                    <span className="block text-[9px] text-zinc-400">
-                      {state.execution.progressUnit === 'sets'
-                        ? `${state.execution.completedSets}/${state.execution.prescribedSets} series`
-                        : `${state.execution.completedExercises}/${state.execution.prescribedExercises} ejercicios`}
-                    </span>
+                    <span className="block text-[9px] text-zinc-400">{formatExecutionCounts(state.execution)}</span>
                   </span>
                 </div>
                 <button className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-zinc-700 text-sm font-semibold text-zinc-100 hover:bg-zinc-800" onClick={() => openTraining(executionChoice)} type="button">

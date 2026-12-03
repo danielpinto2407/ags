@@ -5,6 +5,7 @@ import LoadingState from '@/components/LoadingState';
 import LoadMoreFooter from '@/components/LoadMoreFooter';
 import { useCoachStudentWorkoutHistory } from '@/app/useCoachStudentWorkoutHistory';
 import type { CoachMember } from '@/domain/coachMember';
+import { formatWorkoutCountSummary } from '@/domain/workoutExecution';
 import CoachWorkoutHistoryEntrySummary from '@/screens/coach/workout-history/CoachWorkoutHistoryEntrySummary';
 import CoachWorkoutHistoryDetail from '@/screens/coach/workout-history/CoachWorkoutHistoryDetail';
 
@@ -86,7 +87,7 @@ export default function CoachStudentWorkoutHistory({ coachId, tenantId, member }
               hasMore={historyState.hasMore}
               loading={loadingMoreHistory}
               onLoadMore={() => void loadMoreHistory()}
-              summary={`Mostrando ${historyState.entries.length} ${historyState.entries.length === 1 ? 'entrenamiento' : 'entrenamientos'}${historyState.hasMore ? '' : ' (todos)'}`}
+              summary={formatWorkoutCountSummary(historyState.entries.length, historyState.hasMore)}
             />
           </li>
         </ol>

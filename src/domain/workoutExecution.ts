@@ -222,3 +222,37 @@ export function calculateRoutineProgress(completedExercises: number, prescribedE
 
   return (completedExercises / prescribedExercises) * 100;
 }
+
+export type ProgressUnit = 'sets' | 'exercises';
+
+export const EXECUTION_STATUS_LABELS: Record<RoutineExecutionStatus, string> = {
+  IN_PROGRESS: 'En curso',
+  COMPLETED: 'Completado',
+  CLOSED_INCOMPLETE: 'Incompleto',
+};
+
+export function formatProgressCounts(unit: ProgressUnit, completed: number, prescribed: number): string {
+  const singular = prescribed === 1;
+  const noun = unit === 'sets' ? (singular ? 'serie' : 'series') : (singular ? 'ejercicio' : 'ejercicios');
+  return `${completed} de ${prescribed} ${noun}`;
+}
+
+export function formatExecutionCounts(execution: {
+  progressUnit: ProgressUnit;
+  completedSets: number;
+  prescribedSets: number;
+  completedExercises: number;
+  prescribedExercises: number;
+}): string {
+  return execution.progressUnit === 'sets'
+    ? formatProgressCounts('sets', execution.completedSets, execution.prescribedSets)
+    : formatProgressCounts('exercises', execution.completedExercises, execution.prescribedExercises);
+}
+
+export function formatProgressAriaLabel(unit: ProgressUnit, percent: number): string {
+  return `${Math.round(percent)}% de ${unit === 'sets' ? 'series' : 'ejercicios'} completados`;
+}
+
+export function formatWorkoutCountSummary(count: number, hasMore: boolean): string {
+  return `Mostrando ${count} ${count === 1 ? 'entrenamiento' : 'entrenamientos'}${hasMore ? '' : ' (todos)'}`;
+}
