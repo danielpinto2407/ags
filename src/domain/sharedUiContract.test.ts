@@ -181,7 +181,10 @@ describe('shared UI contract', () => {
     expect(existsSync(resolve(process.cwd(), 'src/screens/student/training/StudentTrainingHeader.tsx'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'src/screens/student/training/StudentTrainingExerciseCard.tsx'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'src/screens/coach/workout-history/CoachWorkoutHistoryEntrySummary.tsx'))).toBe(true);
-    expect(existsSync(resolve(process.cwd(), 'src/screens/coach/workout-history/CoachWorkoutHistoryComments.tsx'))).toBe(true);
+    expect(existsSync(resolve(process.cwd(), 'src/screens/coach/workout-history/CoachWorkoutHistoryComments.tsx'))).toBe(false);
+    expect(existsSync(resolve(process.cwd(), 'src/components/WorkoutCommentsPanel.tsx'))).toBe(true);
+    expect(readProjectFile('src/screens/coach/workout-history/CoachWorkoutHistoryDetail.tsx')).toContain('WorkoutCommentsPanel');
+    expect(readProjectFile('src/screens/student/StudentProgress.tsx')).toContain('WorkoutCommentsPanel');
     expect(existsSync(resolve(process.cwd(), 'src/screens/coach/workout-history/CoachWorkoutHistoryDetail.tsx'))).toBe(true);
     expect(readProjectFile('src/screens/coach/CoachProfile.tsx').length).toBeLessThan(20000);
     expect(readProjectFile('src/screens/coach/CoachProgramRoutine.tsx')).toContain('RoutineProgramConfig');

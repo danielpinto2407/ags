@@ -1,5 +1,5 @@
 import LoadingState from '@/components/LoadingState';
-import CoachWorkoutHistoryComments from '@/screens/coach/workout-history/CoachWorkoutHistoryComments';
+import WorkoutCommentsPanel from '@/components/WorkoutCommentsPanel';
 import type { CoachRoutineExecutionReview } from '@/domain/workoutExecution';
 
 interface CoachWorkoutHistoryDetailProps {
@@ -80,10 +80,12 @@ export default function CoachWorkoutHistoryDetail({
           </div>
         </article>
       ))}
-      <CoachWorkoutHistoryComments
+      <WorkoutCommentsPanel
         comments={review.comments}
         draft={commentDraft}
         error={commentError}
+        inputLabel="Comentario para la alumna"
+        placeholder="Escribe una observación sobre este entrenamiento"
         sending={commentSending}
         onDraftChange={onCommentDraftChange}
         onSend={onCommentSend}
