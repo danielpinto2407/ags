@@ -1,6 +1,7 @@
 import type { TrainingLoadUnit } from '@/domain/trainingCycle';
 
-export interface ActualSetPerformance {
+// A type alias (not an interface) so it stays assignable to the JSON payload of the RPC.
+export type ActualSetPerformance = {
   setNumber: number;
   completed: boolean;
   actualRepetitions: number | null;
@@ -8,7 +9,7 @@ export interface ActualSetPerformance {
   loadUnit: TrainingLoadUnit | null;
   rir: number | null;
   rpePercent: number | null;
-}
+};
 
 export interface LegacyExercisePerformance {
   completed: boolean;

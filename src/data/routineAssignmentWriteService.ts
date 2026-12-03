@@ -1,7 +1,5 @@
 import {
   toTrainingProgramPayload,
-  toRoutineAssignmentItemPayload,
-  type SaveRoutineAssignmentDraftInput,
   type SaveTrainingProgramDraftInput,
 } from '@/domain/routineAssignment';
 import { requireRoutineClient } from '@/data/routineAssignmentData';
@@ -27,22 +25,6 @@ function assignmentError(error: { message: string }): Error {
 export const routineAssignmentWriteService = {
   async saveTrainingProgramDraft(input: SaveTrainingProgramDraftInput): Promise<string> {
     const { data, error } = await requireRoutineClient().rpc('save_training_program_draft', toTrainingProgramPayload(input));
-    if (error) throw assignmentError(error);
-    if (typeof data !== 'string') throw new Error('El servidor no confirmó el borrador.');
-    return data;
-  },
-
-  async saveDraft(input: SaveRoutineAssignmentDraftInput): Promise<string> {
-    const { data, error } = await requireRoutineClient().rpc('save_routine_assignment_draft', {
-      p_assignment_id: input.assignmentId,
-      p_student_id: input.studentId,
-      p_scheduled_for: input.scheduledFor,
-      p_title: input.title,
-      p_items: input.items.map((item) => {
-        const { coachInstructions, ...payload } = toRoutineAssignmentItemPayload(item);
-        return { ...payload, workDuration: coachInstructions };
-      }),
-    });
     if (error) throw assignmentError(error);
     if (typeof data !== 'string') throw new Error('El servidor no confirmó el borrador.');
     return data;

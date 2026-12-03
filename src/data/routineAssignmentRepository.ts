@@ -1,6 +1,5 @@
 import type {
   RoutineAssignment,
-  SaveRoutineAssignmentDraftInput,
   SaveTrainingProgramDraftInput,
 } from '@/domain/routineAssignment';
 import type {
@@ -81,10 +80,6 @@ export const routineAssignmentRepository = {
 
   saveTrainingProgramDraft(input: SaveTrainingProgramDraftInput): Promise<string> {
     return routineAssignmentWriteService.saveTrainingProgramDraft(input);
-  },
-
-  saveDraft(input: SaveRoutineAssignmentDraftInput): Promise<string> {
-    return routineAssignmentWriteService.saveDraft(input);
   },
 
   publish(assignmentId: string): Promise<void> {

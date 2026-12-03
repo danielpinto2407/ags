@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "db:types": "supabase gen types typescript --local --schema public > src/data/supabase/database.types.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

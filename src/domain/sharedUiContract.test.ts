@@ -137,9 +137,18 @@ describe('shared UI contract', () => {
     expect(violations).toEqual([]);
   });
 
+  it('does not call the retired date-bound routine RPCs', () => {
+    const retired = /save_routine_assignment_draft|publish_routine_assignment|save_routine_exercise_performance(?!_v2)/;
+    const violations = sourceFiles(resolve(process.cwd(), 'src'))
+      .filter((path) => !/\.test\.tsx?$/.test(path))
+      .filter((path) => retired.test(readFileSync(path, 'utf8')))
+      .map((path) => path.replace(/\\/g, '/').replace(/^.*\/src\//, 'src/'));
+    expect(violations).toEqual([]);
+  });
+
   it('keeps every source file at or below 300 lines', () => {
     const oversized = sourceFiles(resolve(process.cwd(), 'src'))
-      .filter((path) => !/\.test\.tsx?$/.test(path))
+      .filter((path) => !/\.test\.tsx?$/.test(path) && !/database\.types\.ts$/.test(path))
       .filter((path) => readFileSync(path, 'utf8').split(/\r?\n/).length > 300)
       .map((path) => path.replace(process.cwd(), ''));
     expect(oversized).toEqual([]);

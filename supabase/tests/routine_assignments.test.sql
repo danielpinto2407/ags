@@ -68,7 +68,7 @@ select extensions.throws_ok(
   'anonymous users cannot read assignment items'
 );
 select extensions.throws_ok(
-  $$select public.publish_routine_assignment('c3000000-0000-4000-8000-000000000001')$$,
+  $$select public.publish_training_program('c3000000-0000-4000-8000-000000000001')$$,
   '42501', null,
   'anonymous users cannot publish a routine assignment'
 );
@@ -150,7 +150,7 @@ select extensions.throws_ok(
   'coach cannot add a tenant exercise from another gym'
 );
 select extensions.is(
-  public.publish_routine_assignment('c3000000-0000-4000-8000-000000000001'),
+  public.publish_training_program('c3000000-0000-4000-8000-000000000001'),
   'c3000000-0000-4000-8000-000000000001'::uuid,
   'coach can publish a non-empty assignment they own'
 );
@@ -164,7 +164,7 @@ select extensions.ok(
   'publication records its timestamp'
 );
 select extensions.throws_ok(
-  $$select public.publish_routine_assignment('c3000000-0000-4000-8000-000000000001')$$,
+  $$select public.publish_training_program('c3000000-0000-4000-8000-000000000001')$$,
   'P0001', 'assignment_not_draft',
   'published assignment cannot be published twice'
 );
@@ -188,17 +188,19 @@ select extensions.lives_ok(
   'coach can create a draft for a second member they own'
 );
 select extensions.throws_ok(
-  $$select public.publish_routine_assignment('c3000000-0000-4000-8000-000000000002')$$,
+  $$select public.publish_training_program('c3000000-0000-4000-8000-000000000002')$$,
   'P0001', 'assignment_has_no_exercises',
   'empty assignment cannot be published'
 );
 select extensions.is(
-  public.save_routine_assignment_draft(
+  public.save_training_program_draft(
     null,
     'c1000000-0000-4000-8000-000000000003',
+    'SINGLE_DAY',
     date '2026-11-17',
     'Guardado atómico',
-    '[{"sourceType":"catalog","sourceId":"b2000000-0000-4000-8000-000000000001","prescribedSets":3,"prescribedReps":"12","targetLoad":"30 kg","workDuration":"","rest":"60 s"}]'::jsonb
+    0,
+    '[{"position":1,"title":"Rutina","items":[{"sourceType":"catalog","sourceId":"b2000000-0000-4000-8000-000000000001","prescribedSets":3,"prescribedReps":"12","targetLoad":"30 kg","workDuration":"","rest":"60 s"}]}]'::jsonb
   ) is not null,
   true,
   'coach RPC creates a draft and exercise items atomically'
@@ -213,14 +215,16 @@ select extensions.is(
   'save RPC snapshots the selected catalog exercise from the database'
 );
 select extensions.is(
-  public.save_routine_assignment_draft(
+  public.save_training_program_draft(
     (select id from public.routine_assignments
      where student_id = 'c1000000-0000-4000-8000-000000000003'
        and scheduled_for = date '2026-11-17'),
     'c1000000-0000-4000-8000-000000000003',
+    'SINGLE_DAY',
     date '2026-11-17',
     'Guardado atómico actualizado',
-    '[{"sourceType":"catalog","sourceId":"b2000000-0000-4000-8000-000000000002","prescribedSets":4,"prescribedReps":"8-10","targetLoad":"40 kg","workDuration":null,"rest":"90 s"}]'::jsonb
+    0,
+    '[{"position":1,"title":"Rutina","items":[{"sourceType":"catalog","sourceId":"b2000000-0000-4000-8000-000000000002","prescribedSets":4,"prescribedReps":"8-10","targetLoad":"40 kg","workDuration":null,"rest":"90 s"}]}]'::jsonb
   ),
   (select id from public.routine_assignments
    where student_id = 'c1000000-0000-4000-8000-000000000003'
@@ -237,16 +241,17 @@ select extensions.is(
   'saving a draft replaces its items instead of duplicating them'
 );
 select extensions.throws_ok(
-  $$select public.save_routine_assignment_draft(
-    null, 'c1000000-0000-4000-8000-000000000005', date '2026-11-18', 'Wrong student', '[]'::jsonb
+  $$select public.save_training_program_draft(
+    null, 'c1000000-0000-4000-8000-000000000005', 'SINGLE_DAY', date '2026-11-18', 'Wrong student', 0,
+    '[{"position":1,"title":"Rutina","items":[]}]'::jsonb
   )$$,
   '42501', 'student_not_active_or_owned',
   'save RPC rejects a student outside the coach ownership boundary'
 );
 select extensions.throws_ok(
-  $$select public.save_routine_assignment_draft(
-    null, 'c1000000-0000-4000-8000-000000000003', date '2026-11-19', 'Invalid exercise',
-    '[{"sourceType":"tenant","sourceId":"c2000000-0000-4000-8000-000000000001","prescribedSets":3,"prescribedReps":"12","targetLoad":"","workDuration":null,"rest":"60 s"}]'::jsonb
+  $$select public.save_training_program_draft(
+    null, 'c1000000-0000-4000-8000-000000000003', 'SINGLE_DAY', date '2026-11-19', 'Invalid exercise', 0,
+    '[{"position":1,"title":"Rutina","items":[{"sourceType":"tenant","sourceId":"c2000000-0000-4000-8000-000000000001","prescribedSets":3,"prescribedReps":"12","targetLoad":"","workDuration":null,"rest":"60 s"}]}]'::jsonb
   )$$,
   '23503', 'routine_exercise_unavailable',
   'save RPC rejects a tenant exercise from another gym'
@@ -284,7 +289,7 @@ select extensions.is(
   'coach in another tenant cannot read the first coach assignments'
 );
 select extensions.throws_ok(
-  $$select public.publish_routine_assignment('c3000000-0000-4000-8000-000000000001')$$,
+  $$select public.publish_training_program('c3000000-0000-4000-8000-000000000001')$$,
   '42501', 'assignment_not_owned',
   'another coach cannot publish an assignment they do not own'
 );

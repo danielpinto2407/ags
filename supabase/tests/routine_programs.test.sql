@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(18);
+select extensions.plan(21);
 
 insert into public.tenants (id, name, subdomain, status)
 values ('d0000000-0000-4000-8000-000000000001', 'Program Gym', 'program-gym', 'ACTIVE');
@@ -147,6 +147,10 @@ select extensions.is(
   0,
   'another student cannot read the published cycle'
 );
+
+select extensions.hasnt_function('public', 'save_routine_exercise_performance', 'the UTC-dated v1 execution RPC stays retired');
+select extensions.hasnt_function('public', 'save_routine_assignment_draft', 'the date-bound draft RPC stays retired');
+select extensions.hasnt_function('public', 'publish_routine_assignment', 'the date-bound publish RPC stays retired');
 
 select * from extensions.finish();
 rollback;

@@ -30,7 +30,7 @@ values (
   'f2000000-0000-4000-8000-000000000001',
   'f3000000-0000-4000-8000-000000000001',
   'f3000000-0000-4000-8000-000000000002',
-  (pg_catalog.timezone('UTC', pg_catalog.now()))::date - 1,
+  (pg_catalog.timezone('America/Bogota', pg_catalog.now()))::date - 1,
   'Rutina pasada', 'PUBLISHED', pg_catalog.now()
 );
 
@@ -151,7 +151,7 @@ values (
   'f2000000-0000-4000-8000-000000000001',
   'f3000000-0000-4000-8000-000000000001',
   'f3000000-0000-4000-8000-000000000002',
-  (pg_catalog.timezone('UTC', pg_catalog.now()))::date + 1,
+  (pg_catalog.timezone('America/Bogota', pg_catalog.now()))::date + 1,
   'Rutina futura', 'PUBLISHED', pg_catalog.now()
 );
 set local role authenticated;
@@ -200,7 +200,7 @@ values (
   'f4000000-0000-4000-8000-000000000003',
   'f5000000-0000-4000-8000-000000000001',
   'f3000000-0000-4000-8000-000000000002',
-  (pg_catalog.timezone('UTC', pg_catalog.now()))::date - 1,
+  (pg_catalog.timezone('America/Bogota', pg_catalog.now()))::date - 1,
   1, 'CLOSED_INCOMPLETE', pg_catalog.now()
 );
 set local role authenticated;

@@ -104,14 +104,6 @@ export interface SaveTrainingProgramDraftInput {
   days: RoutineAssignmentDayInput[];
 }
 
-export interface SaveRoutineAssignmentDraftInput {
-  assignmentId: string | null;
-  studentId: string;
-  scheduledFor: string;
-  title: string;
-  items: RoutineAssignmentItemInput[];
-}
-
 const isRecord = (value: unknown): value is Record<string, unknown> => (
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 );
