@@ -12,6 +12,8 @@
 
 ## Shared Component Rules
 
+- The complete inventory of reusable components (props, behavior, consumers, known duplication) is the component catalog `.github/skills/ags-component-catalog/references/component-catalog.md`; consult it before adding or adjusting UI. This section keeps only the behavior contracts of the primitives.
+
 - `ModalShell` is the only overlay shell for dialogs, selectors and confirmation screens. Mobile uses a bottom sheet and desktop uses a centered panel; both use the tenant/platform CSS variables, not hardcoded zinc/black surfaces.
 - `StatusToggle` is the standard reversible active/archived/suspended control. It must use confirm-before-change behavior and close after success or cancellation.
 - `ConfirmModal` wraps destructive or bulk confirmations and must replace `window.confirm`, native alerts and independent confirmation markup.

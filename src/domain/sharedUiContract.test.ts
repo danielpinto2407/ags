@@ -150,6 +150,20 @@ describe('shared UI contract', () => {
     expect(violations).toEqual([]);
   });
 
+  it('renders text fields, selects, textareas and the load-with-unit pair only through the shared field primitives', () => {
+    const sources = sourceFiles(resolve(process.cwd(), 'src'))
+      .filter((path) => !/\.test\.tsx?$/.test(path))
+      .map((path) => ({ file: path.replace(/\\/g, '/').replace(/^.*\/src\//, 'src/'), source: readFileSync(path, 'utf8') }));
+    const outside = (primitive: string, pattern: RegExp) => sources
+      .filter(({ file }) => !file.endsWith(`components/${primitive}.tsx`) && pattern.test(readFileSync(resolve(process.cwd(), file), 'utf8')))
+      .map(({ file }) => file);
+
+    expect(outside('AppSelect', /<select\b/)).toEqual([]);
+    expect(outside('AppTextarea', /<textarea\b/)).toEqual([]);
+    expect(outside('LoadWithUnitField', /<option value="lbs">/)).toEqual([]);
+    expect(sources.filter(({ source }) => /\bfieldClass\b/.test(source)).map(({ file }) => file)).toEqual([]);
+  });
+
   it('keeps execution status wording, progress counts and the progress bar in one place', () => {
     const duplicates = /executionStatusLabels|role="progressbar"|'Hecho'|Completada'|Incompleta'/;
     const violations = sourceFiles(resolve(process.cwd(), 'src'))
@@ -261,5 +275,19 @@ describe('shared UI contract', () => {
     expect(history).not.toContain('.limit(');
     for (const source of Object.values(screens)) expect(source).toContain('LoadMoreFooter');
     expect(readProjectFile('src/screens/coach/exercise-library/CoachExerciseLibraryCard.tsx')).toContain('aria-expanded={expanded}');
+  });
+
+  it('lists every reusable UI component in the component catalog', () => {
+    const catalog = readProjectFile('.github/skills/ags-component-catalog/references/component-catalog.md');
+    const screensRoot = resolve(process.cwd(), 'src/screens');
+    const colocated = readdirSync(screensRoot)
+      .map((name) => join(screensRoot, name))
+      .filter((path) => statSync(path).isDirectory())
+      .flatMap(sourceFiles);
+    const missing = [...sourceFiles(resolve(process.cwd(), 'src/components')), ...colocated]
+      .filter((path) => /\.tsx$/.test(path) && !/\.test\.tsx$/.test(path))
+      .map((path) => path.replace(/\\/g, '/').replace(/^.*\/src\//, 'src/'))
+      .filter((path) => !catalog.includes(`\`${path.split('/').pop()!.replace(/\.tsx$/, '')}\``));
+    expect(missing).toEqual([]);
   });
 });

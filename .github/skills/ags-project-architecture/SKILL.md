@@ -18,6 +18,7 @@ Routing layer to use before changing AGS. Load only the reference the task needs
 - Data, RLS, migrations and lifecycle: [references/data-contracts.md](references/data-contracts.md).
 - UX, task flow and accessibility: [references/ux-ui-practice.md](references/ux-ui-practice.md).
 - Visual tokens and component reuse: [references/visual-system.md](references/visual-system.md).
+- Unified component catalog (mandatory before any UI addition or adjustment): [../ags-component-catalog/SKILL.md](../ags-component-catalog/SKILL.md) and its [catalog](../ags-component-catalog/references/component-catalog.md).
 - Implementation order and validation: [references/feature-workflow.md](references/feature-workflow.md).
 - Final checks: [references/quality-checklist.md](references/quality-checklist.md).
 - Persistent local test users (emails, roles, URLs, reset commands): [references/local-test-accounts.md](references/local-test-accounts.md).
@@ -29,7 +30,7 @@ Routing layer to use before changing AGS. Load only the reference the task needs
 1. Read `project-status.md` and the owning reference.
 2. Identify the smallest local owner: file, symbol, failing behavior or test.
 3. State one falsifiable hypothesis and one cheap check.
-4. Search existing components, hooks, types, repository methods and tests before adding abstractions.
+4. Search existing components, hooks, types, repository methods and tests before adding abstractions; for UI, consult the component catalog first.
 5. Make the smallest reversible edit, then run the narrowest executable validation immediately.
 6. Expand only if needed; finish with lint, typecheck, build, tests and relevant pgTAP/browser checks.
 

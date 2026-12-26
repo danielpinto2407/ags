@@ -7,6 +7,7 @@ import LoadingState from '@/components/LoadingState';
 import LoadMoreFooter from '@/components/LoadMoreFooter';
 import InviteMemberModal from '@/components/InviteMemberModal';
 import AppInput from '@/components/AppInput';
+import AppButton from '@/components/AppButton';
 import CoachMemberCard from '@/components/CoachMemberCard';
 import { useCoachMembers } from '@/app/useCoachMembers';
 import { useIncrementalList } from '@/app/useIncrementalList';
@@ -99,13 +100,14 @@ export default function CoachStudents({ coachId, onStudentSelect }: CoachStudent
       </div>
 
       {/* Add Student */}
-      <button
-        className="w-full flex items-center justify-center gap-2 p-3.5 border-2 border-dashed border-zinc-800 rounded-2xl text-zinc-500 hover:text-brand-400 hover:border-brand-800 transition-colors text-sm font-semibold"
+      <AppButton
+        icon={<Plus size={16} />}
         onClick={() => setShowInviteModal(true)}
+        type="button"
+        variant="add"
       >
-        <Plus size={16} />
         Invitar alumna
-      </button>
+      </AppButton>
 
       {showInviteModal && (
         <InviteMemberModal

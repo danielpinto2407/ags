@@ -3,27 +3,14 @@ import { MessageCircle } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import ModalShell from '@/components/ModalShell';
-import { profileRepository } from '@/data/profileRepository';
-
-type Contact = Awaited<ReturnType<typeof profileRepository.getOwnCoachWhatsappContact>>;
+import { useStudentWhatsappContact } from '@/app/useStudentWhatsappContact';
 
 export default function StudentWhatsappContact() {
-  const [contact, setContact] = useState<Contact>(null);
+  const { contact, loadError, avatarUrl, retry } = useStudentWhatsappContact();
   const [open, setOpen] = useState(false);
-  const [loadError, setLoadError] = useState(false);
-  const [retry, setRetry] = useState(0);
   const [imageFailed, setImageFailed] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoadError(false);
-    profileRepository.getOwnCoachWhatsappContact()
-      .then((result) => { if (!cancelled) setContact(result); })
-      .catch(() => { if (!cancelled) { setContact(null); setLoadError(true); } });
-    return () => { cancelled = true; };
-  }, [retry]);
 
   useEffect(() => {
     if (!open) return;
@@ -34,7 +21,6 @@ export default function StudentWhatsappContact() {
 
   if (!contact && !loadError) return null;
 
-  const avatarUrl = profileRepository.getPublicMediaUrl(contact?.avatarPath ?? null);
   const handleDialogKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key !== 'Tab' || !dialogRef.current) return;
     const controls = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]'));
@@ -68,11 +54,10 @@ export default function StudentWhatsappContact() {
               <img alt="" className="h-full w-full object-contain object-top" onError={() => setImageFailed(true)} src={avatarUrl} />
             </div>
           )}
-          {loadError && <FeedbackMessage kind="error" message="No se pudo cargar el contacto de tu coach." />}
+          {loadError && <FeedbackMessage kind="error" message="No se pudo cargar el contacto de tu coach." onRetry={() => { setOpen(false); retry(); }} />}
           {contact && <p className="text-sm" style={{ color: 'var(--tenant-text)' }}>¿Deseas comunicarte con {contact.coachName} por WhatsApp?</p>}
           <div className="mt-5 flex flex-wrap justify-end gap-2">
             <AppButton onClick={() => setOpen(false)} type="button" variant="secondary">Cancelar</AppButton>
-            {loadError && <AppButton onClick={() => { setOpen(false); setRetry((current) => current + 1); }} type="button">Reintentar</AppButton>}
             {contact && (
               <a className="app-button app-button-primary flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold" href={`https://wa.me/${contact.number}`} rel="noopener noreferrer" target="_blank">
                 <MessageCircle aria-hidden="true" size={16} /> Abrir WhatsApp

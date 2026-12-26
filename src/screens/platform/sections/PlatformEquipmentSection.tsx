@@ -1,5 +1,7 @@
 import { Dumbbell, Plus, RefreshCw, Save } from 'lucide-react';
 import type { FormEvent } from 'react';
+import AppButton from '@/components/AppButton';
+import AppInput from '@/components/AppInput';
 import EmptyState from '@/components/EmptyState';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import LoadingState from '@/components/LoadingState';
@@ -80,17 +82,17 @@ export default function PlatformEquipmentSection({
         {notice && <FeedbackMessage kind="info" message={notice} className="mb-3" />}
 
         <form className="mb-3 flex gap-2" onSubmit={onCreate}>
-          <input
+          <AppInput
             aria-label="Nombre del equipo"
-            className="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-brand-500 focus:outline-none"
+            className="min-w-0 flex-1"
             maxLength={80}
             onChange={(event) => onNewNameChange(event.target.value)}
             placeholder="Ej: Prensa de piernas"
             value={newName}
           />
-          <button aria-label="Agregar equipo" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-brand-500 text-white hover:bg-brand-action-hover disabled:opacity-50" disabled={!selectedTenantId || !newName.trim() || savingId === 'new'} type="submit">
+          <AppButton aria-label="Agregar equipo" className="h-11 w-11 shrink-0 !px-0" disabled={!selectedTenantId || !newName.trim() || savingId === 'new'} type="submit">
             <Plus size={17} />
-          </button>
+          </AppButton>
         </form>
 
         {loading ? (
@@ -100,16 +102,16 @@ export default function PlatformEquipmentSection({
             {options.map((option) => (
               <article className={`flex items-center gap-2 rounded-xl border p-3 ${option.archivedAt ? 'border-zinc-800 bg-zinc-900/50 opacity-70' : 'border-brand-800/50 bg-brand-950/20'}`} key={option.id}>
                 <Dumbbell aria-hidden="true" className="shrink-0 text-brand-300" size={16} />
-                <input
+                <AppInput
                   aria-label={`Nombre de ${option.name}`}
-                  className="min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-brand-500 focus:outline-none"
+                  className="min-w-0 flex-1 !py-2"
                   maxLength={80}
                   onChange={(event) => onDraftNameChange(option.id, event.target.value)}
                   value={draftNames[option.id] ?? option.name}
                 />
-                <button aria-label={`Guardar ${option.name}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-zinc-800 text-brand-300 hover:bg-brand-950/40 disabled:opacity-50" disabled={savingId === option.id || draftNames[option.id] === option.name} onClick={() => onRename(option)} type="button">
+                <AppButton aria-label={`Guardar ${option.name}`} className="h-9 w-9 shrink-0 !min-h-9 !px-0" disabled={savingId === option.id || draftNames[option.id] === option.name} onClick={() => onRename(option)} type="button" variant="secondary">
                   <Save size={14} />
-                </button>
+                </AppButton>
                 {option.equipmentCode && (
                   <span className="shrink-0 rounded-full border border-sky-800/60 px-2 py-0.5 text-[11px] font-semibold text-sky-300" title="Equipo usado por el catálogo general. Puedes renombrarlo sin afectar los ejercicios.">
                     Catálogo

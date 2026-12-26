@@ -101,6 +101,11 @@ export default function App() {
   const tenant = tenantState.status === 'tenant' ? tenantState.tenant : null;
   const isPlatform = tenantState.status === 'platform';
   const theme = isPlatform ? PLATFORM_THEME : tenant?.theme ?? DEFAULT_TENANT_THEME;
+  const signOutAction = (
+    <button onClick={signOut} className="mt-3 rounded-xl bg-zinc-800 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700">
+      Cerrar sesión
+    </button>
+  );
 
   if (authState.status === 'unconfigured') {
     return (
@@ -176,11 +181,7 @@ export default function App() {
         title="Acceso no disponible"
         message={authState.message}
         theme={theme}
-        action={(
-          <button onClick={signOut} className="mt-3 rounded-xl bg-zinc-800 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700">
-            Cerrar sesión
-          </button>
-        )}
+        action={signOutAction}
       />
     );
   }
@@ -199,11 +200,7 @@ export default function App() {
         title="Acceso no disponible"
         message="Esta cuenta no tiene permisos de superadministrador para la plataforma."
         theme={theme}
-        action={(
-          <button onClick={signOut} className="mt-3 rounded-xl bg-zinc-800 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700">
-            Cerrar sesión
-          </button>
-        )}
+        action={signOutAction}
       />
     );
   }

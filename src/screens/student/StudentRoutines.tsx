@@ -1,5 +1,6 @@
 import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Dumbbell, Eye, Play } from 'lucide-react';
 import { useState } from 'react';
+import AppButton from '@/components/AppButton';
 import Header from '@/components/Header';
 import EmptyState from '@/components/EmptyState';
 import LoadingState from '@/components/LoadingState';
@@ -95,18 +96,18 @@ export default function StudentRoutines({ profile, initialDate, onStartTraining 
 
       <section aria-label="Calendario de entrenamientos" className="rounded-2xl border border-zinc-800 bg-zinc-900 p-3">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <button aria-label="Semana anterior" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400" onClick={() => changeWeek(-7)} type="button">
+          <AppButton aria-label="Semana anterior" className="h-10 w-10 shrink-0" onClick={() => changeWeek(-7)} type="button" variant="navigation">
             <ChevronLeft aria-hidden="true" size={18} />
-          </button>
+          </AppButton>
           <div className="min-w-0 text-center">
             <p className="truncate text-xs font-semibold text-zinc-200">
               Semana del {formatLocalDate(weekDates[0], { day: 'numeric', month: 'long' })} al {formatLocalDate(weekDates[6], { day: 'numeric', month: 'long' })}
             </p>
             <p className="text-[10px] text-zinc-500">{isSelectedDateToday ? 'Hoy' : formatLocalDate(selectedDate)}</p>
           </div>
-          <button aria-label="Semana siguiente" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400" onClick={() => changeWeek(7)} type="button">
+          <AppButton aria-label="Semana siguiente" className="h-10 w-10 shrink-0" onClick={() => changeWeek(7)} type="button" variant="navigation">
             <ChevronRight aria-hidden="true" size={18} />
-          </button>
+          </AppButton>
         </div>
         <div aria-label="Días de la semana" className="grid grid-cols-7 gap-1" role="group">
           {weekDates.map((date) => {

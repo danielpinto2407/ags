@@ -1,4 +1,6 @@
 import { ChevronDown, Send } from 'lucide-react';
+import AppButton from '@/components/AppButton';
+import AppTextarea from '@/components/AppTextarea';
 import type { WorkoutComment } from '@/domain/workoutExecution';
 import { formatTimestampDate } from '@/domain/localDate';
 
@@ -35,23 +37,23 @@ export default function WorkoutCommentsPanel(props: WorkoutCommentsPanelProps) {
         )}
         {props.error && <p className="mt-2 text-xs text-rose-300" role="alert">{props.error}</p>}
         <div className="mt-3 flex items-end gap-2">
-          <textarea
+          <AppTextarea
             aria-label={props.inputLabel}
-            className="min-h-20 flex-1 resize-none rounded-lg border border-brand-800/70 bg-zinc-950 px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-brand-500 focus:outline-none"
+            className="min-h-20 flex-1 resize-none !px-3 !py-2 text-xs"
             maxLength={2000}
             onChange={(event) => props.onDraftChange(event.target.value)}
             placeholder={props.placeholder}
             value={props.draft}
           />
-          <button
+          <AppButton
             aria-label="Enviar comentario"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-brand-500 text-white hover:bg-brand-action-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-11 w-11 shrink-0 !px-0"
             disabled={props.sending || !props.draft.trim()}
             onClick={props.onSend}
             type="button"
           >
             <Send aria-hidden="true" size={16} />
-          </button>
+          </AppButton>
         </div>
       </div>
     </details>

@@ -6,6 +6,7 @@ import Header from '@/components/Header';
 import LoadingState from '@/components/LoadingState';
 import LoadMoreFooter from '@/components/LoadMoreFooter';
 import CreateExerciseModal from '@/components/CreateExerciseModal';
+import AppButton from '@/components/AppButton';
 import CoachExerciseLibraryCard from '@/screens/coach/exercise-library/CoachExerciseLibraryCard';
 import CoachExerciseLibraryFilters from '@/screens/coach/exercise-library/CoachExerciseLibraryFilters';
 import { useExerciseLibrary } from '@/app/useExerciseLibrary';
@@ -193,13 +194,14 @@ export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryPr
       )}
 
       {source === 'gym' && (
-        <button
+        <AppButton
           onClick={() => { setEditorExercise(null); setShowCreateModal(true); }}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-zinc-800 p-3.5 text-sm font-semibold text-zinc-500 transition-colors hover:border-brand-800 hover:text-brand-400"
+          icon={<Plus size={16} />}
           type="button"
+          variant="add"
         >
-          <Plus size={16} /> Crear ejercicio para mi gimnasio
-        </button>
+          Crear ejercicio para mi gimnasio
+        </AppButton>
       )}
 
       {showCreateModal && (

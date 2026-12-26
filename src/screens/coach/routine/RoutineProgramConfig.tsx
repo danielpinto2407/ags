@@ -1,3 +1,4 @@
+import AppInput from '@/components/AppInput';
 import DateField from '@/components/DateField';
 import SelectModalField from '@/components/SelectModalField';
 import type { RoutineProgramMode } from '@/domain/routineAssignment';
@@ -13,7 +14,6 @@ interface RoutineProgramConfigProps {
   additionalCycleRepeatsDraft: string;
   daysLength: number;
   editable: boolean;
-  fieldClass: string;
   onStudentChange: (value: string) => void;
   onModeChange: (value: RoutineProgramMode) => void;
   onDateChange: (value: string) => void;
@@ -66,11 +66,11 @@ export default function RoutineProgramConfig(props: RoutineProgramConfigProps) {
         <div className="grid grid-cols-2 gap-2">
           <label className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
             Rutinas del ciclo
-            <input className={`${props.fieldClass} mt-1.5`} disabled={!props.editable} type="number" min="1" max="20" value={props.cycleDayCountDraft} onChange={(event) => props.onCycleDayCountChange(event.target.value)} onBlur={props.onCycleDayCountCommit} />
+            <AppInput className="mt-1.5" disabled={!props.editable} type="number" min="1" max="20" value={props.cycleDayCountDraft} onChange={(event) => props.onCycleDayCountChange(event.target.value)} onBlur={props.onCycleDayCountCommit} />
           </label>
           <label className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
             Ciclos adicionales
-            <input className={`${props.fieldClass} mt-1.5`} disabled={!props.editable} type="number" min="0" max="20" value={props.additionalCycleRepeatsDraft} onChange={(event) => props.onCycleAdditionalChange(event.target.value)} onBlur={props.onCycleAdditionalCommit} />
+            <AppInput className="mt-1.5" disabled={!props.editable} type="number" min="0" max="20" value={props.additionalCycleRepeatsDraft} onChange={(event) => props.onCycleAdditionalChange(event.target.value)} onBlur={props.onCycleAdditionalCommit} />
           </label>
         </div>
       )}

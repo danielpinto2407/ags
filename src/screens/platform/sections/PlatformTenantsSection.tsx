@@ -1,5 +1,7 @@
 import FeedbackMessage from '@/components/FeedbackMessage';
+import AppButton from '@/components/AppButton';
 import AppInput from '@/components/AppInput';
+import AppSelect from '@/components/AppSelect';
 import AppTextarea from '@/components/AppTextarea';
 
 interface PlatformTenantsSectionProps {
@@ -29,15 +31,15 @@ export default function PlatformTenantsSection(props: PlatformTenantsSectionProp
         {props.editingTenantId && (
           <label className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-xs text-zinc-300">
             Estado
-            <select className="rounded-lg border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs text-white" value={props.tenantDraft.status} onChange={(event) => props.onDraftChange('status', event.target.value)}>
+            <AppSelect aria-label="Estado del gimnasio" className="w-auto min-h-9 text-xs" value={props.tenantDraft.status} onChange={(event) => props.onDraftChange('status', event.target.value)}>
               <option value="ACTIVE">Activo</option>
               <option value="SUSPENDED">Suspendido</option>
-            </select>
+            </AppSelect>
           </label>
         )}
-        <button className="min-h-11 w-full rounded-xl bg-brand-500 px-4 text-sm font-bold text-white hover:bg-brand-action-hover disabled:opacity-50" disabled={props.saving || !props.tenantDraft.name.trim() || !props.tenantDraft.subdomain.trim()} type="submit">
+        <AppButton className="w-full font-bold" disabled={props.saving || !props.tenantDraft.name.trim() || !props.tenantDraft.subdomain.trim()} type="submit">
           {props.editingTenantId ? 'Guardar cambios' : 'Crear gimnasio'}
-        </button>
+        </AppButton>
       </form>
     </div>
   );

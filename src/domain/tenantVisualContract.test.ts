@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { parse } from 'postcss';
 import { describe, expect, it } from 'vitest';
 
 const readProjectFile = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
@@ -28,6 +29,28 @@ describe('tenant visual contract', () => {
     expect(tenant).toContain('--tenant-control-hover');
     expect(appButtonStyles).toContain('.app-button-primary');
     expect(appButtonStyles).toContain('var(--tenant-on-primary');
+  });
+
+  it('uses tenant colors for the shared add, logout and navigation button states', () => {
+    const styles = parse(readProjectFile('src/index.css'));
+    const expected: Record<string, Record<string, string[]>> = {
+      '.app-button-add': { 'border-color': ['--tenant-border'], color: ['--tenant-muted'] },
+      '.app-button-add:hover': { 'border-color': ['--tenant-primary'], color: ['--tenant-accent'] },
+      '.app-button-logout': { 'border-color': ['--tenant-border'], 'background-color': ['--tenant-surface'], color: ['--tenant-primary'] },
+      '.app-button-logout:hover': { 'background-color': ['--tenant-accent', '--tenant-surface'] },
+      '.app-button-navigation': { color: ['--tenant-muted'] },
+      '.app-button-navigation:hover': { 'background-color': ['--tenant-accent', '--tenant-surface'], color: ['--tenant-text'] },
+    };
+
+    for (const [selector, properties] of Object.entries(expected)) {
+      const declarations: Record<string, string> = {};
+      styles.walkRules(selector, (rule) => {
+        rule.walkDecls((declaration) => { declarations[declaration.prop] = declaration.value; });
+      });
+      for (const [property, variables] of Object.entries(properties)) {
+        for (const variable of variables) expect(declarations[property]).toContain(`var(${variable}`);
+      }
+    }
   });
 
   it('keeps auth email layouts and tenant color fallbacks in sync', () => {

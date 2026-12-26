@@ -57,6 +57,15 @@ export default function ModalShell({
     color: 'var(--tenant-text, #2B2528)',
     fontFamily: 'var(--tenant-body-font, "DM Sans")',
   };
+  const header = (
+    <div className="flex items-center gap-3 border-b pb-3.5" style={{ borderColor: 'var(--tenant-border, #27272A)' }}>
+      <div className="min-w-0 flex-1">
+        <h2 className="truncate font-display text-sm font-bold" id={titleId} style={{ color: 'var(--tenant-secondary, var(--tenant-text, #FAFAFA))' }}>{title}</h2>
+        {subtitle && <p className="mt-0.5 text-[10px]" style={{ color: 'var(--tenant-muted, #A1A1AA)' }}>{subtitle}</p>}
+      </div>
+      <button aria-label={closeLabel} className="modal-close-button flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors" onClick={onClose} type="button"><X size={16} /></button>
+    </div>
+  );
 
   const panel = form ? (
     <form
@@ -69,13 +78,7 @@ export default function ModalShell({
       role="dialog"
       style={panelStyle}
     >
-      <div className="flex items-center gap-3 border-b pb-3.5" style={{ borderColor: 'var(--tenant-border, #27272A)' }}>
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate font-display text-sm font-bold" id={titleId} style={{ color: 'var(--tenant-secondary, var(--tenant-text, #FAFAFA))' }}>{title}</h2>
-          {subtitle && <p className="mt-0.5 text-[10px]" style={{ color: 'var(--tenant-muted, #A1A1AA)' }}>{subtitle}</p>}
-        </div>
-        <button aria-label={closeLabel} className="modal-close-button flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors" onClick={onClose} type="button"><X size={16} /></button>
-      </div>
+      {header}
       <div className="pt-4" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>{children}</div>
     </form>
   ) : (
@@ -88,13 +91,7 @@ export default function ModalShell({
       role="dialog"
       style={panelStyle}
     >
-      <div className="flex items-center gap-3 border-b pb-3.5" style={{ borderColor: 'var(--tenant-border, #27272A)' }}>
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate font-display text-sm font-bold" id={titleId} style={{ color: 'var(--tenant-secondary, var(--tenant-text, #FAFAFA))' }}>{title}</h2>
-          {subtitle && <p className="mt-0.5 text-[10px]" style={{ color: 'var(--tenant-muted, #A1A1AA)' }}>{subtitle}</p>}
-        </div>
-        <button aria-label={closeLabel} className="modal-close-button flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors" onClick={onClose} type="button"><X size={16} /></button>
-      </div>
+      {header}
       <div className="pt-4" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>{children}</div>
     </section>
   );
