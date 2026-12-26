@@ -8,6 +8,7 @@ import LoadMoreFooter from '@/components/LoadMoreFooter';
 import InviteMemberModal from '@/components/InviteMemberModal';
 import AppInput from '@/components/AppInput';
 import AppButton from '@/components/AppButton';
+import AppToggleButton from '@/components/AppToggleButton';
 import CoachMemberCard from '@/components/CoachMemberCard';
 import { useCoachMembers } from '@/app/useCoachMembers';
 import { useIncrementalList } from '@/app/useIncrementalList';
@@ -58,17 +59,16 @@ export default function CoachStudents({ coachId, onStudentSelect }: CoachStudent
       {/* Filter Tabs */}
       <div className="flex gap-2 overflow-x-auto no-scrollbar">
         {filterTabs.map((tab) => (
-          <button
+          <AppToggleButton
+            appearance="chip"
+            className="flex-shrink-0"
             key={tab.key}
             onClick={() => setFilter(tab.key)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-              filter === tab.key
-                ? 'bg-brand-600 text-white'
-                : 'bg-zinc-900 text-zinc-400 border border-zinc-800'
-            }`}
+            selected={filter === tab.key}
+            size="sm"
           >
             {tab.label} ({tab.count})
-          </button>
+          </AppToggleButton>
         ))}
       </div>
 

@@ -1,11 +1,12 @@
 import { Dumbbell, Plus, RefreshCw, Save } from 'lucide-react';
 import type { FormEvent } from 'react';
-import AppButton from '@/components/AppButton';
+import AppIconButton from '@/components/AppIconButton';
 import AppInput from '@/components/AppInput';
 import EmptyState from '@/components/EmptyState';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import LoadingState from '@/components/LoadingState';
 import StatusToggle from '@/components/StatusToggle';
+import PlatformTenantList from '@/screens/platform/sections/PlatformTenantList';
 import type { PlatformTenant, TenantEquipmentOption } from '@/domain/platform';
 
 interface PlatformEquipmentSectionProps {
@@ -49,21 +50,7 @@ export default function PlatformEquipmentSection({
 }: PlatformEquipmentSectionProps) {
   return (
     <div className="mt-5 grid gap-4 lg:grid-cols-[220px_1fr]">
-      <aside className="rounded-xl border border-zinc-800 bg-zinc-900 p-2">
-        {tenants.map((tenant) => (
-          <button
-            className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left ${selectedTenantId === tenant.id ? 'bg-brand-950/50 text-brand-200' : 'text-zinc-300 hover:bg-zinc-800'}`}
-            key={tenant.id}
-            onClick={() => onSelectedTenantChange(tenant.id)}
-            type="button"
-          >
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-semibold">{tenant.name}</span>
-              <span className="block truncate text-[10px] text-zinc-500">{tenant.subdomain}</span>
-            </span>
-          </button>
-        ))}
-      </aside>
+      <PlatformTenantList onSelect={(tenant) => onSelectedTenantChange(tenant.id)} selectedTenantId={selectedTenantId} tenants={tenants} />
 
       <section className="min-w-0">
         {selectedTenant && (
@@ -72,9 +59,9 @@ export default function PlatformEquipmentSection({
               <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Gimnasio seleccionado</p>
               <h2 className="mt-1 text-base font-bold text-white">{selectedTenant.name}</h2>
             </div>
-            <button aria-label="Recargar equipos" className="grid h-9 w-9 place-items-center rounded-lg border border-zinc-800 text-zinc-400 hover:bg-zinc-900" onClick={onReload} type="button">
+            <AppIconButton label="Recargar equipos" onClick={onReload} variant="outline">
               <RefreshCw size={15} />
-            </button>
+            </AppIconButton>
           </div>
         )}
 
@@ -90,9 +77,9 @@ export default function PlatformEquipmentSection({
             placeholder="Ej: Prensa de piernas"
             value={newName}
           />
-          <AppButton aria-label="Agregar equipo" className="h-11 w-11 shrink-0 !px-0" disabled={!selectedTenantId || !newName.trim() || savingId === 'new'} type="submit">
+          <AppIconButton disabled={!selectedTenantId || !newName.trim() || savingId === 'new'} label="Agregar equipo" size="lg" type="submit" variant="solid">
             <Plus size={17} />
-          </AppButton>
+          </AppIconButton>
         </form>
 
         {loading ? (
@@ -109,9 +96,9 @@ export default function PlatformEquipmentSection({
                   onChange={(event) => onDraftNameChange(option.id, event.target.value)}
                   value={draftNames[option.id] ?? option.name}
                 />
-                <AppButton aria-label={`Guardar ${option.name}`} className="h-9 w-9 shrink-0 !min-h-9 !px-0" disabled={savingId === option.id || draftNames[option.id] === option.name} onClick={() => onRename(option)} type="button" variant="secondary">
+                <AppIconButton disabled={savingId === option.id || draftNames[option.id] === option.name} label={`Guardar ${option.name}`} onClick={() => onRename(option)} variant="outline">
                   <Save size={14} />
-                </AppButton>
+                </AppIconButton>
                 {option.equipmentCode && (
                   <span className="shrink-0 rounded-full border border-sky-800/60 px-2 py-0.5 text-[11px] font-semibold text-sky-300" title="Equipo usado por el catálogo general. Puedes renombrarlo sin afectar los ejercicios.">
                     Catálogo

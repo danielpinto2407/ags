@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import AppIconButton from '@/components/AppIconButton';
 
 interface PasswordFieldProps {
   id: string;
@@ -56,16 +57,14 @@ export default function PasswordField({
           type={visible ? 'text' : 'password'}
           value={value}
         />
-        <button
-          aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-          className="absolute inset-y-0 right-0 flex w-12 items-center justify-center"
-          style={{ color: 'var(--tenant-muted)' }}
+        <AppIconButton
+          className="absolute right-1 top-1/2 -translate-y-1/2"
           disabled={disabled}
+          label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
           onClick={() => setVisible((current) => !current)}
-          type="button"
         >
           {visible ? <EyeOff size={18} /> : <Eye size={18} />}
-        </button>
+        </AppIconButton>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import { Dumbbell, Eye, EyeOff } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import PasswordRecoveryScreen from '@/screens/PasswordRecoveryScreen';
 import AppButton from '@/components/AppButton';
+import AppIconButton from '@/components/AppIconButton';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import AppInput from '@/components/AppInput';
 
@@ -102,14 +103,14 @@ export default function LoginScreen({
               placeholder="••••••••"
               className="rounded-2xl px-4 py-3 pr-11"
             />
-            <button
-              type="button"
+            <AppIconButton
+              className="absolute right-2 top-1/2 -translate-y-1/2"
+              label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
               onClick={() => setShowPassword((visible) => !visible)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-brand-400 transition-colors"
-              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              size="sm"
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
+            </AppIconButton>
           </div>
         </div>
 

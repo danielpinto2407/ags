@@ -38,7 +38,7 @@ Use the sections that match the change; skip the rest. Each item is a question t
 
 - Is the user, goal and current flow understood, and the interaction pattern chosen for the task rather than implementation convenience?
 - Was the component catalog (`.github/skills/ags-component-catalog/references/component-catalog.md`) consulted, was an existing entry reused or extended before creating one, and was the catalog updated for any created, renamed, extended, moved or deleted component?
-- Are shared primitives used (`ModalShell`, `ConfirmModal`, `StatusToggle`, `FeedbackMessage`, `AppButton`, `EmptyState`, `LoadingState`, `AppInput`, `AppTextarea`, `AppSelect`, `PasswordField`, `SelectModalField`), with no inline duplicates or native dialogs?
+- Are shared primitives used (`ModalShell`, `ConfirmModal`, `StatusToggle`, `FeedbackMessage`, `AppButton`, `AppIconButton`, `AppToggleButton`, `AppSurfaceButton`, `EmptyState`, `LoadingState`, `AppInput`, `AppTextarea`, `AppSelect`, `PasswordField`, `SelectModalField`), with no inline duplicates or native dialogs?
 - Are loading, empty, success, error and permission-denied states all represented, with empty copy that reflects the actual data?
 - Is all visible copy Spanish, task-oriented and free of backend terms (UTC, RLS, RPC, “solo lectura”)? Do action labels describe their real effect, and is every visible control working or explicitly disabled?
 - Do status cues use text/icons in addition to color, across the active tenant palette (at least two palettes for primary-action changes)?

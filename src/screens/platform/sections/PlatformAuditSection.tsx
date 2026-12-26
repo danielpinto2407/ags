@@ -1,5 +1,6 @@
 import { ClipboardList } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
+import AppButton from '@/components/AppButton';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import AppInput from '@/components/AppInput';
 import AppSelect from '@/components/AppSelect';
@@ -47,14 +48,9 @@ export default function PlatformAuditSection({
           <h2 className="text-sm font-bold text-white">Auditoría operativa</h2>
           <p className="mt-1 text-xs text-zinc-500">Últimas acciones administrativas</p>
         </div>
-        <button
-          className="min-h-9 rounded-lg border border-zinc-700 px-3 text-xs font-semibold text-zinc-300 hover:bg-zinc-800 disabled:opacity-50"
-          disabled={loading}
-          onClick={onReload}
-          type="button"
-        >
+        <AppButton disabled={loading} onClick={onReload} size="sm" type="button" variant="secondary">
           Actualizar
-        </button>
+        </AppButton>
       </div>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-3">

@@ -1,4 +1,5 @@
 import { ArrowLeft, CalendarDays, UserRound } from 'lucide-react';
+import AppIconButton from '@/components/AppIconButton';
 import ProfileMediaImage from '@/components/ProfileMediaImage';
 import type { CoachMember } from '@/domain/coachMember';
 import CoachStudentWorkoutHistory from '@/screens/coach/CoachStudentWorkoutHistory';
@@ -16,9 +17,9 @@ export default function StudentDetail({ member, coachId, tenantId, onBack }: Stu
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-3 mb-2">
-        <button onClick={onBack} className="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center hover:bg-zinc-800 transition-colors">
-          <ArrowLeft size={16} className="text-zinc-400" />
-        </button>
+        <AppIconButton label="Volver" onClick={onBack} round variant="outline">
+          <ArrowLeft size={16} />
+        </AppIconButton>
         <span className="font-display font-extrabold tracking-[0.15em] text-[10px] text-brand-500 uppercase">AGS Glutehouse</span>
       </div>
 

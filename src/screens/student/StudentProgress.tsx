@@ -1,4 +1,5 @@
 import { ArrowRight, CalendarDays, ChartNoAxesColumnIncreasing } from 'lucide-react';
+import AppButton from '@/components/AppButton';
 import Header from '@/components/Header';
 import { useStudentProgress } from '@/app/useStudentProgress';
 import { formatLocalDate } from '@/domain/localDate';
@@ -49,9 +50,9 @@ export default function StudentProgress({ profile, onNavigate }: StudentProgress
             title="Aún no tienes entrenamientos registrados"
             description="Cuando registres tu primer ejercicio, tus entrenamientos aparecerán aquí."
           />
-          <button className="mx-auto mt-4 flex min-h-10 items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 text-xs font-bold text-white hover:bg-brand-action-hover" onClick={() => onNavigate('routines')} type="button">
+          <AppButton className="mx-auto mt-4 w-fit" onClick={() => onNavigate('routines')} size="sm" type="button">
             Ir a entrenar <ArrowRight aria-hidden="true" size={14} />
-          </button>
+          </AppButton>
         </div>
       )}
 

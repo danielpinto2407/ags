@@ -1,4 +1,6 @@
 import { Building2, ClipboardList, Dumbbell, LogOut, UserPlus } from 'lucide-react';
+import AppIconButton from '@/components/AppIconButton';
+import AppToggleButton from '@/components/AppToggleButton';
 import type { PlatformSection } from '@/app/platform/usePlatformStatus';
 
 const SECTIONS = [
@@ -21,14 +23,9 @@ export function PlatformAdminHeader({ fullName, onLogout }: PlatformAdminHeaderP
         <h1 className="mt-1 text-xl font-bold text-white">Equipos por gimnasio</h1>
         <p className="mt-1 text-xs text-zinc-400">{fullName}</p>
       </div>
-      <button
-        aria-label="Cerrar sesión"
-        className="grid h-10 w-10 place-items-center rounded-lg border border-zinc-800 text-zinc-400 hover:bg-zinc-900 hover:text-white"
-        onClick={onLogout}
-        type="button"
-      >
+      <AppIconButton label="Cerrar sesión" onClick={onLogout} variant="outline">
         <LogOut size={17} />
-      </button>
+      </AppIconButton>
     </header>
   );
 }
@@ -42,14 +39,9 @@ export function PlatformSectionNav({ activeSection, onSectionChange }: PlatformS
   return (
     <nav className="mt-4 grid grid-cols-2 gap-2 rounded-xl border border-zinc-800 bg-zinc-950 p-1 sm:grid-cols-4" aria-label="Gestión de plataforma">
       {SECTIONS.map(([section, label, Icon]) => (
-        <button
-          className={`flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold ${activeSection === section ? 'bg-brand-600 text-white' : 'text-zinc-400 hover:bg-zinc-900'}`}
-          key={section}
-          onClick={() => onSectionChange(section)}
-          type="button"
-        >
-          <Icon aria-hidden="true" size={14} /> {label}
-        </button>
+        <AppToggleButton icon={<Icon aria-hidden="true" size={14} />} key={section} onClick={() => onSectionChange(section)} selected={activeSection === section}>
+          {label}
+        </AppToggleButton>
       ))}
     </nav>
   );

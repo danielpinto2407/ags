@@ -1,4 +1,5 @@
 import { Mail, UserRound } from 'lucide-react';
+import AppSurfaceButton from '@/components/AppSurfaceButton';
 import StatusToggle from '@/components/StatusToggle';
 import ProfileMediaImage from '@/components/ProfileMediaImage';
 import type { CoachMember, CoachMemberStatus } from '@/domain/coachMember';
@@ -14,11 +15,10 @@ export default function CoachMemberCard({ member, onSelect, onStatusChange }: Co
 
   return (
     <article className="flex items-center gap-2.5 rounded-2xl border border-zinc-800 bg-zinc-900 p-2.5">
-      <button
+      <AppSurfaceButton
         aria-label={`Ver perfil de ${member.fullName}`}
-        className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl"
         onClick={() => onSelect(member)}
-        type="button"
       >
         <ProfileMediaImage
           alt=""
@@ -42,7 +42,7 @@ export default function CoachMemberCard({ member, onSelect, onStatusChange }: Co
             </span>
           </span>
         </span>
-      </button>
+      </AppSurfaceButton>
       <StatusToggle
         itemName={member.fullName}
         active={member.status === 'ACTIVE'}

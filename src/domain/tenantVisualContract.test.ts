@@ -31,15 +31,20 @@ describe('tenant visual contract', () => {
     expect(appButtonStyles).toContain('var(--tenant-on-primary');
   });
 
-  it('uses tenant colors for the shared add, logout and navigation button states', () => {
+  it('uses tenant colors for the shared add, logout, icon and toggle button states', () => {
     const styles = parse(readProjectFile('src/index.css'));
     const expected: Record<string, Record<string, string[]>> = {
       '.app-button-add': { 'border-color': ['--tenant-border'], color: ['--tenant-muted'] },
       '.app-button-add:hover': { 'border-color': ['--tenant-primary'], color: ['--tenant-accent'] },
       '.app-button-logout': { 'border-color': ['--tenant-border'], 'background-color': ['--tenant-surface'], color: ['--tenant-primary'] },
       '.app-button-logout:hover': { 'background-color': ['--tenant-accent', '--tenant-surface'] },
-      '.app-button-navigation': { color: ['--tenant-muted'] },
-      '.app-button-navigation:hover': { 'background-color': ['--tenant-accent', '--tenant-surface'], color: ['--tenant-text'] },
+      '.app-button-danger-outline': { 'border-color': ['--tenant-danger', '--tenant-border'], color: ['--tenant-danger', '--tenant-text'] },
+      '.app-icon-button': { color: ['--tenant-muted'] },
+      '.app-icon-button-soft:hover:not(:disabled)': { 'background-color': ['--tenant-accent', '--tenant-surface'], color: ['--tenant-text'] },
+      '.app-icon-button-solid': { background: ['--tenant-primary'], color: ['--tenant-on-primary'] },
+      '.app-toggle-button': { color: ['--tenant-muted'] },
+      '.app-toggle-button[aria-pressed="true"]': { background: ['--tenant-secondary'], color: ['--tenant-on-secondary'] },
+      '.app-surface-button[data-selected="true"]': { 'background-color': ['--tenant-accent', '--tenant-surface'] },
     };
 
     for (const [selector, properties] of Object.entries(expected)) {

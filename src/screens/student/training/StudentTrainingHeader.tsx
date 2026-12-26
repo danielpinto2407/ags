@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
+import AppButton from '@/components/AppButton';
 import ExecutionProgressBar from '@/components/ExecutionProgressBar';
 import StudentWhatsappContact from '@/components/StudentWhatsappContact';
 import { formatLocalDate } from '@/domain/localDate';
@@ -36,14 +37,9 @@ export default function StudentTrainingHeader({
   return (
     <>
       <div className="sticky top-0 z-30 flex items-center justify-between gap-2 pb-2" style={{ backgroundColor: 'var(--tenant-background)' }}>
-        <button
-          aria-label="Volver a entrenar"
-          className="flex min-h-11 items-center gap-2 text-sm font-semibold text-zinc-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400"
-          onClick={onBack}
-          type="button"
-        >
-          <ArrowLeft aria-hidden="true" size={18} /> Entrenar
-        </button>
+        <AppButton aria-label="Volver a entrenar" icon={<ArrowLeft aria-hidden="true" size={18} />} onClick={onBack} size="lg" type="button" variant="ghost">
+          Entrenar
+        </AppButton>
         <StudentWhatsappContact />
       </div>
 

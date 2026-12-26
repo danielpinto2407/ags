@@ -1,4 +1,5 @@
 import { Home, Calendar, TrendingUp, User, Users, Dumbbell } from 'lucide-react';
+import AppSurfaceButton from '@/components/AppSurfaceButton';
 import type { Screen, Role } from '@/types';
 
 interface BottomNavProps {
@@ -36,11 +37,11 @@ export default function BottomNav({ role, activeScreen, onNavigate }: BottomNavP
           const Icon = tab.icon;
           const isActive = activeScreen === tab.screen;
           return (
-            <button
+            <AppSurfaceButton
               key={tab.screen}
               onClick={() => onNavigate(tab.screen)}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-1 py-1 transition-colors ${
+              className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-1 py-1 ${
                 isActive ? 'text-brand-400' : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
@@ -48,7 +49,7 @@ export default function BottomNav({ role, activeScreen, onNavigate }: BottomNavP
               <span className={`max-w-full truncate text-[9px] font-semibold ${isActive ? 'text-brand-300' : ''}`}>
                 {tab.label}
               </span>
-            </button>
+            </AppSurfaceButton>
           );
         })}
       </div>

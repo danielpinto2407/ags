@@ -1,5 +1,5 @@
 import { ChevronDown, Send } from 'lucide-react';
-import AppButton from '@/components/AppButton';
+import AppIconButton from '@/components/AppIconButton';
 import AppTextarea from '@/components/AppTextarea';
 import type { WorkoutComment } from '@/domain/workoutExecution';
 import { formatTimestampDate } from '@/domain/localDate';
@@ -45,15 +45,15 @@ export default function WorkoutCommentsPanel(props: WorkoutCommentsPanelProps) {
             placeholder={props.placeholder}
             value={props.draft}
           />
-          <AppButton
-            aria-label="Enviar comentario"
-            className="h-11 w-11 shrink-0 !px-0"
+          <AppIconButton
             disabled={props.sending || !props.draft.trim()}
+            label="Enviar comentario"
             onClick={props.onSend}
-            type="button"
+            size="lg"
+            variant="solid"
           >
             <Send aria-hidden="true" size={16} />
-          </AppButton>
+          </AppIconButton>
         </div>
       </div>
     </details>

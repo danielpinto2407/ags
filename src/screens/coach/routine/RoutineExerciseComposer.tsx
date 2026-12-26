@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react';
+import AppButton from '@/components/AppButton';
 import AppInput from '@/components/AppInput';
 import AppTextarea from '@/components/AppTextarea';
 import LoadWithUnitField from '@/components/LoadWithUnitField';
@@ -78,9 +79,9 @@ export default function RoutineExerciseComposer({
           <label className="text-[10px] text-zinc-500">+ peso<AppInput aria-label="Incremento peso" className="mt-1" min="0" step="1" type="number" value={draft.loadIncrement} disabled={draft.baseLoad === ''} onChange={(event) => onFieldChange('loadIncrement', event.target.value)} /></label>
         </div>
       )}
-      <button className="flex min-h-9 items-center gap-1.5 rounded-xl border border-brand-800 px-3 text-xs font-semibold text-brand-300 hover:bg-brand-950/40 disabled:cursor-not-allowed disabled:opacity-40" disabled={!canAdd} onClick={onAdd} type="button">
-        <Plus size={14} /> Agregar a la rutina
-      </button>
+      <AppButton disabled={!canAdd} icon={<Plus size={14} />} onClick={onAdd} size="sm" type="button" variant="outline">
+        Agregar a la rutina
+      </AppButton>
     </div>
   );
 }

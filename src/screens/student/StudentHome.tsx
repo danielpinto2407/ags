@@ -1,4 +1,5 @@
 import { ChevronRight, Clock3, Dumbbell } from 'lucide-react';
+import AppButton from '@/components/AppButton';
 import Header from '@/components/Header';
 import LoadingState from '@/components/LoadingState';
 import FeedbackMessage from '@/components/FeedbackMessage';
@@ -63,14 +64,10 @@ export default function StudentHome({ onNavigate, profile }: StudentHomeProps) {
                 Revisa tus rutinas o consulta con tu coach para ver tu próxima sesión.
               </div>
             )}
-            <button
-              onClick={() => onNavigate('routines')}
-              className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-500 text-sm font-bold text-white transition-colors hover:bg-brand-action-hover"
-              type="button"
-            >
+            <AppButton className="mt-4" fullWidth onClick={() => onNavigate('routines')} size="lg" type="button">
               {assignment?.programMode === 'CYCLE' ? 'Elegir entrenamiento' : assignment ? 'Ver mi rutina' : 'Consultar mis rutinas'}
               <ChevronRight size={16} />
-            </button>
+            </AppButton>
           </div>
         </section>
       )}

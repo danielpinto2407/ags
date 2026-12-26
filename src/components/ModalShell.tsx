@@ -1,6 +1,7 @@
 import { useEffect, useId, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import AppIconButton from '@/components/AppIconButton';
 
 interface ModalShellProps {
   title: string;
@@ -43,8 +44,9 @@ export default function ModalShell({
   const themeRoot = document.querySelector<HTMLElement>('.tenant-app, main.platform-admin');
   const themeStyles = getComputedStyle(themeRoot ?? document.documentElement);
   const themeVariableNames = [
-    '--tenant-primary', '--tenant-on-primary', '--tenant-secondary', '--tenant-background',
-    '--tenant-accent', '--tenant-surface', '--tenant-text', '--tenant-muted', '--tenant-border',
+    '--tenant-primary', '--tenant-primary-hover', '--tenant-primary-active', '--tenant-on-primary', '--tenant-secondary',
+    '--tenant-on-secondary', '--tenant-background', '--tenant-accent', '--tenant-surface', '--tenant-text', '--tenant-muted',
+    '--tenant-border', '--tenant-control-hover', '--tenant-danger', '--tenant-on-danger',
     '--tenant-warm-accent', '--tenant-soft-accent', '--tenant-body-font', '--tenant-display-font',
   ] as const;
   const portalTheme = Object.fromEntries(
@@ -63,7 +65,7 @@ export default function ModalShell({
         <h2 className="truncate font-display text-sm font-bold" id={titleId} style={{ color: 'var(--tenant-secondary, var(--tenant-text, #FAFAFA))' }}>{title}</h2>
         {subtitle && <p className="mt-0.5 text-[10px]" style={{ color: 'var(--tenant-muted, #A1A1AA)' }}>{subtitle}</p>}
       </div>
-      <button aria-label={closeLabel} className="modal-close-button flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors" onClick={onClose} type="button"><X size={16} /></button>
+      <AppIconButton label={closeLabel} onClick={onClose} size="sm" variant="soft"><X size={16} /></AppIconButton>
     </div>
   );
 

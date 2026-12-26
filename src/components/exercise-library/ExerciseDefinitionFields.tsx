@@ -1,5 +1,6 @@
 import AppInput from '@/components/AppInput';
 import AppTextarea from '@/components/AppTextarea';
+import AppToggleButton from '@/components/AppToggleButton';
 import SelectModalField from '@/components/SelectModalField';
 import {
   EXERCISE_DIFFICULTIES,
@@ -87,11 +88,9 @@ export default function ExerciseDefinitionFields({
         <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--tenant-muted)' }}>Dificultad</p>
         <div className="grid grid-cols-3 gap-2">
           {EXERCISE_DIFFICULTIES.map((difficulty: ExerciseDefinitionDifficulty) => (
-            <button key={difficulty} aria-pressed={form.difficulty === difficulty} className="rounded-xl border py-2.5 text-xs font-semibold transition-colors" style={form.difficulty === difficulty
-              ? { borderColor: 'var(--tenant-primary)', backgroundColor: 'var(--tenant-soft-accent)', color: 'var(--tenant-primary)' }
-              : { borderColor: 'var(--tenant-border)', backgroundColor: 'var(--tenant-surface)', color: 'var(--tenant-muted)' }} onClick={() => onUpdate('difficulty', difficulty)} type="button">
+            <AppToggleButton appearance="chip" key={difficulty} onClick={() => onUpdate('difficulty', difficulty)} selected={form.difficulty === difficulty}>
               {exerciseDifficultyLabels[difficulty]}
-            </button>
+            </AppToggleButton>
           ))}
         </div>
       </div>

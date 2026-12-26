@@ -18,6 +18,17 @@ Single inventory of reusable UI in AGS and the mandatory procedure to consult it
 5. **New component rules:** only with a real consumer; props-driven, Spanish copy, tenant CSS variables, no Supabase/`fetch`/storage/repository calls; colocate it when used by one feature; keep files ≤ 300 lines.
 6. **Update the catalog in the same change** when you create, rename, extend (props/variants), move or delete a component, or change its consumers. `src/domain/sharedUiContract.test.ts` fails if a `.tsx` in `src/components/` or a `src/screens/` subfolder is missing from the catalog.
 7. **State the decision** in your response: which catalog entries you reused, extended or created and why an existing one did not fit.
+8. **Close every consolidation with a test.** When you create a primitive or migrate a duplicated pattern to one, add a rule to `src/domain/uiPrimitivesContract.test.ts` (or `sharedUiContract.test.ts`) that fails if the old pattern returns, and prove it catches a sample violation. Written rules alone are not enforcement. Exceptions must be explicit, short allowlists in the test, justified in the catalog.
+
+## Enforced today (`uiPrimitivesContract.test.ts`, `sharedUiContract.test.ts`)
+
+- No raw `<button>` outside `AppButton`, `AppIconButton`, `AppToggleButton`, `AppSurfaceButton`, `StatusToggle`, `SelectModalField`.
+- No `<input>` outside `AppInput`/`DateField`/`PasswordField`/`ProfileImagePicker`/`SelectModalField`, except `type="checkbox|range|color"`.
+- Links that look like buttons use `getAppButtonClassName`; no clickable `div`/`span`/`li`/etc. and no `role="button"` (`ModalShell` stop-propagation is the only exception).
+- No hard-coded command colors (`bg-brand-* text-white`, `hover:bg-brand-action-hover`) or `app-button*`/`app-icon-button*`/`app-toggle-button*`/`app-surface-button` classes outside the button primitives.
+- No raw `<select>`/`<textarea>`, `fieldClass`, hand-written error boxes or dashed empty text, native dialogs, hand-written progress bars/status labels, and every shared component listed in the catalog.
+
+Not enforced (relies on these rules and review): list/card layouts, spacing, copy, and catalog prop accuracy.
 
 ## Related Rules
 
