@@ -1,4 +1,5 @@
 import { Check, X } from 'lucide-react';
+import AppButton from '@/components/AppButton';
 import ModalShell from '@/components/ModalShell';
 
 interface ConfirmModalProps {
@@ -31,26 +32,19 @@ export default function ConfirmModal({
       size="sm"
     >
       <div className="flex justify-end gap-2">
-        <button
-          className="min-h-10 rounded-xl px-3 text-xs font-semibold"
+        <AppButton disabled={busy} icon={<X size={14} />} onClick={onClose} size="sm" type="button" variant="ghost">
+          {cancelLabel}
+        </AppButton>
+        <AppButton
           disabled={busy}
-          onClick={onClose}
-          style={{ color: 'var(--tenant-text, #FAFAFA)' }}
-          type="button"
-        >
-          <X className="mr-1 inline" size={14} />{cancelLabel}
-        </button>
-        <button
-          className="min-h-10 rounded-xl px-3 text-xs font-semibold disabled:opacity-50"
-          disabled={busy}
+          icon={<Check size={14} />}
           onClick={() => void onConfirm()}
-          style={danger
-            ? { backgroundColor: 'var(--tenant-secondary, #52525B)', color: 'var(--tenant-on-primary, #FAFAFA)' }
-            : { backgroundColor: 'var(--tenant-primary, #71717A)', color: 'var(--tenant-on-primary, #FAFAFA)' }}
+          size="sm"
           type="button"
+          variant={danger ? 'danger' : 'primary'}
         >
-          <Check className="mr-1 inline" size={14} />{busy ? 'Guardando…' : confirmLabel}
-        </button>
+          {busy ? 'Guardando…' : confirmLabel}
+        </AppButton>
       </div>
     </ModalShell>
   );

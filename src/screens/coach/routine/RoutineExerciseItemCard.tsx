@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
+import AppIconButton from '@/components/AppIconButton';
 import AppInput from '@/components/AppInput';
 import LoadWithUnitField from '@/components/LoadWithUnitField';
 import { formatMuscleName } from '@/domain/exerciseDefinition';
@@ -86,9 +87,9 @@ export default function RoutineExerciseItemCard({
         </div>
         {editable && (
           <div className="flex shrink-0 items-center gap-1">
-            <button aria-label={`Subir ${item.exercise.name}`} className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-800 hover:text-white disabled:opacity-30" disabled={index === 0} onClick={() => onMove(index, -1)} title="Subir" type="button"><ArrowUp size={13} /></button>
-            <button aria-label={`Bajar ${item.exercise.name}`} className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-800 hover:text-white disabled:opacity-30" disabled={index === total - 1} onClick={() => onMove(index, 1)} title="Bajar" type="button"><ArrowDown size={13} /></button>
-            <button aria-label={`Quitar ${item.exercise.name}`} className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-600 hover:bg-rose-950/40 hover:text-rose-300" onClick={() => onRemove(index)} title="Quitar" type="button"><Trash2 size={13} /></button>
+            <AppIconButton disabled={index === 0} label={`Subir ${item.exercise.name}`} onClick={() => onMove(index, -1)} size="sm" title="Subir"><ArrowUp size={13} /></AppIconButton>
+            <AppIconButton disabled={index === total - 1} label={`Bajar ${item.exercise.name}`} onClick={() => onMove(index, 1)} size="sm" title="Bajar"><ArrowDown size={13} /></AppIconButton>
+            <AppIconButton label={`Quitar ${item.exercise.name}`} onClick={() => onRemove(index)} size="sm" title="Quitar" tone="danger"><Trash2 size={13} /></AppIconButton>
           </div>
         )}
       </div>

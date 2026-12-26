@@ -1,4 +1,5 @@
-import { LoaderCircle, Save } from 'lucide-react';
+import { Save } from 'lucide-react';
+import AppButton from '@/components/AppButton';
 import ExerciseVideoPreview from '@/components/ExerciseVideoPreview';
 import TrainingSetFields from '@/screens/student/training/TrainingSetFields';
 import { exerciseFocusLabels, exerciseMovementLabels } from '@/domain/exerciseDefinition';
@@ -117,15 +118,16 @@ export default function StudentTrainingExerciseCard({
             );
           })}
           {canRegister && performance.sets.some(({ completed }) => completed) && (
-            <button
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-bold text-white hover:bg-brand-action-hover disabled:cursor-wait disabled:opacity-50"
-              disabled={saving}
+            <AppButton
+              icon={<Save aria-hidden="true" size={17} />}
+              loading={saving}
               onClick={onRegister}
+              fullWidth
+              size="lg"
               type="button"
             >
-              {saving ? <LoaderCircle aria-hidden="true" className="animate-spin" size={17} /> : <Save aria-hidden="true" size={17} />}
               {saving ? 'Guardando…' : executionStatus === 'COMPLETED' || executionStatus === 'CLOSED_INCOMPLETE' || savedCompleted ? 'Guardar corrección' : 'Guardar series'}
-            </button>
+            </AppButton>
           )}
         </div>
       </div>

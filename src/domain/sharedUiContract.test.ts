@@ -82,18 +82,40 @@ describe('shared UI contract', () => {
     expect(existsSync(resolve(process.cwd(), 'src/components/CoachStatusToggle.tsx'))).toBe(false);
     expect(existsSync(resolve(process.cwd(), 'src/components/MemberStatusToggle.tsx'))).toBe(false);
     const appButton = readProjectFile('src/components/AppButton.tsx');
+    const appButtonStyles = readProjectFile('src/components/appButtonStyles.ts');
     expect(appButton).toContain('variant');
-    expect(appButton).not.toMatch(/text-white|text-zinc-|bg-zinc-|border-zinc-/);
-    expect(appButton).toContain('app-button-primary');
-    expect(appButton).toContain('app-button-secondary');
-    expect(appButton).toContain('app-button-danger');
-    expect(appButton).toContain('app-button-ghost');
+    for (const source of [appButton, appButtonStyles, readProjectFile('src/components/AppIconButton.tsx'), readProjectFile('src/components/AppToggleButton.tsx'), readProjectFile('src/components/AppSurfaceButton.tsx')]) {
+      expect(source).not.toMatch(/text-white|text-zinc-|bg-zinc-|border-zinc-/);
+    }
+    expect(appButtonStyles).toContain('app-button-primary');
+    expect(appButtonStyles).toContain('app-button-secondary');
+    expect(appButtonStyles).toContain('app-button-danger');
+    expect(appButtonStyles).toContain('app-button-ghost');
     expect(readProjectFile('src/components/FeedbackMessage.tsx')).toContain('role');
     expect(readProjectFile('src/components/AppInput.tsx')).toContain('tenant-surface');
     expect(readProjectFile('src/components/AppTextarea.tsx')).toContain('tenant-surface');
     expect(readProjectFile('src/components/AppSelect.tsx')).toContain('tenant-surface');
     expect(existsSync(resolve(process.cwd(), 'src/components/PasswordField.tsx'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'src/components/SelectModalField.tsx'))).toBe(true);
+  });
+
+  it('renders every button only through the shared button primitives', () => {
+    const owners = ['AppButton', 'AppIconButton', 'AppToggleButton', 'AppSurfaceButton', 'StatusToggle', 'SelectModalField'];
+    const violations = sourceFiles(resolve(process.cwd(), 'src'))
+      .filter((path) => /\.tsx$/.test(path) && !/\.test\.tsx$/.test(path))
+      .filter((path) => !owners.some((owner) => path.replace(/\\/g, '/').endsWith(`components/${owner}.tsx`)))
+      .filter((path) => /<button\b/.test(readFileSync(path, 'utf8')))
+      .map((path) => path.replace(/\\/g, '/').replace(/^.*\/src\//, 'src/'));
+    expect(violations).toEqual([]);
+  });
+
+  it('does not use the retired navigation button variant or the modal-close class', () => {
+    const violations = sourceFiles(resolve(process.cwd(), 'src'))
+      .filter((path) => !/sharedUiContract\.test\.ts$/.test(path))
+      .filter((path) => /variant="navigation"|app-button-navigation|modal-close-button/.test(readFileSync(path, 'utf8')))
+      .map((path) => path.replace(/\\/g, '/').replace(/^.*\/src\//, 'src/'));
+    expect(violations).toEqual([]);
+    expect(readProjectFile('src/index.css')).not.toMatch(/app-button-navigation|modal-close-button/);
   });
 
   it('splits routine writes and comments by responsibility', () => {
@@ -244,7 +266,7 @@ describe('shared UI contract', () => {
     expect(header).toContain('<StudentWhatsappContact />');
     expect(training).toContain('<StudentWhatsappContact />');
     expect(shell).not.toContain('<StudentWhatsappContact');
-    expect(contact).toContain('app-button-secondary');
+    expect(contact).toContain('variant="secondary"');
     expect(contact).not.toContain('fixed right-5');
   });
 

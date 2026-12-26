@@ -38,7 +38,8 @@ Reglas RLS esperadas: <quién lee/escribe qué, aislamiento entre tenants>
 ¿Migración nueva?: <sí/no; nunca reescribir migraciones aplicadas>
 
 ## 6. Restricciones
-- Reutilizar primitivas existentes según el catálogo de componentes (`ags-component-catalog`): ModalShell, ConfirmModal, FeedbackMessage, EmptyState, LoadingState, AppButton, AppInput…
+- Reutilizar primitivas existentes según el catálogo de componentes (`ags-component-catalog`): `ModalShell`, `ConfirmModal`, `FeedbackMessage`, `EmptyState`, `LoadingState`, `AppButton` / `AppIconButton` / `AppToggleButton` / `AppSurfaceButton` (nunca un `<button>`, `<a>` o `<div onClick>` con estilo propio), `AppInput`, `AppTextarea`, `AppSelect`, `SelectModalField`, `PasswordField`…
+- Si la tarea toca UI, el informe final debe declarar qué entradas del catálogo se **reutilizaron**, **ampliaron** o **crearon** y por qué ninguna existente servía. Un patrón que se consolide o se cree se cierra con una regla en `src/domain/uiPrimitivesContract.test.ts` o `sharedUiContract.test.ts`.
 - Ningún archivo de src/ (sin tests) debe superar 300 líneas.
 - Sin cambios no relacionados; eliminar código muerto que dejes atrás.
 - Producción: <sin escrituras | requiere mi aprobación explícita>

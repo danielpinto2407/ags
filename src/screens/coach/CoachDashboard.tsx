@@ -6,6 +6,8 @@ import type { Profile } from '@/domain/profile';
 import { useCoachMembers } from '@/app/useCoachMembers';
 import type { CoachMember } from '@/domain/coachMember';
 import EmptyState from '@/components/EmptyState';
+import AppButton from '@/components/AppButton';
+import AppSurfaceButton from '@/components/AppSurfaceButton';
 
 interface CoachDashboardProps {
   profile: Profile;
@@ -39,22 +41,22 @@ export default function CoachDashboard({ profile, onNavigate, onStudentSelect }:
       <div>
         <p className="text-xs text-zinc-500 uppercase tracking-wide font-semibold mb-3">Acciones rápidas</p>
         <div className="grid grid-cols-2 gap-3">
-          <button
+          <AppSurfaceButton
             onClick={() => onNavigate('programRoutine')}
-            className="bg-gradient-to-br from-brand-600 to-brand-800 rounded-2xl p-4 text-left hover:scale-[1.02] transition-transform"
+            className="bg-gradient-to-br from-brand-600 to-brand-800 rounded-2xl p-4 hover:scale-[1.02]"
           >
             <Calendar size={20} className="text-white mb-2" />
             <p className="text-sm font-bold text-white">Programar Rutina</p>
             <p className="text-[11px] text-brand-100">Asignar a alumnas</p>
-          </button>
-          <button
+          </AppSurfaceButton>
+          <AppSurfaceButton
             onClick={() => onNavigate('exerciseLibrary')}
-            className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 text-left hover:bg-zinc-800 transition-colors"
+            className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 hover:bg-zinc-800"
           >
             <Dumbbell size={20} className="text-brand-400 mb-2" />
             <p className="text-sm font-bold text-white">Biblioteca</p>
             <p className="text-[11px] text-zinc-500">Ejercicios</p>
-          </button>
+          </AppSurfaceButton>
         </div>
       </div>
 
@@ -62,9 +64,9 @@ export default function CoachDashboard({ profile, onNavigate, onStudentSelect }:
       <div>
         <div className="flex items-center justify-between mb-3">
           <p className="text-xs text-zinc-500 uppercase tracking-wide font-semibold">Alumnas recientes</p>
-          <button onClick={() => onNavigate('students')} className="text-xs text-brand-400 hover:text-brand-300">
+          <AppButton onClick={() => onNavigate('students')} size="sm" type="button" variant="ghost">
             Ver todas
-          </button>
+          </AppButton>
         </div>
         <div className="space-y-2">
           {members.slice(0, 3).map((member) => (

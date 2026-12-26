@@ -1,4 +1,6 @@
 import { ChevronDown, Copy, Dumbbell, Pencil } from 'lucide-react';
+import AppIconButton from '@/components/AppIconButton';
+import AppSurfaceButton from '@/components/AppSurfaceButton';
 import StatusToggle from '@/components/StatusToggle';
 import ExerciseVideoPreview from '@/components/ExerciseVideoPreview';
 import {
@@ -39,12 +41,11 @@ export default function CoachExerciseLibraryCard({ exercise, equipmentLabels, so
   return (
     <article className={`min-w-0 rounded-2xl border bg-zinc-900 ${exercise.archivedAt ? 'border-zinc-800/60 opacity-70' : 'border-zinc-800'}`}>
       <div className="flex items-center gap-2 p-2.5">
-        <button
+        <AppSurfaceButton
           aria-controls={detailId}
           aria-expanded={expanded}
-          className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl px-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400"
+          className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl px-1"
           onClick={onToggle}
-          type="button"
         >
           <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-900/50 bg-brand-950/30 text-brand-300">
             <Dumbbell size={18} />
@@ -58,24 +59,17 @@ export default function CoachExerciseLibraryCard({ exercise, equipmentLabels, so
             </span>
           </span>
           <ChevronDown aria-hidden="true" className={`shrink-0 text-zinc-500 transition-transform ${expanded ? 'rotate-180' : ''}`} size={16} />
-        </button>
+        </AppSurfaceButton>
 
         {source === 'catalog' ? (
-          <button
-            aria-label={`Copiar ${exercise.name} al gimnasio`}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-brand-800/70 text-brand-300 transition-colors hover:bg-brand-950/40 disabled:opacity-50"
-            disabled={loading}
-            onClick={onCopy}
-            title="Copiar al gimnasio"
-            type="button"
-          >
+          <AppIconButton disabled={loading} label={`Copiar ${exercise.name} al gimnasio`} onClick={onCopy} tone="brand" variant="outline">
             <Copy aria-hidden="true" size={15} />
-          </button>
+          </AppIconButton>
         ) : (
           <div className="flex shrink-0 items-center gap-1">
-            <button aria-label={`Editar ${exercise.name}`} className="grid h-10 w-10 place-items-center rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white" onClick={onEdit} title="Editar" type="button">
+            <AppIconButton label={`Editar ${exercise.name}`} onClick={onEdit}>
               <Pencil aria-hidden="true" size={15} />
-            </button>
+            </AppIconButton>
             <StatusToggle
               itemName={exercise.name}
               active={!exercise.archivedAt}

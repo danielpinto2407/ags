@@ -5,6 +5,7 @@ import ScreenRenderer from '@/app/ScreenRenderer';
 import InvitationAcceptanceScreen from '@/screens/InvitationAcceptanceScreen';
 import PasswordRecoveryScreen from '@/screens/PasswordRecoveryScreen';
 import ScreenBoundary from '@/components/ScreenBoundary';
+import AppButton from '@/components/AppButton';
 import TenantLoadingIndicator from '@/components/TenantLoadingIndicator';
 import { useTenantContext } from '@/app/tenant/tenantContext';
 import { useAppNavigation } from '@/app/useAppNavigation';
@@ -82,9 +83,7 @@ export default function App() {
         title="No se pudo cargar el gimnasio"
         message={tenantState.message}
         action={(
-          <button onClick={retry} className="mt-3 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">
-            Reintentar
-          </button>
+          <AppButton className="mx-auto mt-3 w-fit" onClick={retry} type="button">Reintentar</AppButton>
         )}
       />
     );
@@ -102,9 +101,7 @@ export default function App() {
   const isPlatform = tenantState.status === 'platform';
   const theme = isPlatform ? PLATFORM_THEME : tenant?.theme ?? DEFAULT_TENANT_THEME;
   const signOutAction = (
-    <button onClick={signOut} className="mt-3 rounded-xl bg-zinc-800 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700">
-      Cerrar sesión
-    </button>
+    <AppButton className="mx-auto mt-3 w-fit" onClick={signOut} type="button" variant="secondary">Cerrar sesión</AppButton>
   );
 
   if (authState.status === 'unconfigured') {
@@ -154,9 +151,7 @@ export default function App() {
         message={authState.message}
         theme={theme}
         action={(
-          <button onClick={retryProfile} className="mt-3 rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover">
-            Reintentar
-          </button>
+          <AppButton className="mx-auto mt-3 w-fit" onClick={retryProfile} type="button">Reintentar</AppButton>
         )}
       />
     );

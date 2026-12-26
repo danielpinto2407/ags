@@ -1,4 +1,5 @@
 import { ArrowRight, UserRound } from 'lucide-react';
+import AppButton from '@/components/AppButton';
 import PasswordField from '@/components/PasswordField';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import { useInvitationAcceptance } from '@/app/useInvitationAcceptance';
@@ -95,14 +96,16 @@ export default function InvitationAcceptanceScreen({
 
           {error && <FeedbackMessage kind="error" message={error} />}
 
-          <button
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-3 text-sm font-bold text-white hover:bg-brand-action-hover disabled:cursor-wait disabled:opacity-60"
-            disabled={isSubmitting || fullName.trim().length < 2 || password.length < 10 || password !== passwordConfirmation || (acceptanceKind === 'coach_admin' && !isColombianMobileNumber(whatsappNumber))}
+          <AppButton
+            disabled={fullName.trim().length < 2 || password.length < 10 || password !== passwordConfirmation || (acceptanceKind === 'coach_admin' && !isColombianMobileNumber(whatsappNumber))}
+            fullWidth
+            loading={isSubmitting}
+            size="lg"
             type="submit"
           >
             {isSubmitting ? 'Activando acceso…' : acceptanceKind === 'coach_admin' ? 'Entrar a mi equipo' : 'Entrar a mi gimnasio'}
             {!isSubmitting && <ArrowRight size={16} />}
-          </button>
+          </AppButton>
         </form>
       </section>
     </main>

@@ -1,5 +1,6 @@
 import { Mail, RefreshCw, UserPlus } from 'lucide-react';
 import type { FormEvent } from 'react';
+import AppButton from '@/components/AppButton';
 import AppInput from '@/components/AppInput';
 import AppSelect from '@/components/AppSelect';
 import EmptyState from '@/components/EmptyState';
@@ -63,13 +64,15 @@ export default function PlatformCoachesSection({
         </label>
         <AppInput aria-label="Nombre del coach" className="mt-0 px-3 py-2.5 sm:mt-[18px]" placeholder="Nombre completo" value={coachDraft.fullName} onChange={(event) => onCoachDraftChange('fullName', event.target.value)} />
         <AppInput aria-label="Correo del coach" className="px-3 py-2.5 sm:col-span-2" type="email" placeholder="correo@ejemplo.com" value={coachDraft.email} onChange={(event) => onCoachDraftChange('email', event.target.value)} />
-        <button
-          className="min-h-11 rounded-xl bg-brand-500 px-4 text-sm font-bold text-white hover:bg-brand-action-hover disabled:opacity-50 sm:col-span-2"
+        <AppButton
+          className="sm:col-span-2"
           disabled={!selectedTenantId || savingId === 'coach' || coachDraft.fullName.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(coachDraft.email)}
+          icon={<UserPlus size={16} />}
+          size="lg"
           type="submit"
         >
-          <UserPlus className="mr-2 inline" size={16} />Enviar invitación
-        </button>
+          Enviar invitación
+        </AppButton>
       </form>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
@@ -88,11 +91,11 @@ export default function PlatformCoachesSection({
                     </div>
                     {['PENDING', 'EXPIRED', 'CANCELLED', 'FAILED'].includes(invitation.status) && (
                       <div className="flex shrink-0 gap-1">
-                        <button className="rounded-lg border border-zinc-700 px-2 py-1 text-[11px] text-zinc-300 hover:bg-zinc-800 disabled:opacity-50" disabled={savingId !== null} onClick={() => onResend(invitation.id)} type="button">
-                          <RefreshCw className="mr-1 inline" size={11} />{invitation.status === 'PENDING' ? 'Reenviar' : 'Invitar nuevamente'}
-                        </button>
+                        <AppButton disabled={savingId !== null} icon={<RefreshCw size={11} />} onClick={() => onResend(invitation.id)} size="sm" type="button" variant="secondary">
+                          {invitation.status === 'PENDING' ? 'Reenviar' : 'Invitar nuevamente'}
+                        </AppButton>
                         {invitation.status === 'PENDING' && (
-                          <button className="rounded-lg border border-rose-900/70 px-2 py-1 text-[11px] text-rose-300 hover:bg-rose-950/30 disabled:opacity-50" disabled={savingId !== null} onClick={() => onCancel(invitation.id)} type="button">Cancelar</button>
+                          <AppButton disabled={savingId !== null} onClick={() => onCancel(invitation.id)} size="sm" type="button" variant="danger-outline">Cancelar</AppButton>
                         )}
                       </div>
                     )}

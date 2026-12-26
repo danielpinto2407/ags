@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import AppSurfaceButton from '@/components/AppSurfaceButton';
 import ExecutionProgressBar from '@/components/ExecutionProgressBar';
 import type { CoachRoutineExecutionSummary } from '@/domain/workoutExecution';
 import { EXECUTION_STATUS_LABELS, formatProgressCounts } from '@/domain/workoutExecution';
@@ -14,12 +15,12 @@ export default function CoachWorkoutHistoryEntrySummary({ entry, isSelected, onT
   const title = entry.programMode === 'CYCLE' ? entry.cycleDayTitle ?? entry.title : entry.title;
   return (
     <>
-      <button
+      <AppSurfaceButton
         aria-controls={`coach-workout-review-${entry.id}`}
         aria-expanded={isSelected}
-        className={`flex min-h-16 w-full items-center gap-3 p-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-brand-400 ${isSelected ? 'border-l-4 border-brand-500 bg-zinc-900 text-white' : 'hover:bg-brand-950/30'}`}
+        className={`flex min-h-16 w-full items-center gap-3 p-3 ${isSelected ? 'border-l-4 text-white' : 'hover:bg-brand-950/30'}`}
         onClick={() => onToggle(entry.id)}
-        type="button"
+        selected={isSelected}
       >
         {isSelected
           ? <ChevronDown aria-hidden="true" className="shrink-0 text-brand-300" size={17} />
@@ -38,7 +39,7 @@ export default function CoachWorkoutHistoryEntrySummary({ entry, isSelected, onT
             {formatProgressCounts(entry.progressUnit, entry.completedUnits, entry.prescribedUnits)}
           </span>
         </span>
-      </button>
+      </AppSurfaceButton>
       <ExecutionProgressBar
         className={`h-1 w-full ${isSelected ? 'bg-zinc-700' : 'bg-zinc-800'}`}
         percent={entry.progressPercent}

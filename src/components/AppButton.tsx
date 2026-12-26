@@ -1,36 +1,40 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { LoaderCircle } from 'lucide-react';
+import { getAppButtonClassName, type AppButtonSize, type AppButtonVariant } from '@/components/appButtonStyles';
 
 interface AppButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'add' | 'logout' | 'navigation';
+  variant?: AppButtonVariant;
+  size?: AppButtonSize;
   icon?: ReactNode;
+  fullWidth?: boolean;
+  loading?: boolean;
   children: ReactNode;
 }
 
-export default function AppButton({
+const AppButton = forwardRef<HTMLButtonElement, AppButtonProps>(function AppButton({
   variant = 'primary',
+  size = 'md',
   icon,
+  fullWidth = false,
+  loading = false,
   children,
   className = '',
+  disabled,
   ...buttonProps
-}: AppButtonProps) {
-  const variants = {
-    primary: 'app-button app-button-primary',
-    secondary: 'app-button app-button-secondary',
-    danger: 'app-button app-button-danger',
-    ghost: 'app-button app-button-ghost',
-    add: 'app-button-add',
-    logout: 'app-button-logout',
-    navigation: 'app-button-navigation',
-  };
-  const isSpecialAction = variant === 'add' || variant === 'logout' || variant === 'navigation';
-
+}, ref) {
   return (
     <button
-      className={`${isSpecialAction ? '' : 'flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60'} ${variants[variant]} ${className}`}
+      aria-busy={loading || undefined}
+      className={getAppButtonClassName({ variant, size, fullWidth, className })}
+      disabled={disabled || loading}
+      ref={ref}
       {...buttonProps}
     >
-      {icon}
+      {loading ? <LoaderCircle aria-hidden="true" className="animate-spin" size={size === 'sm' ? 14 : 16} /> : icon}
       {children}
     </button>
   );
-}
+});
+
+export default AppButton;
+

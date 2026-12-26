@@ -1,4 +1,5 @@
 import AppInput from '@/components/AppInput';
+import AppToggleButton from '@/components/AppToggleButton';
 import DateField from '@/components/DateField';
 import SelectModalField from '@/components/SelectModalField';
 import type { RoutineProgramMode } from '@/domain/routineAssignment';
@@ -44,15 +45,9 @@ export default function RoutineProgramConfig(props: RoutineProgramConfigProps) {
         <legend>Modo de programación</legend>
         <div className="mt-1.5 grid grid-cols-2 rounded-xl border border-zinc-800 bg-zinc-950 p-1">
           {(['SINGLE_DAY', 'CYCLE'] as const).map((mode) => (
-            <button
-              aria-pressed={props.programMode === mode}
-              className={`min-h-9 rounded-lg px-2 text-xs font-semibold normal-case ${props.programMode === mode ? 'bg-brand-600 text-white' : 'text-zinc-400 hover:bg-zinc-900'}`}
-              key={mode}
-              onClick={() => props.onModeChange(mode)}
-              type="button"
-            >
+            <AppToggleButton className="normal-case" key={mode} onClick={() => props.onModeChange(mode)} selected={props.programMode === mode} size="sm">
               {mode === 'SINGLE_DAY' ? 'Una fecha' : 'Ciclo'}
-            </button>
+            </AppToggleButton>
           ))}
         </div>
       </fieldset>

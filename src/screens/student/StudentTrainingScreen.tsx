@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import AppButton from '@/components/AppButton';
 import { useStudentRoutineAssignment } from '@/app/useStudentRoutineAssignment';
 import LoadingState from '@/components/LoadingState';
 import FeedbackMessage from '@/components/FeedbackMessage';
@@ -132,9 +133,9 @@ export default function StudentTrainingScreen({ profile, target, onBack }: Stude
     return (
       <div className="space-y-4">
         <div className="sticky top-0 z-30 flex items-center justify-between gap-2 pb-2" style={{ backgroundColor: 'var(--tenant-background)' }}>
-          <button className="flex min-h-11 items-center gap-2 text-sm font-semibold text-zinc-300" onClick={onBack} type="button">
-            <ArrowLeft aria-hidden="true" size={17} /> Entrenar
-          </button>
+          <AppButton icon={<ArrowLeft aria-hidden="true" size={17} />} onClick={onBack} size="lg" type="button" variant="ghost">
+            Entrenar
+          </AppButton>
           <StudentWhatsappContact />
         </div>
         <FeedbackMessage

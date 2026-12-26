@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { CalendarDays } from 'lucide-react';
+import AppIconButton from '@/components/AppIconButton';
 
 interface DateFieldProps {
   value: string;
@@ -23,10 +24,10 @@ export default function DateField({ value, onChange, ariaLabel, disabled = false
         type="date"
         value={value}
       />
-      <button
-        aria-label={`Abrir ${ariaLabel.toLocaleLowerCase()}`}
-        className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-brand-500 transition-colors hover:bg-brand-950/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50"
+      <AppIconButton
+        className="absolute right-1 top-1/2 -translate-y-1/2"
         disabled={disabled}
+        label={`Abrir ${ariaLabel.toLocaleLowerCase()}`}
         onClick={() => {
           const input = inputRef.current;
           if (!input) return;
@@ -36,10 +37,11 @@ export default function DateField({ value, onChange, ariaLabel, disabled = false
             input.click();
           }
         }}
-        type="button"
+        size="sm"
+        tone="brand"
       >
         <CalendarDays aria-hidden="true" size={16} />
-      </button>
+      </AppIconButton>
     </span>
   );
 }

@@ -276,24 +276,107 @@
     background-color: color-mix(in srgb, var(--tenant-accent, #a1a1aa) 30%, var(--tenant-surface, #fff9f6));
   }
 
-  .app-button-navigation {
-    @apply flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400;
-    color: var(--tenant-muted, #76696d);
+  .app-button-outline {
+    border-color: color-mix(in srgb, currentColor 45%, transparent);
+    background: transparent;
+    color: var(--tenant-primary, #71717a);
   }
 
-  .app-button-navigation:hover {
-    background-color: color-mix(in srgb, var(--tenant-accent, #a1a1aa) 30%, var(--tenant-surface, #fff9f6));
-    color: var(--tenant-text, #2b2528);
+  .app-button-outline:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 12%, transparent);
   }
 
-  .modal-close-button {
-    color: var(--tenant-muted, #76696d);
+  .app-button-danger-outline {
+    border-color: color-mix(in srgb, var(--tenant-danger, #b42318) 55%, var(--tenant-border, #e5d8d2));
+    background: transparent;
+    color: color-mix(in srgb, var(--tenant-danger, #b42318) 70%, var(--tenant-text, #2b2528));
+  }
+
+  .app-button-danger-outline:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--tenant-danger, #b42318) 10%, transparent);
+  }
+
+  .app-icon-button {
+    @apply inline-flex shrink-0 items-center justify-center border border-transparent transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2;
+    outline-color: var(--tenant-primary, #71717a);
+    color: var(--icon-button-color, var(--tenant-muted, #76696d));
+  }
+
+  .app-icon-button-brand {
+    --icon-button-color: var(--tenant-primary, #71717a);
+    --icon-button-color-hover: var(--tenant-primary, #71717a);
+  }
+
+  .app-icon-button-danger {
+    --icon-button-color: color-mix(in srgb, var(--tenant-danger, #b42318) 70%, var(--tenant-text, #2b2528));
+    --icon-button-color-hover: color-mix(in srgb, var(--tenant-danger, #b42318) 85%, var(--tenant-text, #2b2528));
+  }
+
+  .app-icon-button-ghost:hover:not(:disabled),
+  .app-icon-button-outline:hover:not(:disabled) {
+    background: var(--tenant-control-hover, var(--tenant-soft-accent, #e8ddea));
+    color: var(--icon-button-color-hover, var(--tenant-text, #2b2528));
+  }
+
+  .app-icon-button-outline {
+    border-color: var(--tenant-border, #e5d8d2);
+  }
+
+  .app-icon-button-soft {
     background-color: color-mix(in srgb, var(--tenant-accent, #d8bac4) 18%, var(--tenant-surface, #fff9f6));
   }
 
-  .modal-close-button:hover {
-    color: var(--tenant-text, #2b2528);
+  .app-icon-button-soft:hover:not(:disabled) {
     background-color: color-mix(in srgb, var(--tenant-accent, #d8bac4) 30%, var(--tenant-surface, #fff9f6));
+    color: var(--tenant-text, #2b2528);
+  }
+
+  .app-icon-button-solid {
+    border-color: var(--tenant-primary, #71717a);
+    background: var(--tenant-primary, #71717a);
+    color: var(--tenant-on-primary, #ffffff);
+  }
+
+  .app-icon-button-solid:hover:not(:disabled) {
+    background: var(--tenant-primary-hover, var(--tenant-primary, #71717a));
+  }
+
+  .app-toggle-button {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-transparent font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2;
+    outline-color: var(--tenant-primary, #71717a);
+    color: var(--tenant-muted, #76696d);
+  }
+
+  .app-toggle-button-chip {
+    border-color: var(--tenant-border, #e5d8d2);
+    background: var(--tenant-surface, #fff9f6);
+  }
+
+  .app-toggle-button[aria-pressed="false"]:hover:not(:disabled) {
+    background: var(--tenant-control-hover, var(--tenant-soft-accent, #e8ddea));
+    color: var(--tenant-text, #2b2528);
+  }
+
+  .app-toggle-button[aria-pressed="true"] {
+    border-color: var(--tenant-secondary, #52525b);
+    background: var(--tenant-secondary, #52525b);
+    color: var(--tenant-on-secondary, #fafafa);
+  }
+
+  .app-toggle-button-chip[aria-pressed="true"] {
+    border-color: var(--tenant-primary, #71717a);
+    background: var(--tenant-soft-accent, #e8ddea);
+    color: var(--tenant-primary, #71717a);
+  }
+
+  .app-surface-button {
+    @apply text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2;
+    outline-color: var(--tenant-primary, #71717a);
+  }
+
+  .app-surface-button[data-selected="true"] {
+    border-color: color-mix(in srgb, var(--tenant-primary, #71717a) 24%, var(--tenant-border, #e5d8d2));
+    background-color: color-mix(in srgb, var(--tenant-accent, #a1a1aa) 30%, var(--tenant-surface, #fff9f6));
   }
 }
 

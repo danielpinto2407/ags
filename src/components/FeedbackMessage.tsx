@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import AppButton from '@/components/AppButton';
 
 interface FeedbackMessageProps {
   kind: 'error' | 'success' | 'warning' | 'info';
@@ -33,14 +34,9 @@ export default function FeedbackMessage({ kind, message, className = '', onRetry
   return (
     <div className={`flex items-center justify-between gap-3 ${baseClass}`} role={role}>
       <p className="min-w-0 flex-1">{message}</p>
-      <button
-        className={`flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold hover:bg-[color-mix(in_srgb,currentColor_12%,transparent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 ${retryStyles[kind]}`}
-        onClick={onRetry}
-        type="button"
-      >
-        <RefreshCw aria-hidden="true" size={13} />
+      <AppButton className={retryStyles[kind]} icon={<RefreshCw aria-hidden="true" size={13} />} onClick={onRetry} size="sm" type="button" variant="outline">
         Reintentar
-      </button>
+      </AppButton>
     </div>
   );
 }

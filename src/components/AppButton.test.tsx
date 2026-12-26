@@ -1,8 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import AppButton from './AppButton';
+import AppIconButton from './AppIconButton';
+import AppSurfaceButton from './AppSurfaceButton';
+import AppToggleButton from './AppToggleButton';
 
-describe('AppButton', () => {
+describe('button primitives', () => {
   it('renders shared add actions with their icon, label and disabled state', () => {
     const markup = renderToStaticMarkup(
       <AppButton disabled icon={<span>+</span>} type="button" variant="add">Crear ejercicio</AppButton>,
@@ -25,14 +28,41 @@ describe('AppButton', () => {
     expect(markup).toContain('Cerrar Sesión');
   });
 
-  it('renders icon navigation actions with an accessible label', () => {
+  it('renders icon-only actions through AppIconButton with an accessible name', () => {
     const markup = renderToStaticMarkup(
-      <AppButton aria-label="Semana anterior" className="h-10 w-10" type="button" variant="navigation"><span aria-hidden="true">←</span></AppButton>,
+      <AppIconButton label="Semana anterior" size="lg" tone="danger" variant="outline"><span aria-hidden="true">←</span></AppIconButton>,
     );
 
-    expect(markup).toContain('app-button-navigation');
+    expect(markup).toContain('app-icon-button-outline');
+    expect(markup).toContain('app-icon-button-danger');
+    expect(markup).toContain('h-11 w-11');
     expect(markup).toContain('aria-label="Semana anterior"');
-    expect(markup).toContain('aria-hidden="true"');
+    expect(markup).toContain('title="Semana anterior"');
     expect(markup).toContain('type="button"');
+  });
+
+  it('applies size, width and loading state to command buttons', () => {
+    const markup = renderToStaticMarkup(
+      <AppButton fullWidth icon={<span>i</span>} loading size="sm" variant="secondary">Guardar</AppButton>,
+    );
+
+    expect(markup).toContain('min-h-9');
+    expect(markup).toContain('w-full');
+    expect(markup).toContain('app-button-secondary');
+    expect(markup).toContain('aria-busy="true"');
+    expect(markup).toContain('disabled=""');
+    expect(markup).not.toContain('<span>i</span>');
+  });
+
+  it('exposes the selected state of toggle buttons and the visual state of surface buttons', () => {
+    const toggle = renderToStaticMarkup(<AppToggleButton appearance="chip" selected>Activas</AppToggleButton>);
+    const surface = renderToStaticMarkup(<AppSurfaceButton aria-expanded selected>Fila</AppSurfaceButton>);
+
+    expect(toggle).toContain('aria-pressed="true"');
+    expect(toggle).toContain('app-toggle-button-chip');
+    expect(toggle).toContain('type="button"');
+    expect(surface).toContain('data-selected="true"');
+    expect(surface).toContain('aria-expanded="true"');
+    expect(surface).toContain('type="button"');
   });
 });

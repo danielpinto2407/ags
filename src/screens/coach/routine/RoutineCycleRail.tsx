@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight, Dumbbell } from 'lucide-react';
 import type { RefObject } from 'react';
-import AppButton from '@/components/AppButton';
+import AppIconButton from '@/components/AppIconButton';
 import AppInput from '@/components/AppInput';
+import AppSurfaceButton from '@/components/AppSurfaceButton';
 
 interface RoutineCycleDay {
   position: number;
@@ -46,24 +47,24 @@ export default function RoutineCycleRail({
         <span className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Selecciona una rutina</span>
         {days.length > 1 && (
           <div className="flex shrink-0 items-center gap-1">
-            <AppButton aria-label="Rutinas anteriores" className="h-8 w-8 border border-zinc-800" onClick={() => onScroll(-1)} title="Rutinas anteriores" type="button" variant="navigation">
+            <AppIconButton label="Rutinas anteriores" onClick={() => onScroll(-1)} size="sm" variant="outline">
               <ChevronLeft aria-hidden="true" size={16} />
-            </AppButton>
-            <AppButton aria-label="Rutinas siguientes" className="h-8 w-8 border border-zinc-800" onClick={() => onScroll(1)} title="Rutinas siguientes" type="button" variant="navigation">
+            </AppIconButton>
+            <AppIconButton label="Rutinas siguientes" onClick={() => onScroll(1)} size="sm" variant="outline">
               <ChevronRight aria-hidden="true" size={16} />
-            </AppButton>
+            </AppIconButton>
           </div>
         )}
       </div>
       <div aria-label="Rutinas del ciclo" className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain scroll-smooth pb-1" ref={railRef} role="group">
         {days.map((day) => (
-          <button
+          <AppSurfaceButton
             aria-label={`Seleccionar rutina ${day.position}: ${day.title}, ${day.items.length} ${day.items.length === 1 ? 'ejercicio' : 'ejercicios'}`}
             aria-pressed={selectedDayPosition === day.position}
-            className={`flex min-h-14 w-36 shrink-0 snap-start items-center gap-2 rounded-xl border p-2 text-left transition-colors ${selectedDayPosition === day.position ? 'border-brand-700 bg-brand-950/30' : 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800/60'}`}
+            className={`flex min-h-14 w-36 shrink-0 snap-start items-center gap-2 rounded-xl border p-2 ${selectedDayPosition === day.position ? '' : 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800/60'}`}
             key={day.position}
             onClick={() => onSelectedDayChange(day.position)}
-            type="button"
+            selected={selectedDayPosition === day.position}
           >
             <span aria-hidden="true" className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${selectedDayPosition === day.position ? 'bg-brand-900 text-brand-100' : 'bg-zinc-800 text-zinc-300'}`}>
               <Dumbbell size={14} />
@@ -72,7 +73,7 @@ export default function RoutineCycleRail({
               <span className="block truncate text-xs font-bold text-white">{day.title}</span>
               <span className="mt-0.5 block truncate text-[10px] text-zinc-400">{day.items.length} {day.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span>
             </span>
-          </button>
+          </AppSurfaceButton>
         ))}
       </div>
       {incompleteCycleDays.length > 0 && (

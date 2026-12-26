@@ -1,6 +1,8 @@
 import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Dumbbell, Eye, Play } from 'lucide-react';
 import { useState } from 'react';
 import AppButton from '@/components/AppButton';
+import AppIconButton from '@/components/AppIconButton';
+import AppToggleButton from '@/components/AppToggleButton';
 import Header from '@/components/Header';
 import EmptyState from '@/components/EmptyState';
 import LoadingState from '@/components/LoadingState';
@@ -96,18 +98,18 @@ export default function StudentRoutines({ profile, initialDate, onStartTraining 
 
       <section aria-label="Calendario de entrenamientos" className="rounded-2xl border border-zinc-800 bg-zinc-900 p-3">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <AppButton aria-label="Semana anterior" className="h-10 w-10 shrink-0" onClick={() => changeWeek(-7)} type="button" variant="navigation">
+          <AppIconButton className="shrink-0" label="Semana anterior" onClick={() => changeWeek(-7)}>
             <ChevronLeft aria-hidden="true" size={18} />
-          </AppButton>
+          </AppIconButton>
           <div className="min-w-0 text-center">
             <p className="truncate text-xs font-semibold text-zinc-200">
               Semana del {formatLocalDate(weekDates[0], { day: 'numeric', month: 'long' })} al {formatLocalDate(weekDates[6], { day: 'numeric', month: 'long' })}
             </p>
             <p className="text-[10px] text-zinc-500">{isSelectedDateToday ? 'Hoy' : formatLocalDate(selectedDate)}</p>
           </div>
-          <AppButton aria-label="Semana siguiente" className="h-10 w-10 shrink-0" onClick={() => changeWeek(7)} type="button" variant="navigation">
+          <AppIconButton className="shrink-0" label="Semana siguiente" onClick={() => changeWeek(7)}>
             <ChevronRight aria-hidden="true" size={18} />
-          </AppButton>
+          </AppIconButton>
         </div>
         <div aria-label="Días de la semana" className="grid grid-cols-7 gap-1" role="group">
           {weekDates.map((date) => {
@@ -116,18 +118,17 @@ export default function StudentRoutines({ profile, initialDate, onStartTraining 
             const hasExecution = state.executionDates.includes(date);
             const isToday = date === today;
             return (
-              <button
+              <AppToggleButton
                 aria-label={`${new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(dateObject)}${isToday ? ', hoy' : ''}${hasExecution ? ', entrenamiento registrado' : ''}`}
-                aria-pressed={isSelected}
-                className={`flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[10px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 ${isSelected ? 'bg-brand-600 font-bold text-white' : 'text-zinc-400 hover:bg-zinc-800'}`}
+                className="min-w-0 flex-col !gap-1 !px-0 !min-h-[58px] !text-[10px]"
                 key={date}
                 onClick={() => setSelectedDate(date)}
-                type="button"
+                selected={isSelected}
               >
                 <span className="uppercase">{weekday}</span>
                 <span className="text-xs">{date.slice(8, 10).replace(/^0/, '')}</span>
                 <span aria-hidden="true" className={`h-1 w-1 rounded-full ${hasExecution ? 'bg-brand-200' : isToday && !isSelected ? 'bg-brand-400' : 'bg-transparent'}`} />
-              </button>
+              </AppToggleButton>
             );
           })}
         </div>
@@ -179,10 +180,10 @@ export default function StudentRoutines({ profile, initialDate, onStartTraining 
                     <span className="block text-[9px] text-zinc-400">{formatExecutionCounts(state.execution)}</span>
                   </span>
                 </div>
-                <button className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-zinc-700 text-sm font-semibold text-zinc-100 hover:bg-zinc-800" onClick={() => openTraining(executionChoice)} type="button">
+                <AppButton className="mt-3" fullWidth onClick={() => openTraining(executionChoice)} size="lg" type="button" variant="secondary">
                   {state.execution.status === 'IN_PROGRESS' && isSelectedDateToday ? 'Continuar' : 'Ver entrenamiento'}
                   <ChevronRight aria-hidden="true" size={16} />
-                </button>
+                </AppButton>
               </article>
             ) : (
               <EmptyState compact icon={Dumbbell} title="Aún no has empezado un entrenamiento en esta fecha." />
@@ -224,15 +225,16 @@ export default function StudentRoutines({ profile, initialDate, onStartTraining 
                     ) : (
                       <span className="shrink-0 text-[9px] text-zinc-400">Fecha asignada</span>
                     )}
-                    <button
-                      aria-label={`${isViewOnly ? 'Consultar' : unavailable ? 'No disponible' : 'Abrir'} ${choice.day.title}`}
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 ${unavailable ? 'cursor-not-allowed bg-zinc-800 text-zinc-500' : 'bg-brand-700 text-white hover:bg-brand-600'}`}
+                    <AppIconButton
                       disabled={unavailable}
+                      label={`${isViewOnly ? 'Consultar' : unavailable ? 'No disponible' : 'Abrir'} ${choice.day.title}`}
                       onClick={() => openTraining(choice)}
-                      type="button"
+                      round
+                      size="lg"
+                      variant="solid"
                     >
                       {isViewOnly ? <Eye aria-hidden="true" size={17} /> : <Play aria-hidden="true" fill="currentColor" size={16} />}
-                    </button>
+                    </AppIconButton>
                   </div>
                 </article>
               );

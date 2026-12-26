@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { MessageCircle } from 'lucide-react';
 import AppButton from '@/components/AppButton';
+import { getAppButtonClassName } from '@/components/appButtonStyles';
 import FeedbackMessage from '@/components/FeedbackMessage';
 import ModalShell from '@/components/ModalShell';
 import { useStudentWhatsappContact } from '@/app/useStudentWhatsappContact';
@@ -38,15 +39,18 @@ export default function StudentWhatsappContact() {
 
   return (
     <>
-      <button
+      <AppButton
         aria-label="Contactar a mi coach por WhatsApp"
-        className="app-button app-button-secondary flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition-colors"
+        className="shrink-0 gap-1.5 !px-2.5 text-xs"
+        icon={<MessageCircle aria-hidden="true" size={19} />}
         onClick={() => setOpen(true)}
         ref={triggerRef}
+        size="lg"
         type="button"
+        variant="secondary"
       >
-        <MessageCircle aria-hidden="true" size={19} /> WhatsApp
-      </button>
+        WhatsApp
+      </AppButton>
       {open && (
         <ModalShell contentRef={dialogRef} darkBackdrop onClose={() => setOpen(false)} onKeyDown={handleDialogKeyDown} size="sm" title="Contactar a tu coach">
           {avatarUrl && !imageFailed && (
@@ -59,7 +63,7 @@ export default function StudentWhatsappContact() {
           <div className="mt-5 flex flex-wrap justify-end gap-2">
             <AppButton onClick={() => setOpen(false)} type="button" variant="secondary">Cancelar</AppButton>
             {contact && (
-              <a className="app-button app-button-primary flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold" href={`https://wa.me/${contact.number}`} rel="noopener noreferrer" target="_blank">
+              <a className={getAppButtonClassName()} href={`https://wa.me/${contact.number}`} rel="noopener noreferrer" target="_blank">
                 <MessageCircle aria-hidden="true" size={16} /> Abrir WhatsApp
               </a>
             )}

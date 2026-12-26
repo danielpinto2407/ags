@@ -4,7 +4,7 @@ Inventario de todo lo reutilizable en la interfaz: componentes compartidos, comp
 
 Reglas de mantenimiento:
 
-- Todo archivo `.tsx` de `src/components/` y de las subcarpetas de `src/screens/` debe aparecer aquí por su nombre entre comillas invertidas; `src/domain/sharedUiContract.test.ts` falla si falta alguno.
+- Todo archivo `.tsx` de `src/components/` y de las subcarpetas de `src/screens/` debe aparecer aquí por su nombre entre comillas invertidas; `src/domain/sharedUiContract.test.ts` falla si falta alguno. Las reglas de uso (botones, inputs, enlaces, clics) las hace cumplir `src/domain/uiPrimitivesContract.test.ts`.
 - Al crear, renombrar, ampliar (props/variantes) o eliminar un componente, actualiza su fila en el mismo cambio.
 - "Usado en" lista los consumidores reales verificados; actualízalo cuando cambie la reutilización.
 
@@ -22,7 +22,11 @@ Reglas de mantenimiento:
 | Celular de WhatsApp (Colombia) | `ColombianPhoneField` + `isColombianMobileNumber` | Validar/formatear el número en la pantalla |
 | Foto de perfil / logo con subida | `ProfileImagePicker` | Input file propio |
 | Mostrar imagen de perfil/logo con fallback | `ProfileMediaImage` | `<img>` sin fallback |
-| Botón de acción | `AppButton` (`primary`, `secondary`, `danger`, `ghost`, `add`, `logout`, `navigation`) | Repetir geometría `bg-brand-500 rounded-xl…` |
+| Botón de acción (guardar, enviar, cancelar, reintentar, texto con icono) | `AppButton` (`primary`, `secondary`, `outline`, `danger`, `danger-outline`, `ghost`, `add`, `logout`; `size` `sm`/`md`/`lg`; `loading`; `fullWidth`) | Repetir geometría `bg-brand-500 rounded-xl…` o un `<button>` con clases propias |
+| Botón solo-icono (cerrar, editar, mover, quitar, recargar, mostrar contraseña, semana anterior/siguiente) | `AppIconButton` (`label` obligatorio) | `AppButton` con `h-10 w-10 !px-0` o `<button aria-label>` a mano |
+| Pestañas, segmentos, filtros y chips de opción única | `AppToggleButton` (`selected`, `appearance` `segment`/`chip`) | `<button aria-pressed>` con `bg-brand-600` condicional |
+| Fila, tarjeta o pestaña con contenido libre que es un botón (desplegar detalle, elegir de una lista, tile) | `AppSurfaceButton` (`selected`, ARIA del llamador) | `<button className="text-left …">` crudo |
+| Enlace con apariencia de botón (`<a href>`) | `getAppButtonClassName` (`appButtonStyles.ts`) | Copiar `app-button app-button-primary …` |
 | Activar/archivar/suspender algo reversible | `StatusToggle` | Switch propio o botón sin confirmación |
 | Diálogo / hoja inferior / selector | `ModalShell` | Overlay `fixed inset-0` propio |
 | Confirmar acción destructiva | `ConfirmModal` | `window.confirm` / `alert` |
@@ -58,15 +62,19 @@ Reglas de mantenimiento:
 
 | Componente | Props clave | Comportamiento | Usado en |
 |---|---|---|---|
-| `AppButton` | `variant?` (`primary` por defecto, `secondary`, `danger`, `ghost`, `add`, `logout`, `navigation`), `icon?`, `children`, `...ButtonHTMLAttributes` | `primary/secondary/danger/ghost` comparten geometría (`min-h-10 rounded-xl`) y clases `app-button-*` de `index.css`; `add`, `logout` y `navigation` son acciones especiales con su propia clase. Disabled ya estilizado. Botón solo-icono: `className="h-11 w-11 !px-0"` (y `!min-h-9` si es más bajo que 40 px) con `aria-label`. | CreateExerciseModal, InviteMemberModal, LoadMoreFooter, ScreenBoundary, StudentWhatsappContact, WorkoutCommentsPanel, CoachBrandingSettings, CoachWhatsappSettings, RoutineCycleRail, CoachExerciseLibrary, CoachProfile, CoachStudents, StudentProfile, StudentRoutines, PlatformTenantsSection, PlatformEquipmentSection, LoginScreen, PasswordRecoveryScreen |
-| `StatusToggle` | `itemName`, `active`, `activeLabel`, `inactiveLabel`, `confirmActiveTitle`, `confirmInactiveTitle`, `onChange(active) => Promise<void>` | Switch `role="switch"` que siempre confirma con `ConfirmModal` antes de cambiar y se cierra al terminar o cancelar. | CoachMemberCard, CoachExerciseLibraryCard, PlatformCoachesSection, PlatformEquipmentSection |
+| `AppButton` | `variant?` (`primary` por defecto, `secondary`, `outline`, `danger`, `danger-outline`, `ghost`, `add`, `logout`), `size?` (`sm` 36 px · `md` 40 px por defecto · `lg` 44 px), `icon?`, `loading?`, `fullWidth?`, `children`, `ref`, `...ButtonHTMLAttributes` | Acciones con texto. Las variantes de comando comparten geometría (`flex`, `rounded-xl`) y clases `app-button-*` de `index.css`; `add` y `logout` son acciones especiales con su propia clase. `loading` sustituye el icono por un spinner, desactiva el botón y pone `aria-busy`. `outline` toma el color del texto actual (por defecto el primario) y sirve para acciones secundarias con énfasis o sobre cajas de feedback; `danger-outline` es la acción destructiva sin confirmación fuerte (p. ej. cancelar una invitación); `ghost` es la acción de texto sin borde ("Ver todas", "Cancelar", "Volver"). Un botón que no debe ocupar todo el ancho en un contenedor en bloque usa `className="w-fit"`. | App, ConfirmModal, CreateExerciseModal, FeedbackMessage, InviteMemberModal, LoadMoreFooter, ProfileImagePicker, ScreenBoundary, StudentWhatsappContact, InvitationAcceptanceScreen, LoginScreen, PasswordRecoveryScreen, CoachDashboard, CoachExerciseLibrary, CoachProfile, CoachStudents, CoachBrandingSettings, CoachWhatsappSettings, RoutineExerciseComposer, RoutineProgramActions, PlatformAuditSection, PlatformCoachesSection, PlatformTenantsSection, StudentHome, StudentProfile, StudentProgress, StudentRoutines, StudentTrainingScreen, StudentTrainingExerciseCard, StudentTrainingHeader |
+| `AppIconButton` | `label` (obligatorio: `aria-label` y tooltip; `title?` lo sustituye), `children` (icono), `variant?` (`ghost` por defecto, `outline`, `soft`, `solid`), `tone?` (`neutral` por defecto, `brand`, `danger`; solo afecta a `ghost`/`outline`), `size?` (`sm` 32 px, `md` 40 px por defecto, `lg` 44 px), `round?`, `...ButtonHTMLAttributes` | Único botón solo-icono. `type="button"` por defecto. `soft` es el cierre de `ModalShell`; `solid` la acción primaria compacta (agregar, enviar, abrir). Para posicionarlo sobre un campo usa `className="absolute right-1 top-1/2 -translate-y-1/2"`. Prefiere `md`/`lg` en filas con toques frecuentes (≥ 40 px); `sm` solo en controles densos dentro de otro control. | DateField, Header, ModalShell, PasswordField, WorkoutCommentsPanel, LoginScreen, StudentDetail, CoachExerciseLibraryCard, RoutineCycleRail, RoutineExerciseItemCard, PlatformAdminChrome, PlatformEquipmentSection, StudentRoutines |
+| `AppToggleButton` | `selected` (→ `aria-pressed`), `appearance?` (`segment` por defecto, `chip`), `size?` (`sm` 36 px, `md` 40 px por defecto), `icon?`, `children`, `...ButtonHTMLAttributes` | Opción de un grupo de selección única (pestañas, segmentos, filtros, días de la semana, dificultad). `segment` sin borde cuando no está activo y relleno con el color secundario del tema cuando sí; `chip` con borde y superficie, activo en acento suave con borde primario (igual que los chips de equipo). El contenedor (grid/flex) lo pone el llamador. | ExerciseDefinitionFields, CoachExerciseLibrary, CoachStudents, RoutineProgramConfig, PlatformAdminChrome, StudentRoutines |
+| `AppSurfaceButton` | `selected?` (solo visual: `data-selected`), `...ButtonHTMLAttributes` | Botón que envuelve contenido libre: filas desplegables, tarjetas, tiles y pestañas con icono y texto. Aporta `type="button"`, alineación a la izquierda, foco visible y el estado seleccionado del tema; la geometría (`flex`, padding, radio) y el ARIA (`aria-expanded`, `aria-pressed`, `aria-current`) los pone el llamador. Cuando una fila es seleccionable no pongas `bg-*`/`border-*` fijos en el estado activo: el seleccionado ya los aplica. | BottomNav, CoachMemberCard, CoachDashboard, CoachExerciseLibraryCard, RoutineCycleRail, CoachWorkoutHistoryEntrySummary, PlatformTenantList |
+| `appButtonStyles.ts` (`getAppButtonClassName`) | `variant?`, `size?`, `fullWidth?`, `className?` | Única fuente de las clases de `AppButton`; también para un `<a href>` con apariencia de botón. | AppButton, StudentWhatsappContact |
+| `StatusToggle` | `itemName`, `active`, `activeLabel`, `inactiveLabel`, `confirmActiveTitle`, `confirmInactiveTitle`, `onChange(active) => Promise<void>` | Switch `role="switch"` que siempre confirma con `ConfirmModal` antes de cambiar y se cierra al terminar o cancelar. Su `<button>` es el único control propio permitido junto con los disparadores de `SelectModalField`. | CoachMemberCard, CoachExerciseLibraryCard, PlatformCoachesSection, PlatformEquipmentSection |
 
 ## 3. Modales y overlays
 
 | Componente | Props clave | Comportamiento | Usado en |
 |---|---|---|---|
-| `ModalShell` | `title`, `subtitle?`, `children`, `onClose`, `closeLabel?`, `size?` (`sm` \| `md` \| `lg`), `contentRef?`, `form?` + `onSubmit?`, `onKeyDown?`, `darkBackdrop?` | Único shell de diálogo: portal, hoja inferior en móvil / panel centrado en escritorio, cierre por X, fondo y Escape, bloqueo de scroll y variables `--tenant-*` heredadas. Con `form` renderiza el `<form>`: no anides otro. | ConfirmModal, CreateExerciseModal, InviteMemberModal, SelectModalField, StudentWhatsappContact |
-| `ConfirmModal` | `title`, `message`, `confirmLabel?`, `cancelLabel?`, `danger?`, `busy?`, `onConfirm`, `onClose` | Confirmación destructiva/masiva con estado ocupado; no muta antes de confirmar. | StatusToggle, CoachProgramRoutine |
+| `ModalShell` | `title`, `subtitle?`, `children`, `onClose`, `closeLabel?`, `size?` (`sm` \| `md` \| `lg`), `contentRef?`, `form?` + `onSubmit?`, `onKeyDown?`, `darkBackdrop?` | Único shell de diálogo: portal, hoja inferior en móvil / panel centrado en escritorio, cierre por X (`AppIconButton` `soft`), fondo y Escape, bloqueo de scroll y variables `--tenant-*` heredadas (incluidas las de hover, `on-secondary` y `danger` que usan los botones). Con `form` renderiza el `<form>`: no anides otro. | ConfirmModal, CreateExerciseModal, InviteMemberModal, SelectModalField, StudentWhatsappContact |
+| `ConfirmModal` | `title`, `message`, `confirmLabel?`, `cancelLabel?`, `danger?`, `busy?`, `onConfirm`, `onClose` | Confirmación destructiva/masiva con estado ocupado; no muta antes de confirmar. Botones: cancelar `AppButton` `ghost`, confirmar `primary` (o `danger`). | StatusToggle, CoachProgramRoutine |
 | `CreateExerciseModal` | `onClose`, `onSave(input)`, `exercise?` (edición), `equipmentOptions?` | Crear/editar ejercicio del gimnasio con validación de dominio y `ExerciseDefinitionFields`. | CoachExerciseLibrary |
 | `InviteMemberModal` | `onClose` | Formulario de invitación de alumna por email (flujo de servidor). | CoachStudents |
 | `StudentWhatsappContact` | — | Botón "WhatsApp" de la alumna que abre `ModalShell` con el contacto de su coach; datos vía `useStudentWhatsappContact` y error con `FeedbackMessage onRetry`. | Header, StudentTrainingHeader, StudentTrainingScreen |
@@ -118,7 +126,7 @@ Reglas de mantenimiento:
 
 | Componente | Responsabilidad | Usa |
 |---|---|---|
-| `CoachExerciseLibraryCard` (card de ejercicio) | Fila colapsable (`aria-expanded`) con origen Catálogo/Gimnasio, detalle, video, copiar, editar y archivar. | ExerciseVideoPreview, StatusToggle |
+| `CoachExerciseLibraryCard` (card de ejercicio) | Fila colapsable (`aria-expanded`) con origen Catálogo/Gimnasio, detalle, video, copiar, editar y archivar. | ExerciseVideoPreview, StatusToggle, AppSurfaceButton, AppIconButton |
 | `CoachExerciseLibraryFilters` | Búsqueda + filtros de enfoque, equipo y dificultad. | AppInput, SelectModalField |
 
 ### Coach – Perfil (`src/screens/coach/profile/`)
@@ -133,26 +141,26 @@ Reglas de mantenimiento:
 
 | Componente | Responsabilidad | Usa |
 |---|---|---|
-| `RoutineProgramConfig` | Alumna, modo (día único / ciclo), fecha, días del ciclo y repeticiones. | SelectModalField, DateField, AppInput |
-| `RoutineCycleRail` | Título del programa y carril de días del ciclo. | AppButton, AppInput |
-| `RoutineExerciseComposer` | Agregar ejercicio con prescripción (series, reps, carga, descanso, progresión). | SelectModalField, AppInput, AppTextarea, LoadWithUnitField |
+| `RoutineProgramConfig` | Alumna, modo (día único / ciclo), fecha, días del ciclo y repeticiones. | SelectModalField, DateField, AppInput, AppToggleButton |
+| `RoutineCycleRail` | Título del programa y carril de días del ciclo. | AppIconButton, AppSurfaceButton, AppInput |
+| `RoutineExerciseComposer` | Agregar ejercicio con prescripción (series, reps, carga, descanso, progresión). | SelectModalField, AppInput, AppTextarea, AppButton, LoadWithUnitField |
 | `RoutineDayExercisesSection` | Lista de ejercicios del día y su estado vacío. | EmptyState, RoutineExerciseItemCard |
-| `RoutineExerciseItemCard` (card de ejercicio programado) | Editar, mover y quitar un ejercicio del día. | AppInput, LoadWithUnitField |
-| `RoutineProgramActions` | Guardar / guardar y publicar. | — |
+| `RoutineExerciseItemCard` (card de ejercicio programado) | Editar, mover y quitar un ejercicio del día. | AppInput, AppIconButton, LoadWithUnitField |
+| `RoutineProgramActions` | Guardar / guardar y publicar. | AppButton |
 
 ### Coach – Historial de entrenamientos (`src/screens/coach/workout-history/`)
 
 | Componente | Responsabilidad | Usa |
 |---|---|---|
-| `CoachWorkoutHistoryEntrySummary` | Fila de una ejecución con estado y progreso. | ExecutionProgressBar |
+| `CoachWorkoutHistoryEntrySummary` | Fila de una ejecución con estado y progreso. | ExecutionProgressBar, AppSurfaceButton |
 | `CoachWorkoutHistoryDetail` | Detalle de series y comentarios. | LoadingState, FeedbackMessage, WorkoutCommentsPanel |
 
 ### Alumna – Entrenamiento (`src/screens/student/training/`)
 
 | Componente | Responsabilidad | Usa |
 |---|---|---|
-| `StudentTrainingHeader` | Encabezado del entrenamiento con progreso y volver. | ExecutionProgressBar, StudentWhatsappContact |
-| `StudentTrainingExerciseCard` (card de ejercicio de la alumna) | Prescripción, video, series y guardar. | ExerciseVideoPreview, TrainingSetFields |
+| `StudentTrainingHeader` | Encabezado del entrenamiento con progreso y volver. | AppButton, ExecutionProgressBar, StudentWhatsappContact |
+| `StudentTrainingExerciseCard` (card de ejercicio de la alumna) | Prescripción, video, series y guardar. | AppButton, ExerciseVideoPreview, TrainingSetFields |
 | `TrainingSetFields` | Serie: hecha, reps, carga + unidad, RIR y RPE. | AppInput, LoadWithUnitField |
 
 ### Plataforma (`src/screens/platform/sections/`)
@@ -160,10 +168,10 @@ Reglas de mantenimiento:
 | Componente | Responsabilidad | Usa |
 |---|---|---|
 | `PlatformTenantsSection` | Crear/editar gimnasio. | AppInput, AppTextarea, AppSelect, AppButton, FeedbackMessage |
-| `PlatformTenantList` | Lista seleccionable de gimnasios. | — |
-| `PlatformCoachesSection` | Invitar coaches, reenviar/cancelar invitaciones y estado. | AppInput, AppSelect, StatusToggle, EmptyState, FeedbackMessage |
-| `PlatformEquipmentSection` | Opciones de equipo por gimnasio (crear, renombrar, archivar). | AppInput, AppButton, StatusToggle, EmptyState, LoadingState, FeedbackMessage |
-| `PlatformAuditSection` | Eventos de auditoría con filtros. | AppInput, AppSelect, EmptyState, FeedbackMessage |
+| `PlatformTenantList` | Lista seleccionable de gimnasios. | AppSurfaceButton |
+| `PlatformCoachesSection` | Invitar coaches, reenviar/cancelar invitaciones y estado. | AppInput, AppSelect, AppButton, StatusToggle, EmptyState, FeedbackMessage |
+| `PlatformEquipmentSection` | Opciones de equipo por gimnasio (crear, renombrar, archivar). | AppInput, AppIconButton, PlatformTenantList, StatusToggle, EmptyState, LoadingState, FeedbackMessage |
+| `PlatformAuditSection` | Eventos de auditoría con filtros. | AppInput, AppSelect, AppButton, EmptyState, FeedbackMessage |
 
 ### Pantallas (orquestadores, no reutilizables)
 
@@ -197,7 +205,7 @@ Una pantalla nueva consume un hook existente o uno nuevo en `src/app/`; nunca un
 
 ## 11. Clases y tokens globales (`src/index.css`, `tailwind.config.js`)
 
-- Botones: `app-button`, `app-button-primary|secondary|danger|ghost`, `app-button-add`, `app-button-logout`, `app-button-navigation` (aplícalos solo vía `AppButton`).
+- Botones: `app-button`, `app-button-primary|secondary|outline|danger|danger-outline|ghost` y `app-button-add|logout` (solo vía `AppButton` / `getAppButtonClassName`); `app-icon-button` + `-ghost|outline|soft|solid` y `-neutral|brand|danger` (solo vía `AppIconButton`); `app-toggle-button` + `-segment|chip` (solo vía `AppToggleButton`); `app-surface-button` (solo vía `AppSurfaceButton`). Todas leen variables `--tenant-*` con fallback; no escribas colores fijos ni `<button>` con clases propias.
 - Campos: `app-field` (outline de foco compartido por `AppInput`/`AppTextarea`/`AppSelect`; no lo uses a mano), `tenant-date-field`; inputs/selects/textarea dentro de `.tenant-app` heredan colores del tema.
 - Portada de entrenamiento: `workout-cover`.
 - Variables de tema: `--tenant-primary`, `--tenant-on-primary`, `--tenant-secondary`, `--tenant-background`, `--tenant-surface`, `--tenant-text`, `--tenant-muted`, `--tenant-border`, `--tenant-accent`, `--tenant-warm-accent`, `--tenant-soft-accent`, `--tenant-body-font`, `--tenant-display-font`.
@@ -205,7 +213,7 @@ Una pantalla nueva consume un hook existente o uno nuevo en `src/app/`; nunca un
 
 ## 12. Duplicación conocida (candidatos a consolidar)
 
-No copies estos patrones. Si tocas el área, migra al primitivo indicado (en un cambio aparte si es grande) y elimina la fila. Ya resueltos y protegidos por `sharedUiContract.test.ts`: `fieldClass`, `<select>`/`<textarea>` crudos fuera de `AppSelect`/`AppTextarea` y carga + unidad kg/lbs fuera de `LoadWithUnitField`.
+No copies estos patrones. Si tocas el área, migra al primitivo indicado (en un cambio aparte si es grande) y elimina la fila. Ya resueltos y protegidos por `sharedUiContract.test.ts`: `fieldClass`, `<select>`/`<textarea>` crudos fuera de `AppSelect`/`AppTextarea`, carga + unidad kg/lbs fuera de `LoadWithUnitField` y `<button>` crudos (solo `AppButton`, `AppIconButton`, `AppToggleButton`, `AppSurfaceButton`, `StatusToggle` y `SelectModalField` pueden renderizarlos).
 
 | Patrón duplicado | Dónde | Primitivo objetivo |
 |---|---|---|
@@ -214,4 +222,6 @@ No copies estos patrones. Si tocas el área, migra al primitivo indicado (en un 
 | `<input>` de fecha con estilos propios (`zinc-800/900`, no `AppInput`) | `DateField` | Alinear a las variables `--tenant-*` y `app-field` en un cambio aparte |
 | Error `<p role="alert">` propio en lugar de `FeedbackMessage` | `WorkoutCommentsPanel`, `LoadMoreFooter`, `ProfileImagePicker` | `FeedbackMessage` (revisar que el diseño compacto lo permita) |
 | Importa un repositorio directamente desde `src/components/` | `InviteMemberModal` (`invitationRepository`) | Mover estado y envío a un hook de `src/app/` |
-| Botones `<button>` crudos con clases propias (iconos mover/quitar, filas seleccionables, tabs) | RoutineExerciseItemCard, RoutineCycleRail, RoutineProgramConfig, PlatformEquipmentSection (lista de gimnasios), CoachDashboard | Evaluar una variante `icon` de `AppButton` si se repite en un cuarto lugar |
+| Mapa de variantes de botón (referencia, no es duplicación) | — | Guardar/enviar → `primary`; alternativa visible → `secondary`; énfasis suave o sobre feedback → `outline`; destructivo → `danger` (con `ConfirmModal`) o `danger-outline`; texto sin borde → `ghost`; solo icono → `AppIconButton`; pestañas/filtros → `AppToggleButton`; fila/tarjeta clicable → `AppSurfaceButton` |
+| Controles nativos que siguen permitidos (checkbox, slider RIR/RPE, `type="color"`) | `CoachExerciseLibrary`, `ExerciseDefinitionFields`, `TrainingSetFields`, `CoachBrandingSettings` | Solo `type="checkbox\|range\|color"` pueden ser `<input>` fuera de los primitivos; si aparece un tercer uso del mismo patrón, crear `AppCheckbox`/`AppSlider` y endurecer el test |
+| Controles propios que siguen siendo `<button>` por semántica | `StatusToggle` (`role="switch"`), disparador y opciones de `SelectModalField` (parte del campo) | Mantener; no replicar fuera de esos componentes |

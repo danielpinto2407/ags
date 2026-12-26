@@ -7,6 +7,7 @@ import LoadingState from '@/components/LoadingState';
 import LoadMoreFooter from '@/components/LoadMoreFooter';
 import CreateExerciseModal from '@/components/CreateExerciseModal';
 import AppButton from '@/components/AppButton';
+import AppToggleButton from '@/components/AppToggleButton';
 import CoachExerciseLibraryCard from '@/screens/coach/exercise-library/CoachExerciseLibraryCard';
 import CoachExerciseLibraryFilters from '@/screens/coach/exercise-library/CoachExerciseLibraryFilters';
 import { useExerciseLibrary } from '@/app/useExerciseLibrary';
@@ -107,22 +108,12 @@ export default function CoachExerciseLibrary({ profile }: CoachExerciseLibraryPr
       />
 
       <div className="grid grid-cols-2 gap-2 rounded-2xl border border-zinc-800 bg-zinc-950 p-1">
-        <button
-          aria-pressed={source === 'catalog'}
-          className={`rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors ${source === 'catalog' ? 'bg-brand-600 text-white' : 'text-zinc-400 hover:bg-zinc-900'}`}
-          onClick={() => { setSource('catalog'); setNotice(null); setActionError(null); }}
-          type="button"
-        >
+        <AppToggleButton onClick={() => { setSource('catalog'); setNotice(null); setActionError(null); }} selected={source === 'catalog'}>
           Catálogo general
-        </button>
-        <button
-          aria-pressed={source === 'gym'}
-          className={`rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors ${source === 'gym' ? 'bg-brand-600 text-white' : 'text-zinc-400 hover:bg-zinc-900'}`}
-          onClick={() => { setSource('gym'); setNotice(null); setActionError(null); }}
-          type="button"
-        >
+        </AppToggleButton>
+        <AppToggleButton onClick={() => { setSource('gym'); setNotice(null); setActionError(null); }} selected={source === 'gym'}>
           Mi gimnasio
-        </button>
+        </AppToggleButton>
       </div>
 
       <div className="flex items-center justify-between gap-3">

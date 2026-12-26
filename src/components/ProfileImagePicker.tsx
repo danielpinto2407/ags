@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
-import { ImagePlus, LoaderCircle } from 'lucide-react';
+import { ImagePlus } from 'lucide-react';
+import AppButton from '@/components/AppButton';
 import ProfileMediaImage from '@/components/ProfileMediaImage';
 
 interface ProfileImagePickerProps {
@@ -72,16 +73,17 @@ export default function ProfileImagePicker({
         ref={inputRef}
         type="file"
       />
-      <button
+      <AppButton
         aria-describedby={error ? `${inputId}-error` : undefined}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-xs font-semibold text-zinc-200 transition-colors hover:border-brand-500 hover:text-white disabled:cursor-wait disabled:opacity-60"
-        disabled={isUploading}
+        icon={<ImagePlus aria-hidden="true" size={14} />}
+        loading={isUploading}
         onClick={() => inputRef.current?.click()}
+        size="sm"
         type="button"
+        variant="secondary"
       >
-        {isUploading ? <LoaderCircle aria-hidden="true" className="animate-spin" size={14} /> : <ImagePlus aria-hidden="true" size={14} />}
         {isUploading ? 'Subiendo…' : label}
-      </button>
+      </AppButton>
       {error && <p className="max-w-48 text-center text-xs text-rose-400" id={`${inputId}-error`} role="alert">{error}</p>}
     </div>
   );

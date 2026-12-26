@@ -50,13 +50,7 @@ export default function InviteMemberModal({ onClose }: InviteMemberModalProps) {
                 </p>
               </div>
             </div>
-            <button
-              className="w-full rounded-xl bg-brand-500 px-4 py-3 text-sm font-bold text-white hover:bg-brand-action-hover"
-              onClick={onClose}
-              type="button"
-            >
-              Listo
-            </button>
+            <AppButton fullWidth onClick={onClose} size="lg" type="button">Listo</AppButton>
           </div>
         ) : (
           <form className="space-y-4" onSubmit={handleSubmit}>
