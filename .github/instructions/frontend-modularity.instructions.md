@@ -5,6 +5,7 @@ applyTo: ["src/**/*.tsx", "src/**/*.ts"]
 
 # AGS Frontend Modularity
 
+- Before adding or adjusting UI, consult `.github/skills/ags-component-catalog/references/component-catalog.md` (mandatory) and reuse or extend a listed component before creating one. Update the catalog in the same change when a component is created, renamed, extended, moved or deleted.
 - Keep screen parents as orchestration; state, mutations and loading/error decisions stay in hooks/repositories.
 - Extract a repeated or independently owned responsibility only when it removes real complexity or matches an existing composition pattern.
 - Reuse `ModalShell`, `StatusToggle`, `ConfirmModal`, `FeedbackMessage`, `AppButton`, `EmptyState`, `LoadingState`, `AppInput`, `AppTextarea`, `AppSelect`, `PasswordField` and `SelectModalField` before adding UI primitives.

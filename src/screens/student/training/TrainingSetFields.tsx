@@ -1,3 +1,5 @@
+import AppInput from '@/components/AppInput';
+import LoadWithUnitField from '@/components/LoadWithUnitField';
 import type { ActualSetPerformance } from '@/domain/workoutExecution';
 
 interface TrainingSetFieldsProps {
@@ -26,9 +28,9 @@ export default function TrainingSetFields({ exerciseName, set, terminalLocked, c
         </label>
         <label className="text-[10px] font-medium text-zinc-400">
           Rep.
-          <input
+          <AppInput
             aria-label={`Repeticiones de la serie ${set.setNumber}: ${exerciseName}`}
-            className="mt-1 min-h-11 w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 text-sm text-white"
+            className="mt-1 min-h-11"
             disabled={controlsDisabled}
             min="0"
             step="1"
@@ -39,32 +41,20 @@ export default function TrainingSetFields({ exerciseName, set, terminalLocked, c
         </label>
         <label className="text-[10px] font-medium text-zinc-400">
           Carga
-          <span className="mt-1 flex gap-1">
-            <input
-              aria-label={`Carga de la serie ${set.setNumber}: ${exerciseName}`}
-              className="min-h-11 min-w-0 flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-2 text-sm text-white"
-              disabled={controlsDisabled}
-              min="0"
-              step="1"
-              type="number"
-              value={set.actualLoad ?? ''}
-              onChange={(event) => onUpdate((current) => ({
-                ...current,
-                actualLoad: event.target.value === '' ? null : Number(event.target.value),
-                loadUnit: event.target.value === '' ? null : (current.loadUnit ?? 'kg'),
-              }))}
-            />
-            <select
-              aria-label={`Unidad de carga de la serie ${set.setNumber}: ${exerciseName}`}
-              className="min-h-11 rounded-md border border-zinc-700 bg-zinc-900 px-1.5 text-xs text-zinc-200"
-              disabled={controlsDisabled || set.actualLoad === null}
-              value={set.loadUnit ?? 'kg'}
-              onChange={(event) => onUpdate((current) => ({ ...current, loadUnit: event.target.value as 'kg' | 'lbs' }))}
-            >
-              <option value="kg">kg</option>
-              <option value="lbs">lbs</option>
-            </select>
-          </span>
+          <LoadWithUnitField
+            className="mt-1"
+            disabled={controlsDisabled}
+            onUnitChange={(unit) => onUpdate((current) => ({ ...current, loadUnit: unit }))}
+            onValueChange={(value) => onUpdate((current) => ({
+              ...current,
+              actualLoad: value === '' ? null : Number(value),
+              loadUnit: value === '' ? null : (current.loadUnit ?? 'kg'),
+            }))}
+            unit={set.loadUnit ?? 'kg'}
+            unitAriaLabel={`Unidad de carga de la serie ${set.setNumber}: ${exerciseName}`}
+            value={set.actualLoad === null ? '' : String(set.actualLoad)}
+            valueAriaLabel={`Carga de la serie ${set.setNumber}: ${exerciseName}`}
+          />
         </label>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3">

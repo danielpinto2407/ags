@@ -38,7 +38,7 @@ Reglas RLS esperadas: <quién lee/escribe qué, aislamiento entre tenants>
 ¿Migración nueva?: <sí/no; nunca reescribir migraciones aplicadas>
 
 ## 6. Restricciones
-- Reutilizar primitivas existentes (ModalShell, ConfirmModal, FeedbackMessage, EmptyState, LoadingState, AppButton, AppInput…).
+- Reutilizar primitivas existentes según el catálogo de componentes (`ags-component-catalog`): ModalShell, ConfirmModal, FeedbackMessage, EmptyState, LoadingState, AppButton, AppInput…
 - Ningún archivo de src/ (sin tests) debe superar 300 líneas.
 - Sin cambios no relacionados; eliminar código muerto que dejes atrás.
 - Producción: <sin escrituras | requiere mi aprobación explícita>
@@ -53,6 +53,6 @@ reportar archivos cambiados, evidencia, riesgo residual y siguiente paso. No hac
 
 1. Responde primero con `Modelo recomendado: <modelo> — <motivo en 8 palabras>`. Si la tarea es compleja (feature, RLS, migraciones, refactor), espera confirmación antes de editar.
 2. Resume en 3-5 líneas lo que entendiste (caso de uso, actor, alcance) y lista las preguntas abiertas.
-3. Busca componentes, hooks, funciones de dominio y métodos de repositorio existentes antes de crear nada (`architecture-map.md`).
+3. Busca componentes, hooks, funciones de dominio y métodos de repositorio existentes antes de crear nada (`architecture-map.md`). Si la tarea toca UI, consulta obligatoriamente el catálogo `.github/skills/ags-component-catalog/references/component-catalog.md`, indica qué componentes reutilizas/extiendes/creas y actualiza el catálogo en el mismo cambio.
 4. Implementa en pasos pequeños y reversibles; ejecuta la validación más estrecha después del primer cambio.
 5. Cierra con el informe descrito en la sección 7.

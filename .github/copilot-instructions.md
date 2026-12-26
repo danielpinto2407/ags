@@ -21,6 +21,7 @@ Una tarea que mezcla niveles (por ejemplo un feature con migración RLS) se reco
 ## Read first
 
 - Before changing architecture or adding a feature: `.github/skills/ags-project-architecture/SKILL.md`.
+- **Mandatory before adding or adjusting any UI** (field, select, password, button, modal, card, header, navigation, state, list or visual tweak): consult the unified component catalog `.github/skills/ags-component-catalog/references/component-catalog.md` and follow `.github/skills/ags-component-catalog/SKILL.md` (reuse → extend → create last; update the catalog in the same change).
 - Orientation: `references/architecture-map.md` (where things live, data flow, services, tests, known debt).
 - Before planning or implementing: `references/project-status.md` (current focus, verified release state, residual risk). Older dated evidence lives in `references/project-status-history.md`.
 - By topic: `product-context.md` (use cases CU-00…CU-10 and acceptance), `data-contracts.md` (schema/RLS), `roles-and-permissions.md`, `ux-ui-practice.md`, `visual-system.md`, `feature-workflow.md`, `quality-checklist.md`, `local-test-accounts.md` (persistent local users for browser/API tests).
@@ -47,7 +48,8 @@ Una tarea que mezcla niveles (por ejemplo un feature con migración RLS) se reco
 
 ## Reuse and UI
 
-- Search existing components, hooks, domain functions, repository methods and types before creating any. Never create a second implementation of an existing primitive.
+- Search existing components, hooks, domain functions, repository methods and types before creating any; for UI start with the component catalog (`ags-component-catalog`). Never create a second implementation of an existing primitive, and never copy a pattern listed in its "Duplicación conocida" section.
+- Any created, renamed, extended, moved or deleted component updates the catalog in the same change; `sharedUiContract.test.ts` fails if a `.tsx` in `src/components/` or a `src/screens/` subfolder is missing from it.
 - Mandatory primitives: `ModalShell` (all dialogs), `ConfirmModal` (destructive), `StatusToggle` (reversible active/archived/suspended), `FeedbackMessage` (every error/notice; pass `onRetry` for reloadable errors instead of a custom "Reintentar"), `AppButton`, `EmptyState` (Lucide icon + title; never a bare dashed `<p>`), `LoadingState` (`TenantLoadingIndicator` is only the spinner), `AppInput`, `AppTextarea`, `AppSelect` (compact native sets), `SelectModalField` (listable sets), `PasswordField`.
 - No `window.confirm`/`alert` or custom overlay markup. Modals close via X/backdrop/Escape and inherit tenant/platform theme variables.
 - Every async UI has loading, loaded/empty, success and error states.

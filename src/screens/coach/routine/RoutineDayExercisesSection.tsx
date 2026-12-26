@@ -11,7 +11,6 @@ type ItemPatch = Partial<DraftItem>;
 interface RoutineDayExercisesSectionProps {
   children?: ReactNode;
   editable: boolean;
-  fieldClass: string;
   items: DraftItem[];
   onMove: (index: number, direction: -1 | 1) => void;
   onRemove: (index: number) => void;
@@ -24,7 +23,6 @@ interface RoutineDayExercisesSectionProps {
 export default function RoutineDayExercisesSection({
   children,
   editable,
-  fieldClass,
   items,
   onMove,
   onRemove,
@@ -54,7 +52,6 @@ export default function RoutineDayExercisesSection({
               total={items.length}
               programMode={programMode}
               editable={editable}
-              fieldClass={fieldClass}
               onUpdate={onUpdate}
               onMove={onMove}
               onRemove={onRemove}

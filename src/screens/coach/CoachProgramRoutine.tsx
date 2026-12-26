@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Users } from 'lucide-react';
+import AppInput from '@/components/AppInput';
 import EmptyState from '@/components/EmptyState';
 import ConfirmModal from '@/components/ConfirmModal';
 import FeedbackMessage from '@/components/FeedbackMessage';
@@ -23,8 +24,6 @@ import RoutineProgramActions from '@/screens/coach/routine/RoutineProgramActions
 interface CoachProgramRoutineProps {
   profile: Profile;
 }
-
-const fieldClass = 'w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-200 focus:border-brand-500 focus:outline-none disabled:opacity-60';
 
 export default function CoachProgramRoutine({ profile }: CoachProgramRoutineProps) {
   const tenantId = profile.tenant_id;
@@ -155,7 +154,6 @@ export default function CoachProgramRoutine({ profile }: CoachProgramRoutineProp
         cycleDayCountDraft={program.cycleDayCountDraft}
         daysLength={program.days.length}
         editable={editable}
-        fieldClass={fieldClass}
         membersLoading={membersQuery.state.status === 'loading'}
         onCycleAdditionalChange={program.setAdditionalCycleRepeatsDraft}
         onCycleAdditionalCommit={program.commitAdditionalCycleRepeats}
@@ -190,7 +188,6 @@ export default function CoachProgramRoutine({ profile }: CoachProgramRoutineProp
               activeDay={program.activeDay}
               days={program.days}
               editable={editable}
-              fieldClass={fieldClass}
               incompleteCycleDays={program.incompleteCycleDays}
               onActiveTitleChange={(value) => {
                 if (program.activeDay) program.updateDay(program.activeDay.position, (day) => ({ ...day, title: value }));
@@ -207,13 +204,12 @@ export default function CoachProgramRoutine({ profile }: CoachProgramRoutineProp
           {programMode === 'SINGLE_DAY' && (
             <label className="block text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
               Nombre de la rutina
-              <input className={`${fieldClass} mt-1.5`} maxLength={120} value={program.title} onChange={(event) => program.setTitle(event.target.value)} disabled={!editable} />
+              <AppInput className="mt-1.5" maxLength={120} value={program.title} onChange={(event) => program.setTitle(event.target.value)} disabled={!editable} />
             </label>
           )}
 
           <RoutineDayExercisesSection
             editable={editable}
-            fieldClass={fieldClass}
             items={program.items}
             onMove={program.moveItem}
             onRemove={(itemIndex) => program.updateItems((current) => current.filter((_, entryIndex) => entryIndex !== itemIndex))}
@@ -227,7 +223,6 @@ export default function CoachProgramRoutine({ profile }: CoachProgramRoutineProp
                 availableExercises={availableExercises}
                 canAdd={composer.canAdd}
                 draft={composer.draft}
-                fieldClass={fieldClass}
                 libraryStatus={library.state.status}
                 onAdd={addExercise}
                 onFieldChange={composer.setField}

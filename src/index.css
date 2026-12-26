@@ -245,6 +245,15 @@
     outline-offset: 2px;
   }
 
+  .app-field {
+    outline: none;
+  }
+
+  .app-field:focus-visible {
+    outline: 2px solid var(--tenant-primary, #71717a);
+    outline-offset: 1px;
+  }
+
   .app-button-add {
     @apply flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-3.5 text-sm font-semibold transition-colors;
     border-color: var(--tenant-border, #e5d8d2);

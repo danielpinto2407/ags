@@ -8,7 +8,7 @@ export default function AppSelect({ invalid = false, className = '', children, .
   return (
     <select
       aria-invalid={invalid || undefined}
-      className={`w-full min-h-11 rounded-xl border px-3 text-sm outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${invalid ? '' : ''} ${className}`}
+      className={`app-field w-full min-h-11 rounded-xl border px-3 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
       style={{
         backgroundColor: 'var(--tenant-surface, #FFF9F6)',
         borderColor: invalid ? 'var(--tenant-secondary, #963D5B)' : 'var(--tenant-border, #E5D8D2)',
