@@ -1,5 +1,6 @@
 import { LogOut, Heart, UserRound } from 'lucide-react';
 import Header from '@/components/Header';
+import AppButton from '@/components/AppButton';
 import { useStudentProfile } from '@/app/useStudentProfile';
 import ProfileImagePicker from '@/components/ProfileImagePicker';
 import type { Profile } from '@/domain/profile';
@@ -51,10 +52,9 @@ export default function StudentProfile({ profile, onLogout }: StudentProfileProp
         </div>
       </section>
 
-      <button onClick={onLogout} className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 p-2.5 text-sm font-semibold text-brand-400 transition-colors hover:bg-brand-950/30">
-        <LogOut size={16} />
+      <AppButton onClick={onLogout} className="min-h-10 rounded-xl p-2.5" icon={<LogOut size={16} />} type="button" variant="logout">
         Cerrar Sesión
-      </button>
+      </AppButton>
 
       <p className="flex items-center justify-center gap-1 pb-1 text-center text-[10px] text-zinc-700">
         AGS Glutehouse v1.0 • Hecho con <Heart size={10} className="text-brand-700" />
